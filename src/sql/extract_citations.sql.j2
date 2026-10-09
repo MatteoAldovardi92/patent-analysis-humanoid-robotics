@@ -1,0 +1,10 @@
+-- Extracts forward and backward citation relationships to compute normalized influence and build citation graphs
+SELECT 
+    t1.docdb_family_id AS citing_family_id,
+    t1.appln_id AS citing_appln_id,
+    c.cited_appln_id,
+    c.pat_publn_id,
+    c.citn_origin
+FROM tls201_appln t1
+JOIN tls212_citation c ON t1.appln_id = c.appln_id
+WHERE t1.earliest_filing_year >= {{ start_year }};

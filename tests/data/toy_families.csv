@@ -1,0 +1,11 @@
+appln_id,appln_auth,earliest_filing_year,docdb_family_id,appln_title,appln_abst,applicant_name,applicant_country,forward_citations,is_granted,family_size,cpc_class_symbol
+1001,EP,2018,5001,Bipedal walking actuator with compliant ankle,Actuator mechanism for bipedal robotic stabilization,Boston Dynamics Inc,US,18,1,4,B62D 57/032
+1002,US,2018,5001,Bipedal walking actuator with compliant ankle,Actuator mechanism for bipedal robotic stabilization,Boston Dynamics Inc,US,18,1,4,B62D 57/032
+1003,EP,2019,5002,Dexterous robotic hand with tactile sensing,Multifinger gripper with tactile sensor array,Soft Robotics LLC,US,8,1,3,B25J 9/00
+1004,WO,2020,5003,Humanoid torso joint with low backlash gearing,Modular humanoid torso structure for domestic tasks,Tesla Corp,US,25,1,5,B25J 9/0006
+1005,US,2021,5004,Exoskeleton assist system for elderly mobility,Wearable robotic suit with adaptive torque control,Cyberdyne Inc,JP,12,1,2,B25J 9/0006
+1006,EP,2022,5005,Vision-based balance control for bipedal robots,Spatial AI navigation system for humanoid robots,Figure AI Inc,US,15,0,3,B62D 57/032
+1007,EP,2023,5006,High-torque density quasi-direct actuator,Compact joint actuator for humanoid robotics,Unitree Robotics,CN,6,1,2,B25J 9/00
+1008,US,2024,5007,Compliant domestic gripper for delicate objects,Soft adaptive gripper for home appliance loading,Electrolux AB,SE,4,0,2,B25J 11/00
+1009,EP,2024,5008,Neural trajectory generation for bipedal gait,Reinforcement learning model for dynamic locomotion,Agility Robotics,US,9,0,3,B62D 57/032
+1010,US,2025,5009,Collaborative domestic assistant robot,Autonomous mobile robot with dual arm manipulation,Electrolux AB,SE,2,0,1,B25J 11/00

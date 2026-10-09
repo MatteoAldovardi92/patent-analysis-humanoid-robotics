@@ -1,0 +1,17 @@
+-- Extracts all CPC classification symbols mapped to extracted applications for technology mix analysis
+SELECT DISTINCT
+    t1.docdb_family_id,
+    tc.appln_id,
+    tc.cpc_class_symbol
+FROM tls201_appln t1
+JOIN tls224_appln_cpc tc ON t1.appln_id = tc.appln_id
+WHERE t1.appln_id IN (
+    SELECT DISTINCT t_sub.appln_id
+    FROM tls224_appln_cpc t_sub
+    WHERE (
+        {% for cpc in cpc_codes %}
+        t_sub.cpc_class_symbol LIKE '{{ cpc }}' {% if not loop.last %}OR{% endif %}
+        {% endfor %}
+    )
+)
+AND t1.earliest_filing_year >= {{ start_year }};

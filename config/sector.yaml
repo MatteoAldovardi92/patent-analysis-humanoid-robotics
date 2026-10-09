@@ -1,0 +1,24 @@
+# Sector and Domain Configuration
+sector_name: "Humanoid Robots"
+client_name: "Electrolux"
+
+# Cooperative Patent Classification (CPC) codes
+cpc_codes:
+  - "B25J 9/00%"       # Program-controlled manipulators and industrial/service robots
+  - "B25J 9/0006%"     # Exoskeletons and robotic systems resembling human morphology
+  - "B62D 57/032%"     # Walking robots and bipedal locomotion mechanisms
+  - "B25J 11/00%"      # Specialized interactive & service robots
+
+# Keyword filtering for titles & abstracts
+keywords:
+  - "humanoid robot"
+  - "bipedal"
+  - "degrees of freedom"
+  - "actuator"
+  - "end effector"
+  - "bipedal locomotion"
+  - "dexterous manipulation"
+
+# Time window parameters
+start_year: 2010
+truncation_lag_years: 3  # 18-month patent publication lag requires flagging the most recent 3 years

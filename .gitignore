@@ -1,0 +1,26 @@
+# Course and Database Compliance: Never commit bulk PATSTAT extracts or credentials
+outputs/*.csv
+outputs/*.parquet
+!outputs/sample_data.csv
+data/raw/
+secret.txt
+*.key
+.env
+*.token
+
+# Python bytecode & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+venv/
+.venv/
+env/
+
+# Jupyter & IDEs
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
