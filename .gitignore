@@ -24,3 +24,9 @@ env/
 .vscode/
 .idea/
 .DS_Store
+
+# Local Knowledge Lake & CLI Assistant workspaces (ignored to keep emerging knowledge local)
+knowledge_lake/
+knowledge_lake*/
+lake/
+
