@@ -7,6 +7,7 @@ secret.txt
 *.key
 .env
 *.token
+tokens/
 
 # Python bytecode & virtual environments
 __pycache__/
