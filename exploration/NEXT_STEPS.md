@@ -22,7 +22,33 @@ In `top100queries.csv`, the semantic ranking successfully elevated core robotics
 
 ---
 
-## 2. Structure Sieved Vocabulary into Search Pillars
+## 2. Nice Classification (WIPO NCL) Taxonomy Mining & Boundary Demarcation
+
+The official WIPO Nice Classification text is placed at [ncl-20210101-en-classification_texts-20210318.xml](file:///Users/matteoaldovardi/Desktop/patent-analysis-humanoid-robotics/exploration/ncl-20210101-en-classification_texts-20210318.xml).
+
+### Key Objectives:
+1. **Commercial Lexicon Extraction:**
+   - Parse `<Indication>` items across Class 9 (scientific instruments, cyber-physical devices, AI) and Class 10 (medical robotics) to extract standardized commercial product terms (`humanoid robots with artificial intelligence`, `telepresence robots`, `robotic exoskeleton suits`).
+2. **Explicit Boundary Demarcation (False Positive Sieve):**
+   - Leverage `<IncludesInParticular>` and `<ExcludesInParticular>` in Class 7 (industrial machines) vs. Class 9/10/28 to build a negative lexical filter $\mathcal{E}$ (e.g., distinguishing stationary assembly line arms from bipedal humanoid agents).
+
+---
+
+## 3. Academic Corpus Expansion via OpenAlex API
+
+The current seed sample of $N = 100$ patent abstracts is statistically underpowered for lexical frequency metrics (e.g., TF-IDF distortion) and dense topic modeling.
+
+### Key Objectives:
+1. **Bulk Ingestion of Scientific Literature:**
+   - Query the OpenAlex API using credentials in `openalexAPI.json` targeting key robotics venues (e.g., IEEE ICRA, IROS, Humanoids, Science Robotics, RSS).
+   - Ingest paper abstracts matching concepts: `Humanoid robot`, `Bipedal locomotion`, `Zero Moment Point`, `Whole-body control`.
+2. **Dual-Corpus Term Validation:**
+   - Use the larger academic corpus as an authoritative reference background to normalize term weights, calibrate IDF scores, and validate candidate keywords against foundational robotics literature.
+   - Serve as an expanded data pool for contextual embeddings and BERTopic modeling.
+
+---
+
+## 4. Structure Sieved Vocabulary into Search Pillars
 
 Organize the validated keywords into three distinct technological pillars ready for Boolean query formulation:
 
@@ -34,7 +60,7 @@ Organize the validated keywords into three distinct technological pillars ready 
 
 ---
 
-## 3. Stage 3 — CPC Classification Mining
+## 5. Stage 3 — CPC Classification Mining
 
 Keywords alone miss inventions that use idiosyncratic vocabulary. The European Patent Office / USPTO Cooperative Patent Classification (CPC) codes provide the official technological taxonomy.
 
@@ -48,7 +74,7 @@ Keywords alone miss inventions that use idiosyncratic vocabulary. The European P
 
 ---
 
-## 4. Stage 4 — Query Expansion & Corpus Retrieval
+## 6. Stage 4 — Query Expansion & Corpus Retrieval
 
 Combine the sieved lexical/semantic terminology and top CPC classifications into unified CQL (Common Query Language) search strings for EPO OPS / PATSTAT.
 
@@ -65,7 +91,7 @@ Combine the sieved lexical/semantic terminology and top CPC classifications into
 
 ---
 
-## 5. Stage 5 — Econometric Landscaping & Valuation (Electrolux Strategic Mandate)
+## 7. Stage 5 — Econometric Landscaping & Valuation (Electrolux Strategic Mandate)
 
 Once the expanded dataset is populated, execute the project's econometric valuation framework:
 

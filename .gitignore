@@ -8,6 +8,8 @@ secret.txt
 .env
 *.token
 tokens/
+openalexAPI.json
+*API*.json
 
 # Python bytecode & virtual environments
 __pycache__/
