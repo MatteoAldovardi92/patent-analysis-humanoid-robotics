@@ -7,17 +7,18 @@ This document defines the streamlined, sequential execution plan for the **Human
 ```mermaid
 flowchart TD
     subgraph P1["Phase 1: Academic Literature Harvesting"]
-        A1["OpenAlex REST API<br/>(Polite Pool: config.email)"] --> A2["Review Hubs (50-100)<br/>+ High FWCI ≥ 1.5 (150-250)"]
+        A1["OpenAlex REST API<br/>(Polite Pool & Quota Check)"] --> A2["500 Papers Harvested<br/>(Core Synonyms + Review Hubs)"]
     end
 
-    subgraph P2["Phase 2: Text De-Indexing & NLP Extraction"]
-        B1["Abstract Reconstitution<br/>(inverted_index → string)"] --> B2["KeyBERT with MMR (λ=0.65)<br/>(allenai/specter)"]
-        B2 --> B3["BERTopic Clustering<br/>(UMAP + c-TF-IDF)"]
+    subgraph P2["Phase 2: Native Vocabulary Pooling & Dense Semantic Sieving"]
+        B1["OpenAlex Native Concepts & Keywords<br/>(Zero Count Representations: Unique Set)"] --> B2["L2 Unit Embeddings<br/>(all-MiniLM-L6-v2)"]
+        B2 --> B3["Contrastive Semantic Sieve<br/>(Pos Sector Probe vs Neg Boundary Probe)"]
+        B3 --> B4["Sieved Keyword Subset<br/>(Interactive Probing)"]
     end
 
-    subgraph P3["Phase 3: Domain Structuring & Exit Gate"]
-        C1["3 Project Search Pillars<br/>• Pillar A: Locomotion & Balance<br/>• Pillar B: Actuation & Kinematics<br/>• Pillar C: Perception & Manipulation"]
-        C2{"Exit Gate Check<br/>• Vocabulary Saturation<br/>• 10-15 terms / pillar<br/>• Negative Boundary Sieve"}
+    subgraph P3["Phase 3: Unsupervised Taxonomy Discovery"]
+        C1["Emergent Technological Clusters<br/>(Hierarchical Cosine Dendrogram / Louvain Modularity)"]
+        C2{"Exit Gate Check<br/>• Vocabulary Saturation<br/>• 10-15 terms / emergent pillar<br/>• Negative Boundary Sieve"}
         C1 --> C2
     end
 
@@ -46,54 +47,46 @@ flowchart TD
 * **Circumventing Legalese:** Patent attorneys draft claims using defensive, obfuscated language (e.g. claiming a *"plurality of selectively articulable load-bearing members"* rather than a *"bipedal robotic leg with series elastic actuators"*). Harvesting academic literature provides the unconstrained, mathematically rigorous domain vocabulary.
 
 ### 1.2. Corpus Size & Daily Budget Safety
-* **Optimal Sample Size:** **$200\text{--}500$ papers** total is the optimal sweet spot. Beyond $300\text{--}500$ top-tier robotics papers, technical vocabulary hits **lexical saturation** (diminishing returns).
-* **Two-Phase Harvesting Strategy:**
-  1. **Step 1A (Semantic Hubs — $50\text{--}100$ papers):** Ingest recent review and survey papers (`type: "review"` or search queries with `survey`, `overview`, `state-of-the-art`). A single survey synthesizes balance control, actuation, and kinematics into a dense conceptual summary.
-  2. **Step 1B (Frontier Empirical Research — $150\text{--}250$ papers):** Harvest top-cited recent papers ($2020\text{--}2026$) from core venues (ICRA, IROS, Humanoids, RSS).
+* **Target Sample Size:** **500 papers** harvested broadly across core sector synonyms (`humanoid robot`, `bipedal robot`, `humanoid robotics`, `bipedal locomotion`) and review articles (`type: review`).
 * **Daily Quota Safety:**
   - OpenAlex provides **100,000 free requests per day** in the Polite Pool (`config.email = "..."`).
-  - Using `pyalex` with `per_page=50`, harvesting 500 papers requires only **$10$ API calls**. Even broad exploratory queries require $< 100$ calls ($< 0.1\%$ of daily quota).
-
-### 1.3. Quality Sieves (Eliminating Substandard Noise)
-OpenAlex provides pre-calculated bibliometric quality proxies:
-1. **Field-Weighted Citation Impact ($FWCI \ge 1.5$):** Retain works that received $\ge 50\%$ more citations than their global peer cohort (same publication year, document type, and subfield).
-2. **Top Percentile (`is_in_top_10_percent == True`):** Retain works in the 90th percentile of scientific impact.
-3. **Retraction Flag (`is_retracted == False`):** Strict filter against retracted or flawed publications.
+  - Harvesting 500 papers via `per_page=50` consumes only **$\approx 10$ API calls** ($< 0.01\%$ of daily quota).
 
 ---
 
-## Phase 2: Text De-Indexing & NLP Keyphrase Extraction
+## Phase 2: Native Vocabulary Pooling & Dense Semantic Sieving
 
-### 2.1. Abstract Reconstitution
-OpenAlex stores abstracts as an inverted index (`abstract_inverted_index`) to respect publisher copyright. Invert the index into continuous natural language text strings prior to tokenization so transformer models preserve positional encodings and syntax.
+### 2.1. Extracting Clean Native Ontology (Zero Frequency Counting)
+Rather than relying on naive token-window slicing (KeyBERT) or frequency counts, we harvest the pure **set of unique candidate terms** directly from OpenAlex:
+1. **`keywords`**: Peer-reviewed, machine-learning tagged engineering phrases.
+2. **`concepts`**: Standardized knowledge graph entities (filtering `level >= 1` and relevance score $\ge 0.35$).
 
-### 2.2. KeyBERT with Maximal Marginal Relevance (MMR)
-Rather than using fragile manual stop-word regexes or token-counting heuristics:
-* **Dense Semantic Matching:** KeyBERT embeds candidate phrases and the document using a domain Sentence Transformer (`allenai/specter` or `sentence-transformers/all-MiniLM-L6-v2`) and ranks them by cosine similarity:
-  $$\text{sim}(\vec{d}, \vec{w}_i) = \frac{\vec{d} \cdot \vec{w}_i}{\|\vec{d}\|_2 \|\vec{w}_i\|_2}$$
-* **MMR Diversity Filter ($\lambda \approx 0.65$):** MMR mathematically eliminates repetitive sub-phrases and near-synonyms (e.g. preventing both `bipedal robot` and `bipedal walking robot` from cluttering the dictionary):
-  $$\text{MMR} = \arg\max_{w_i \in C \setminus S} \left[ \lambda \cdot \text{sim}(\vec{w}_i, \vec{d}) - (1 - \lambda) \max_{s_j \in S} \text{sim}(\vec{w}_i, \vec{s}_j) \right]$$
+### 2.2. Contrastive Dense Semantic Sieving
+All candidate terms are embedded into unit-normalized vectors $\mathbf{e}_i \in \mathbb{R}^D$ using `sentence-transformers/all-MiniLM-L6-v2`. We apply a dual-pole semantic filter:
+1. **Positive Sector Probe ($\mathbf{q}_{\text{pos}}$):** High-level natural description of humanoid robotics, bipedal mechanics, articulated limbs, dynamic balance, and dexterous domestic manipulation.
+2. **Negative Boundary Probe ($\mathbf{q}_{\text{neg}}$):** Technologies to explicitly penalize and exclude (stationary welding manipulators, wheeled AGVs, drones, vacuum cleaners, medical surgery).
 
-### 2.3. Corpus-Level Clustering (BERTopic)
-Fit a lightweight **BERTopic** model (Sentence Transformers $\to$ UMAP $\to$ HDBSCAN $\to$ $c\text{-TF-IDF}$) across the corpus to discover macro-level technological clusters and validate the natural boundaries of the field.
+The **Contrastive Net Score** is:
+$$\text{NetScore}(t_i) = (\mathbf{e}_i \cdot \mathbf{q}_{\text{pos}}) - \lambda \cdot (\mathbf{e}_i \cdot \mathbf{q}_{\text{neg}})$$
+where $\lambda \approx 0.70$ eliminates false positives.
+
+### 2.3. Interactive Semantic Probing
+The sieved vocabulary can be queried via dense cosine search using natural language engineering questions (e.g., balance mechanics, actuator types, tactile sensors) to inspect specific technological sub-facets.
 
 ---
 
-## Phase 3: Domain Structuring & Exit Gate Check
+## Phase 3: Unsupervised Taxonomy Discovery & Exit Gate Check
 
-### 3.1. Structure Extracted Terms into 3 Analytical Search Pillars
-Map the extracted academic terms into the project's strategic search pillars:
-
-| Search Pillar | Target Domain | Candidate Validated Terms (Ground Truth) |
-| :--- | :--- | :--- |
-| **Pillar A: Locomotion & Balance** | Dynamic gaits, balance stabilization, ZMP, Capture Point | `bipedal locomotion`, `zero moment point (ZMP)`, `capture point`, `linear inverted pendulum`, `divergent component of motion`, `contact force distribution` |
-| **Pillar B: Actuation & Kinematics** | Mechanical joints, high-torque actuators, gearboxes | `series elastic actuator (SEA)`, `quasi-direct drive (QDD)`, `harmonic drive`, `strain wave gearing`, `orthogonal joint structure`, `torque density` |
-| **Pillar C: Perception & Manipulation** | Whole-body coordination, tactile sensing, vision | `whole-body control (WBC)`, `model predictive control (MPC)`, `visuomotor policy`, `tactile sensing array`, `end-effector compliance`, `haptic feedback` |
+### 3.1. Emergent Technological Architecture (No Pre-Imposed Pillars)
+To describe the sector objectively without subjective bias:
+* Run **Hierarchical Agglomerative Clustering (Cosine Linkage)** or **Co-occurrence Network Modularity (Louvain Community Detection)** on the sieved keyword vectors.
+* Plot the **Technology Dendrogram** to inspect the natural modular branching of the domain (actuation, locomotion, perception, interaction).
+* Calculate cluster centroids $\tilde{\mathbf{c}}_k$ to extract defining core archetype terms for each emergent pillar.
 
 ### 3.2. Exit Gate Check (When to Pass to CPC Codes)
 Before proceeding to patent classification, verify that the following **three quantitative criteria** are satisfied:
-1. **Vocabulary Saturation:** Ingesting an additional batch of 50 papers yields virtually no new functional mechanical or control concepts.
-2. **Pillar Completeness:** Each of the 3 pillars contains **$10\text{--}15$ high-precision technical terms** validated by domain literature.
+1. **Vocabulary Saturation:** Ingesting additional papers yields virtually no new functional mechanical or control concepts.
+2. **Pillar Completeness:** Each emergent technological pillar contains **$10\text{--}15$ high-precision technical terms** validated by domain literature.
 3. **Negative Boundary Demarcation:** The extracted terminology clearly separates humanoid bipedal systems from stationary industrial manipulators (e.g., automotive welding arms), surgical robots, and wheeled AGVs.
 
 ---

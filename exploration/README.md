@@ -44,8 +44,8 @@ flowchart LR
 | File | Type | Purpose & Scope |
 | :--- | :--- | :--- |
 | **[`NEXT_STEPS.md`](file:///Users/matteoaldovardi/Desktop/patent-analysis-humanoid-robotics/exploration/NEXT_STEPS.md)** | Operational Roadmap | Comprehensive step-by-step master checklist tracking our progression from OpenAlex literature to patent valuation. |
-| **[`01_openalex_tutorial_keybert_bertopic.ipynb`](file:///Users/matteoaldovardi/Desktop/patent-analysis-humanoid-robotics/exploration/01_openalex_tutorial_keybert_bertopic.ipynb)** | Prototyping Notebook | End-to-end execution of OpenAlex polite pool harvesting, abstract reconstitution, $FWCI$ quality inspection, KeyBERT keyword extraction, BERTopic clustering, and 3-pillar bridging. |
-| **`past_attempts/`** | Historical Archive | Contains initial seed prototypes (`PreliminaryPatentSearch.ipynb`, `FIRST_EXPLORATION.md`, frequency inspection scripts) from preliminary experiments. |
+| **[`01_openalex_semantic_keyword_discovery.ipynb`](file:///Users/matteoaldovardi/Desktop/patent-analysis-humanoid-robotics/exploration/01_openalex_semantic_keyword_discovery.ipynb)** | Production Exploration Notebook | End-to-end execution of OpenAlex authentication (Polite Pool & quota check), harvesting 500 papers, extracting unconstrained native keywords/concepts, and dense semantic sieving (contrastive positive/negative probes). |
+| **`past_attempts/`** | Historical Archive | Contains initial seed prototypes (`PreliminaryPatentSearch.ipynb`, `FIRST_EXPLORATION.md`, `01_openalex_tutorial_keybert_bertopic.ipynb`, frequency inspection scripts) from preliminary experiments. |
 | **`ncl-20210101-en-classification_texts-20210318.xml`** | Official Taxonomy | WIPO Nice Classification text used for commercial boundary demarcation (Class 9/10 vs Class 7). |
 
 ---
