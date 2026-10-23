@@ -1,110 +1,148 @@
-# Roadmap & Next Steps: From Seed Patents to Portfolio Valuation
+# Active Operational Roadmap: From Scientific Grounding to Patent Valuation
 
-This document outlines the methodical roadmap for completing the patent intelligence pipeline for **Humanoid Robotics & Bipedal Systems (Electrolux Mandate)**.
-
----
-
-## 1. Immediate Next Step: Sifting the Candidate Keywords (Stage 2 Post-Processing)
-
-In `top100queries.csv`, the semantic ranking successfully elevated core robotics concepts (e.g., `jacobian matrix`, `mass center`, `landing point position`, `wrist joint driving`, `orthogonal joint structure`), but was polluted by boilerplate n-grams and tokenization artifacts.
-
-### The 3 Heuristics to Implement:
-1. **Base-Lemma Stop-Word Purge:**
-   - *Problem:* Words like `according`, `comprises`, `relates`, `provides`, and `includes` were lemmatized by spaCy to `accord`, `comprise`, `relate`, `provide`, and `include`, bypassing standard inflected stop-word lists.
-   - *Fix:* Expand stop-words with the **base lemma forms**:
-     `{"accord", "comprise", "relate", "provide", "include", "step", "determine", "belong", "improve", "set", "structure"}`.
-2. **Consecutive Duplicate Filter:**
-   - *Problem:* Dropping intermediate stop-words collapsed phrases into duplicates (e.g., `"connecting member connected to"` $\to$ `connect connect`; `"clamp to clamp"` $\to$ `clamp clamp`).
-   - *Fix:* Discard any candidate n-gram containing consecutive identical tokens ($w_i == w_{i+1}$).
-3. **Sub-phrase (Subsumption) Pruning:**
-   - *Problem:* Incomplete fragments (e.g., `control humanoid` alongside `control humanoid robot`; `orthogonal joint` alongside `orthogonal joint structure`).
-   - *Fix:* Suppress 2-grams that are strict sub-strings of higher-scoring 3-grams unless they appear across significantly more independent patent families.
+This document defines the streamlined, sequential execution plan for the **Humanoid Robotics & Bipedal Systems (Electrolux Mandate)** pipeline. It replaces all legacy seed-patent heuristics with the authoritative **OpenAlex $\to$ KeyBERT $\to$ 3 Pillars $\to$ CPC Bridging $\to$ PATSTAT** workflow.
 
 ---
 
-## 2. Nice Classification (WIPO NCL) Taxonomy Mining & Boundary Demarcation
+```mermaid
+flowchart TD
+    subgraph P1["Phase 1: Academic Literature Harvesting"]
+        A1["OpenAlex REST API<br/>(Polite Pool: config.email)"] --> A2["Review Hubs (50-100)<br/>+ High FWCI ≥ 1.5 (150-250)"]
+    end
 
-The official WIPO Nice Classification text is placed at [ncl-20210101-en-classification_texts-20210318.xml](file:///Users/matteoaldovardi/Desktop/patent-analysis-humanoid-robotics/exploration/ncl-20210101-en-classification_texts-20210318.xml).
+    subgraph P2["Phase 2: Text De-Indexing & NLP Extraction"]
+        B1["Abstract Reconstitution<br/>(inverted_index → string)"] --> B2["KeyBERT with MMR (λ=0.65)<br/>(allenai/specter)"]
+        B2 --> B3["BERTopic Clustering<br/>(UMAP + c-TF-IDF)"]
+    end
 
-### Key Objectives:
-1. **Commercial Lexicon Extraction:**
-   - Parse `<Indication>` items across Class 9 (scientific instruments, cyber-physical devices, AI) and Class 10 (medical robotics) to extract standardized commercial product terms (`humanoid robots with artificial intelligence`, `telepresence robots`, `robotic exoskeleton suits`).
-2. **Explicit Boundary Demarcation (False Positive Sieve):**
-   - Leverage `<IncludesInParticular>` and `<ExcludesInParticular>` in Class 7 (industrial machines) vs. Class 9/10/28 to build a negative lexical filter $\mathcal{E}$ (e.g., distinguishing stationary assembly line arms from bipedal humanoid agents).
+    subgraph P3["Phase 3: Domain Structuring & Exit Gate"]
+        C1["3 Project Search Pillars<br/>• Pillar A: Locomotion & Balance<br/>• Pillar B: Actuation & Kinematics<br/>• Pillar C: Perception & Manipulation"]
+        C2{"Exit Gate Check<br/>• Vocabulary Saturation<br/>• 10-15 terms / pillar<br/>• Negative Boundary Sieve"}
+        C1 --> C2
+    end
+
+    subgraph P4["Phase 4: Patent Classification & Retrieval"]
+        D1["CPC Mapping<br/>(B62D 57/032, B25J 9/00, B25J 17/00)"]
+        D2["EPO PATSTAT / TIP Pipeline<br/>(Unified CQL Boolean Strings)"]
+        D1 --> D2
+    end
+
+    subgraph P5["Phase 5: Econometric Valuation & Strategy"]
+        E1["Present Score (X-Axis)<br/>(Normalized Citations, Grant Ratio)"]
+        E2["Future Score (Y-Axis)<br/>(Semantic Novelty, PageRank)"]
+        E3["2D Strategic Magic Quadrant<br/>(Leaders, Visionaries, Niche, Challengers)"]
+        E1 & E2 --> E3
+    end
+
+    P1 --> P2 --> P3 --> P4 --> P5
+```
 
 ---
 
-## 3. Academic Corpus Expansion via OpenAlex API
+## Phase 1: Academic Literature Harvesting (OpenAlex)
 
-The current seed sample of $N = 100$ patent abstracts is statistically underpowered for lexical frequency metrics (e.g., TF-IDF distortion) and dense topic modeling.
+### 1.1. Methodological Rationale (Science-to-Patent Lag)
+* **Science-to-Patent Horizon:** Scientific research (IEEE ICRA, IROS, Humanoids, Science Robotics) precedes patent filings by $18\text{--}36$ months. Basic kinematics, balance control models, and dynamic actuator tests appear in literature long before commercial entities formalize them into patent claims.
+* **Circumventing Legalese:** Patent attorneys draft claims using defensive, obfuscated language (e.g. claiming a *"plurality of selectively articulable load-bearing members"* rather than a *"bipedal robotic leg with series elastic actuators"*). Harvesting academic literature provides the unconstrained, mathematically rigorous domain vocabulary.
 
-### Key Objectives:
-1. **Bulk Ingestion of Scientific Literature:**
-   - Query the OpenAlex API using credentials in `openalexAPI.json` targeting key robotics venues (e.g., IEEE ICRA, IROS, Humanoids, Science Robotics, RSS).
-   - Ingest paper abstracts matching concepts: `Humanoid robot`, `Bipedal locomotion`, `Zero Moment Point`, `Whole-body control`.
-2. **Dual-Corpus Term Validation:**
-   - Use the larger academic corpus as an authoritative reference background to normalize term weights, calibrate IDF scores, and validate candidate keywords against foundational robotics literature.
-   - Serve as an expanded data pool for contextual embeddings and BERTopic modeling.
+### 1.2. Corpus Size & Daily Budget Safety
+* **Optimal Sample Size:** **$200\text{--}500$ papers** total is the optimal sweet spot. Beyond $300\text{--}500$ top-tier robotics papers, technical vocabulary hits **lexical saturation** (diminishing returns).
+* **Two-Phase Harvesting Strategy:**
+  1. **Step 1A (Semantic Hubs — $50\text{--}100$ papers):** Ingest recent review and survey papers (`type: "review"` or search queries with `survey`, `overview`, `state-of-the-art`). A single survey synthesizes balance control, actuation, and kinematics into a dense conceptual summary.
+  2. **Step 1B (Frontier Empirical Research — $150\text{--}250$ papers):** Harvest top-cited recent papers ($2020\text{--}2026$) from core venues (ICRA, IROS, Humanoids, RSS).
+* **Daily Quota Safety:**
+  - OpenAlex provides **100,000 free requests per day** in the Polite Pool (`config.email = "..."`).
+  - Using `pyalex` with `per_page=50`, harvesting 500 papers requires only **$10$ API calls**. Even broad exploratory queries require $< 100$ calls ($< 0.1\%$ of daily quota).
+
+### 1.3. Quality Sieves (Eliminating Substandard Noise)
+OpenAlex provides pre-calculated bibliometric quality proxies:
+1. **Field-Weighted Citation Impact ($FWCI \ge 1.5$):** Retain works that received $\ge 50\%$ more citations than their global peer cohort (same publication year, document type, and subfield).
+2. **Top Percentile (`is_in_top_10_percent == True`):** Retain works in the 90th percentile of scientific impact.
+3. **Retraction Flag (`is_retracted == False`):** Strict filter against retracted or flawed publications.
 
 ---
 
-## 4. Structure Sieved Vocabulary into Search Pillars
+## Phase 2: Text De-Indexing & NLP Keyphrase Extraction
 
-Organize the validated keywords into three distinct technological pillars ready for Boolean query formulation:
+### 2.1. Abstract Reconstitution
+OpenAlex stores abstracts as an inverted index (`abstract_inverted_index`) to respect publisher copyright. Invert the index into continuous natural language text strings prior to tokenization so transformer models preserve positional encodings and syntax.
 
-| Search Pillar | Target Domain | Candidate Validated Terms |
+### 2.2. KeyBERT with Maximal Marginal Relevance (MMR)
+Rather than using fragile manual stop-word regexes or token-counting heuristics:
+* **Dense Semantic Matching:** KeyBERT embeds candidate phrases and the document using a domain Sentence Transformer (`allenai/specter` or `sentence-transformers/all-MiniLM-L6-v2`) and ranks them by cosine similarity:
+  $$\text{sim}(\vec{d}, \vec{w}_i) = \frac{\vec{d} \cdot \vec{w}_i}{\|\vec{d}\|_2 \|\vec{w}_i\|_2}$$
+* **MMR Diversity Filter ($\lambda \approx 0.65$):** MMR mathematically eliminates repetitive sub-phrases and near-synonyms (e.g. preventing both `bipedal robot` and `bipedal walking robot` from cluttering the dictionary):
+  $$\text{MMR} = \arg\max_{w_i \in C \setminus S} \left[ \lambda \cdot \text{sim}(\vec{w}_i, \vec{d}) - (1 - \lambda) \max_{s_j \in S} \text{sim}(\vec{w}_i, \vec{s}_j) \right]$$
+
+### 2.3. Corpus-Level Clustering (BERTopic)
+Fit a lightweight **BERTopic** model (Sentence Transformers $\to$ UMAP $\to$ HDBSCAN $\to$ $c\text{-TF-IDF}$) across the corpus to discover macro-level technological clusters and validate the natural boundaries of the field.
+
+---
+
+## Phase 3: Domain Structuring & Exit Gate Check
+
+### 3.1. Structure Extracted Terms into 3 Analytical Search Pillars
+Map the extracted academic terms into the project's strategic search pillars:
+
+| Search Pillar | Target Domain | Candidate Validated Terms (Ground Truth) |
 | :--- | :--- | :--- |
-| **Pillar A: Locomotion & Balance** | Dynamic walking, balance control, gait | `bipedal robot`, `humanoid locomotion`, `jacobian matrix`, `mass center`, `landing point position`, `posture information`, `angular velocity` |
-| **Pillar B: Actuation & Kinematics** | Motors, gearboxes, joint assemblies | `steering engine`, `orthogonal joint structure`, `wrist joint driving`, `ankle joint`, `robotic leg`, `shank connect rod`, `joint assembly` |
-| **Pillar C: Perception & Manipulation** | End-effectors, sensors, vision/haptics | `motion capture`, `robotic torso`, `foot assembly`, `mechanical arm`, `tactile sensing` |
+| **Pillar A: Locomotion & Balance** | Dynamic gaits, balance stabilization, ZMP, Capture Point | `bipedal locomotion`, `zero moment point (ZMP)`, `capture point`, `linear inverted pendulum`, `divergent component of motion`, `contact force distribution` |
+| **Pillar B: Actuation & Kinematics** | Mechanical joints, high-torque actuators, gearboxes | `series elastic actuator (SEA)`, `quasi-direct drive (QDD)`, `harmonic drive`, `strain wave gearing`, `orthogonal joint structure`, `torque density` |
+| **Pillar C: Perception & Manipulation** | Whole-body coordination, tactile sensing, vision | `whole-body control (WBC)`, `model predictive control (MPC)`, `visuomotor policy`, `tactile sensing array`, `end-effector compliance`, `haptic feedback` |
+
+### 3.2. Exit Gate Check (When to Pass to CPC Codes)
+Before proceeding to patent classification, verify that the following **three quantitative criteria** are satisfied:
+1. **Vocabulary Saturation:** Ingesting an additional batch of 50 papers yields virtually no new functional mechanical or control concepts.
+2. **Pillar Completeness:** Each of the 3 pillars contains **$10\text{--}15$ high-precision technical terms** validated by domain literature.
+3. **Negative Boundary Demarcation:** The extracted terminology clearly separates humanoid bipedal systems from stationary industrial manipulators (e.g., automotive welding arms), surgical robots, and wheeled AGVs.
 
 ---
 
-## 5. Stage 3 — CPC Classification Mining
+## Phase 4: CPC Classification Mining & PATSTAT Extraction
 
-Keywords alone miss inventions that use idiosyncratic vocabulary. The European Patent Office / USPTO Cooperative Patent Classification (CPC) codes provide the official technological taxonomy.
+### 4.1. CPC Classification Mapping
+Combine the validated pillar vocabulary with official European Patent Office / USPTO Cooperative Patent Classification (CPC) codes:
+* `B62D 57/032`: Walking machines with bipedal legs (dynamic gait & balance).
+* `B25J 9/00` & `B25J 9/0006`: Program-controlled manipulators & human-morphology robots.
+* `B25J 17/00`: Articulated robotic joints and wrist assemblies.
+* `B25J 13/08`: Sensory controls and tactile sensor matrices.
+* `G05D 1/02`: Autonomous path control and whole-body navigation.
+* `A61H 3/00`: Wearable exoskeleton systems for gait rehabilitation.
 
-### Key Objectives:
-1. **Frequency & Ranking:**
-   - Parse all CPC subgroup codes (e.g., `B62D 57/032` for bipedal walking; `B25J 9/00` for program-controlled manipulators; `A61H 3/00` for gait-assist exoskeletons) across the 100 seed patents.
-   - Identify the top 5–10 most prevalent CPC subclasses and main groups.
-2. **CPC Co-occurrence Matrix:**
-   - Build a co-occurrence matrix $\mathbf{C} = \mathbf{M}^T \mathbf{M}$ where $M_{ik} \in \{0, 1\}$ indicates whether patent $i$ has CPC code $k$.
-   - Identify non-obvious intersections (e.g., robotics `B25J` intersecting with medical walking aids `A61H` or vehicle steering `B62D`).
+### 4.2. Formulating Unified CQL Query Strings
+Construct high-precision Common Query Language (CQL) strings for execution in EPO PATSTAT on TIP:
 
----
-
-## 6. Stage 4 — Query Expansion & Corpus Retrieval
-
-Combine the sieved lexical/semantic terminology and top CPC classifications into unified CQL (Common Query Language) search strings for EPO OPS / PATSTAT.
-
-### CQL Search Pattern:
 ```text
 (
-    (ta="jacobian matrix" OR ta="landing point position" OR ta="bipedal robot" OR ...)
+    (
+        ta="bipedal locomotion" OR ta="zero moment point" OR ta="capture point" OR
+        ta="linear inverted pendulum" OR ta="series elastic actuator" OR 
+        ta="quasi-direct drive" OR ta="whole-body control"
+    )
     AND 
-    (cpc="B62D57/032" OR cpc="B25J9/*" OR cpc="B25J17/*")
+    (
+        cpc="B62D57/032" OR cpc="B25J9/00" OR cpc="B25J17/00" OR 
+        cpc="B25J13/08" OR cpc="B25J15/00"
+    )
 )
 ```
-- Expand retrieval beyond the original 100 patents to the full historical patent corpus.
-- Retrieve full bibliographic records: publication number, priority date, family ID, assignees, citations, and abstracts.
 
 ---
 
-## 7. Stage 5 — Econometric Landscaping & Valuation (Electrolux Strategic Mandate)
+## Phase 5: Econometric Landscaping & Valuation (Electrolux Mandate)
 
-Once the expanded dataset is populated, execute the project's econometric valuation framework:
+Once the expanded PATSTAT patent dataset is extracted:
 
 1. **DOCDB Family Deduplication & Time Anchor:**
-   - Aggregate national filings into unique `docdb_family_id` units.
-   - Anchor analysis to `earliest_filing_year` (priority date).
+   - Group multi-jurisdiction filings into unique `docdb_family_id` units.
+   - Anchor temporal analysis to `earliest_filing_year` (priority date).
    - Flag the most recent 3 years (`is_truncated = True`) to account for the mandatory 18-month patent office publication lag.
 2. **Classical Econometric Indicators:**
    - **Market Concentration (HHI):**
-     $$HHI = \sum_{i=1}^K s_i^2 \quad \text{where } s_i \text{ is the share of firm } i \text{ in DOCDB families.}$$
+     $$HHI = \sum_{i=1}^K s_i^2 \quad \text{where } s_i \text{ is the share of firm } i \text{ in total DOCDB families.}$$
    - **Technological Generality (Trajtenberg, Henderson, & Jaffe):**
      $$\text{Generality}_i = 1 - \sum_{j=1}^J s_{ij}^2 \quad \text{across forward-cited CPC classes } j.$$
 3. **The 2D Strategic Magic Quadrant:**
-   - **Present Score ($X$-Axis):** Combines portfolio volume, forward citation impact (Hall, Jaffe, Trajtenberg), grant ratio, and geographic scope.
-   - **Future Score ($Y$-Axis):** Computed via **Semantic Novelty** (using your `PatentSBERTa` embeddings to calculate distance from prior art), citation graph centrality (PageRank), and technological generality.
-   - **Classification:** Segregate firms into **Leaders** (e.g., Honda, Boston Dynamics), **Visionaries** (prime M&A targets), **Niche Players** (component suppliers like cycloidal drive makers), and **Challengers**.
+   - **Present Score ($X$-Axis):** Combines portfolio volume, normalized forward citations (Hall, Jaffe, Trajtenberg), grant ratio, and geographic family scope.
+   - **Future Score ($Y$-Axis):** Computed via **Semantic Novelty** (using `allenai/specter` or `PatentSBERTa` embeddings to calculate distance from prior art), citation graph centrality (PageRank), and technological generality.
+   - **Strategic Quadrants:** Classify market players into **Leaders** (e.g., Boston Dynamics, Honda), **Visionaries** (prime M&A targets), **Niche Players** (component specialists), and **Challengers** (high-volume fast followers).

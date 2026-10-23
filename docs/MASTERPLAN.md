@@ -96,18 +96,52 @@ flowchart LR
 - `tls206_person` & `tls207_pers_appin`: Applicant and inventor details, harmonized names (`psn_name`, `psn_ctry`, `han_id`).
 - `tls212_citation`: Direct citation linkages (`citn_appln_id`, `cited_appln_id`, forward and backward citations).
 
-### CPC Classification Codes for Humanoid Robotics
-Because patent databases lack a single, distinct code for "Humanoid Robots," queries must combine specific CPC classifications with semantic keyword filtering:
+### 4.3. Stage 0: Academic Corpus Grounding (OpenAlex) & Non-Patent Literature Bridging
+
+In patent landscaping, analyzing patent texts in isolation creates a **structural blind spot**:
+- **The Science-to-Patent Horizon:** Scientific and academic literature (IEEE ICRA, IROS, Humanoids, Science Robotics) precedes patent filings by $18\text{--}36$ months. Basic kinematics theory, balance control models, and dynamic actuator tests appear in papers years before commercial entities formalize them into patent claims.
+- **The Circumlocution & Legalese Barrier:** Patent documents are drafted by patent attorneys using defensive, obfuscated language (e.g. claiming a *"plurality of selectively articulable load-bearing members"* rather than a *"bipedal robotic leg with series elastic actuators"*).
+
+To overcome this, the project establishes an authoritative **scientific reference corpus** via the **OpenAlex API**:
+1. **Target Sizing & Budget Safety:** Harvest **$200\text{--}500$ papers** total ($50\text{--}100$ review papers as semantic hubs, $150\text{--}250$ empirical papers with $FWCI \ge 1.5$ from 2020–2026). In `pyalex` with `per_page=50`, this requires only $\approx 10$ API calls—consuming $< 0.1\%$ of the $100,000/\text{day}$ Polite Pool quota.
+2. **Abstract Reconstitution:** Invert OpenAlex's `abstract_inverted_index` into natural language strings to preserve syntax for neural attention layers.
+3. **KeyBERT & Dense Semantic Extraction:** Extract candidate engineering keyphrases using Sentence Transformers (`allenai/specter` or `all-MiniLM-L6-v2`) with Maximal Marginal Relevance (MMR, $\lambda = 0.65$) to ensure conceptual diversity.
+4. **The Three Project Search Pillars:** Structure validated terms into:
+   - **Pillar A: Locomotion & Balance:** `bipedal locomotion`, `zero moment point`, `capture point`, `linear inverted pendulum`, `divergent component of motion`.
+   - **Pillar B: Actuation & Kinematics:** `series elastic actuator`, `quasi-direct drive`, `harmonic drive`, `strain wave gearing`, `orthogonal joint structure`.
+   - **Pillar C: Perception & Manipulation:** `whole-body control`, `model predictive control`, `visuomotor policy`, `tactile sensing array`, `end-effector compliance`.
+5. **Exit Gate Check (When to Pass to CPC Codes):** Proceed to patent classification only after confirming (a) **Vocabulary Saturation** (diminishing lexical returns), (b) **Pillar Completeness** ($10\text{--}15$ validated terms per pillar), and (c) **Negative Boundary Demarcation** (isolating humanoids from stationary factory arms and wheeled AGVs).
+
+### 4.4. CPC Classification Mapping & Combined CQL Query Formulation
+
+Because patent databases lack a single, distinct code for "Humanoid Robots," queries must intersect validated academic terminology with specific CPC classifications:
 
 | CPC Code | Description | Role in Query |
 | :--- | :--- | :--- |
+| `B62D 57/032%` | Walking robots and bipedal locomotion mechanisms | Bipedal stability & walking kinematics |
 | `B25J 9/00%` | Program-controlled manipulators and industrial/service robots | Core robotics baseline |
 | `B25J 9/0006%` | Exoskeletons and robotic systems resembling human morphology | Morphological humanoids & exoskeletons |
-| `B62D 57/032%` | Walking robots and bipedal locomotion mechanisms | Bipedal stability & walking kinematics |
+| `B25J 17/00%` | Robotic joints, wrists, and articulated assemblies | Actuation & kinematic linkages |
+| `B25J 13/08%` | Sensory controls and tactile sensor matrices | Perception & force feedback |
 | `B25J 11/00%` | Robots with specialized interactive or communicative features | Social, collaborative & service robotics |
+| `G05D 1/02%` | Autonomous path control and dynamic navigation | Whole-body path control |
+| `A61H 3/00%` | Wearable gait rehabilitation exoskeletons | Boundary overlap with medical gait aids |
 
-**Target Keywords (Titles & Abstracts):**  
-`"humanoid robot"`, `"bipedal"`, `"degrees of freedom"`, `"actuator"`, `"end effector"`, `"bipedal locomotion"`, `"dexterous manipulation"`.
+**Unified CQL Query Construction (PATSTAT / OPS):**
+```text
+(
+    (
+        ta="bipedal locomotion" OR ta="zero moment point" OR ta="capture point" OR
+        ta="linear inverted pendulum" OR ta="series elastic actuator" OR 
+        ta="quasi-direct drive" OR ta="whole-body control"
+    )
+    AND
+    (
+        cpc="B62D57/032" OR cpc="B25J9/00" OR cpc="B25J17/00" OR 
+        cpc="B25J13/08" OR cpc="B25J15/00"
+    )
+)
+```
 
 **Quality Control Rule:**  
 Before finalizing the dataset, the team must manually audit a random sample of **100 extracted DOCDB families** to measure precision and ensure industrial robotic arms (e.g., standard automotive welding arms) are appropriately filtered.
@@ -699,9 +733,16 @@ classDiagram
 ## 10. Critical Milestones & Immediate Execution Checklist
 
 - [ ] **EPO TIP Account Activation:** Ensure all 5 team members have registered and logged in to [https://tip.epo.org/hub/login](https://tip.epo.org/hub/login).
-- [ ] **Attend Data Collection Tutorial:**  
-  **Date & Time:** Tuesday, 13 October 2026, 17:30 – 19:00  
-  **Location:** Room R3 (PoliTo Campus)
+- [ ] **Academic Literature Grounding (OpenAlex API):**
+  - Configure `pyalex.config.email` (Polite Pool) and credentials from `openalexAPI.json`.
+  - Ingest $200\text{--}500$ papers ($50\text{--}100$ review papers + $150\text{--}250$ empirical papers with $FWCI \ge 1.5$, staying well within the $100,000/\text{day}$ limit).
+  - Reconstruct abstracts from `abstract_inverted_index` and run KeyBERT with MMR ($\lambda = 0.65$).
+  - Structure extracted terms into the 3 Project Search Pillars (Locomotion, Actuation, Perception).
+- [ ] **Exit Gate Verification Before Patent Mining:**
+  - Verify vocabulary saturation across sampled literature.
+  - Ensure $10\text{--}15$ validated technical terms per pillar.
+  - Enforce negative boundary demarcation separating humanoid robots from stationary factory arms and wheeled AGVs.
+- [ ] **CPC Classification & CQL Search Formulation:** Intersect validated pillar keywords with CPC codes (`B62D 57/032`, `B25J 9/00`, `B25J 17/00`, `B25J 13/08`) into unified CQL query strings.
 - [ ] **Book Tutor Sessions:** Utilize the **25 allocated support hours** with course tutor **Dott. Giacomo Masali** to review initial SQL extraction queries and database joins.
 - [ ] **Initialize Shared GitHub Repository:** Set up repository with `.gitignore`, `config/sector.yaml`, and initial query templates.
 - [ ] **Run Initial Smoke Test:** Verify `PatstatClient(env='TEST')` query execution and validate the first 100 extracted patent families.

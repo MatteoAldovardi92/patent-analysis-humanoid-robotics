@@ -1,5 +1,9 @@
 # Human-robotics patent discovery: NLP project, Stage 1
 
+> **Status:** Archived / Historical Sandbox Note. For the active operational roadmap and pipeline sequence (OpenAlex harvesting $\to$ KeyBERT MMR $\to$ 3-Pillar mapping $\to$ Exit Gate $\to$ CPC mining), refer to [`exploration/NEXT_STEPS.md`](file:///Users/matteoaldovardi/Desktop/patent-analysis-humanoid-robotics/exploration/NEXT_STEPS.md) and [`docs/MASTERPLAN.md`](file:///Users/matteoaldovardi/Desktop/patent-analysis-humanoid-robotics/docs/MASTERPLAN.md).
+
+---
+
 Let's build this as a small, reproducible Python project that starts with classical NLP and progressively adds semantic embeddings and CPC analysis. With 100 seed patents containing titles, abstracts, and CPC codes, you have enough data to build a useful prototype and learn the core methods.
 
 The objective is not to train a classifier to predict whether a patent is about robotics. Your seed patents are already relevant. Instead, we want to extract technical vocabulary, discover related terminology, and identify classification codes that can expand your search beyond the original 100 patents.
