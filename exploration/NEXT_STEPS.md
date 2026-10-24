@@ -46,11 +46,18 @@ flowchart TD
 * **Science-to-Patent Horizon:** Scientific research (IEEE ICRA, IROS, Humanoids, Science Robotics) precedes patent filings by $18\text{--}36$ months. Basic kinematics, balance control models, and dynamic actuator tests appear in literature long before commercial entities formalize them into patent claims.
 * **Circumventing Legalese:** Patent attorneys draft claims using defensive, obfuscated language (e.g. claiming a *"plurality of selectively articulable load-bearing members"* rather than a *"bipedal robotic leg with series elastic actuators"*). Harvesting academic literature provides the unconstrained, mathematically rigorous domain vocabulary.
 
-### 1.2. Corpus Size & Daily Budget Safety
-* **Target Sample Size:** **500 papers** harvested broadly across core sector synonyms (`humanoid robot`, `bipedal robot`, `humanoid robotics`, `bipedal locomotion`) and review articles (`type: review`).
+### 1.2. Corpus Size & Calibrated Querying Strategy
+* **Target Sample Size:** **350–500 papers** harvested using the calibrated morphological + dynamic gait query (`humanoid robot bipedal locomotion`) with `type="article|review"` (capturing top-tier IEEE ICRA, IROS, Humanoids, RSS conference proceedings alongside reviews).
+* **Bias Purging Milestone:** Successfully eliminates the *Social Psychology* (Pepper/Nao) and *Medical Knee Surgery* attractor biases, concentrating $>70\%$ of literature into 4 authentic mechatronic modes:
+  1. `Robotic Locomotion and Control` (~134 papers)
+  2. `Prosthetics & Rehabilitation Robotics` (~44 papers)
+  3. `Reinforcement Learning in Robotics` (~34 papers)
+  4. `Robot Manipulation and Learning` (~21 papers)
+  5. `Soft Robotics and Compliant Actuation` (~16 papers)
+* **Team Lakehouse Storage:** Data is formatted into columnar Snappy Parquet (`openalex_humanoid_corpus.parquet`) and versioned on Hugging Face Hub under `data/train.parquet` (see [06_data_driven_taxonomy_discovery_and_huggingface_lakehouse.md](file:///Users/matteoaldovardi/Desktop/patent-analysis-humanoid-robotics/knowledge_lake_matteo_aldovardi/06_data_driven_taxonomy_discovery_and_huggingface_lakehouse.md)).
 * **Daily Quota Safety:**
   - OpenAlex provides **100,000 free requests per day** in the Polite Pool (`config.email = "..."`).
-  - Harvesting 500 papers via `per_page=50` consumes only **$\approx 10$ API calls** ($< 0.01\%$ of daily quota).
+  - Harvesting 500 papers via `per_page=50` or `100` consumes only **$\approx 5\text{--}10$ API calls** ($< 0.01\%$ of daily quota).
 
 ---
 
