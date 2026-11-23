@@ -34,7 +34,7 @@
        - `04_theory/`: Condensed theory digests (`TH-A` through `TH-D`), `LESSON_TRACKER.md` (mapping placeholder filenames to actual lecture content), full Quarto chapters (`lecture_qmds/01..25`), `lecture_pdfs/`, `exercises/`, and `appendix_epab_client_architecture.qmd`.
        - `05_references/`: Annotated in `05_references/README.md` (`manuals_and_catalogs/PATSTAT_DATA_CATALOG_SUMMARY.md`, `course_slides/IM_Theory_5_Patent_valuation.pdf`, `landscape_reports/WIPO_LANDSCAPE_METHODOLOGY_GUIDE.md`, `academic_benchmarks/BENCHMARK_METHODOLOGY_NOTES.md`, and 10 seminal papers in `academic_papers_course/`).
        - `06_playbooks/`: `PATSTAT_SQL_AND_SQLALCHEMY_PLAYBOOK.md`, `PITFALLS_AND_TRAPS_CATALOG.md`, `GLOSSARY_AND_FORMULAS.md`, and `THEORY_FRAMEWORKS_TO_METRICS_MAP.md`.
-    *(Note: `knowledge_lake_matteo_aldovardi/archive_past_attempts/`, `exploration/past_attempts/`, and `exploration/Unusable_Archive_files/` are **trashcans to ignore**; always check `knowledge_lake_matteo_aldovardi/07_project_progress/PROGRESS_BOARD.md` before assuming any step is completed.)*
+    *(Note: `knowledge_lake_matteo_aldovardi/archive_past_attempts/` is a **trashcan to ignore**; always check `knowledge_lake_matteo_aldovardi/07_project_progress/PROGRESS_BOARD.md` before assuming any step is completed.)*
 
 ## Data & Pipeline Standards
 - **Lexical vs. Semantic Separation:**
@@ -45,5 +45,6 @@
 - **Mathematical Formulations:**
   - Format all inline math with single dollar signs (`$...$`) and block equations with double dollar signs (`$$...$$`).
 
-## Local Verification Tooling (`Makefile` & `scripts/`)
-- Prefer `make check-all`, `make check-syntax`, `make check-lake`, `make cpc-lookup`, `make cpc-search`, and `make audit-cpc` (backed by `scripts/check_syntax.py`, `scripts/verify_knowledge_lake.py`, and `scripts/cpc_tools.py`) instead of long inline `python3 - <<'EOF'` shell heredocs.
+## Repository Structure & Verification Tooling (`Makefile` & `scripts/`)
+- **Pipeline Layout:** `config/` (`sector_config.yaml`, `focal_patents.yaml`), `src/step0/`, `step0_sector_delimitation/` (`run_00`..`run_04`) through `step4_strategic_synthesis/`, and `tests/`.
+- **Automation & Checks:** Prefer `make check-all`, `make check-syntax`, `make check-lake`, `make test`, `make cpc-lookup`, `make cpc-search`, `make audit-cpc`, and `make step0-run00`..`step0-run04-freeze` (backed by `scripts/check_syntax.py`, `scripts/verify_knowledge_lake.py`, `scripts/cpc_tools.py`, and `step0_sector_delimitation/scripts/`) instead of long inline `python3 - <<'EOF'` shell heredocs.

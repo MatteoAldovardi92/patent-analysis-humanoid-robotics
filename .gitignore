@@ -31,12 +31,7 @@ env/
 .idea/
 .DS_Store
 
-# Local Knowledge Lake & CLI Assistant workspaces / tooling (ignored to keep local setup private)
+# Local Knowledge Lake (ignored to keep local course materials private)
 knowledge_lake/
 knowledge_lake*/
 lake/
-Makefile
-scripts/
-GEMINI.md
-exploration/GEMINI.md
-AGENTS.md
