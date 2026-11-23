@@ -1,0 +1,98 @@
+[
+  {
+    "docdb_family_id": 19065435,
+    "titles": [
+      "Legged mobile robot and method of controlling operation of robot",
+      "LEGGED MOBILE ROBOT AND METHOD OF CONTROLLING OPERATION OF THE ROBOT",
+      "\u811a\u5f0f\u79fb\u52d5\u30ed\u30dc\u30c3\u30c8\u53ca\u3073\u305d\u306e\u52d5\u4f5c\u5236\u5fa1\u65b9\u6cd5",
+      "Legged walking robot and motion control method therefor"
+    ],
+    "abstract_preview": "In a robot having at least one rotating joint (which may have at least two degrees of freedom), in order to perform a high-speed switching operation between a closed link mode and an open link mode with the outside world or a working object, each limb is provided with minimum-required, passive degrees-of-freedom (such as a backlash of a reducer) for removing a dynamic closing error and also the mo",
+    "cpc": [
+      "B25J13/00",
+      "B25J9/1641",
+      "B62D57/032"
+    ],
+    "ipc": [
+      "B25J13/00",
+      "B25J5/00",
+      "B25J9/16",
+      "B62D57/032"
+    ],
+    "cpc_match": true,
+    "ipc_match": true,
+    "matched_keywords": [],
+    "seed": "US7278501B2",
+    "label": "core"
+  },
+  {
+    "docdb_family_id": 18826038,
+    "titles": [
+      "Motion controller and motion control method for legged walking robot, and robot apparatus",
+      "Bewegungssteuerger\u00e4t und Bewegungssteuerungsverfahren f\u00fcr einen gehf\u00e4higen Roboter mit Beinen und Robotervorrichtung",
+      "DEVICE AND METHOD FOR CONTROLLING OPERATION OF LEGGED ROBOT, AND ROBOT DEVICE",
+      "VORRICHTUNG UND VERFAHREN ZUM STEUERN DES BETRIEBS EINES ROBOTERS MIT BEINEN UND ROBOTERVORRICHTUNG",
+      "Device and method for controlling operation of legged robot, and robot device"
+    ],
+    "abstract_preview": "A method for controlling the operation of a legged robot capable of accurately operating the robot while canceling the effect of rolling-, pitching-, and yawing-axis moments applied to a body during a leg operation such as walking, comprising the steps of calculating a pitching-axis and/or a rolling- axis moment produced on the body of the robot on a set ZMP produced by the set motions of an upper",
+    "cpc": [
+      "B25J5/00",
+      "B62D57/032",
+      "G06N3/008"
+    ],
+    "ipc": [
+      "B25J5/00",
+      "B25J9/18",
+      "B62D57/032",
+      "G06F19/00",
+      "G06N3/00"
+    ],
+    "cpc_match": true,
+    "ipc_match": true,
+    "matched_keywords": [],
+    "seed": "EP2017042B1",
+    "label": "core"
+  },
+  {
+    "docdb_family_id": 43010835,
+    "titles": [
+      "Robot controller, robot control method, and legged robot",
+      "ROBOT CONTROL DEVICE, ROBOT CONTROL METHOD, AND LEG TYPE ROBOT",
+      "ROBOT CONTROL DEVICE, ROBOT CONTROL METHOD, AND ROBOT WITH LEGS",
+      "Robot control device, robot control method, and robot with legs"
+    ],
+    "abstract_preview": "Disclosed is a robot control device wherein a robot is made to walk by driving the joints of the robot (101), which is equipped with a plurality of legs. The robot control device determines a permissible range in regard to the vertical position of the trunk of the robot, based on environmental detection values constituting information regarding the environment surrounding the robot (101). The robo",
+    "cpc": [
+      "B62D57/032"
+    ],
+    "ipc": [
+      "B25J13/00",
+      "B25J19/02",
+      "B25J5/00",
+      "B62D57/032",
+      "G05B19/18"
+    ],
+    "cpc_match": true,
+    "ipc_match": true,
+    "matched_keywords": [],
+    "seed": "US8473102B2",
+    "label": "borderline"
+  },
+  {
+    "docdb_family_id": 39903231,
+    "titles": [
+      "LEG TYPE ROBOT AND WALKING CONTROL METHOD OF LEG TYPE ROBOT"
+    ],
+    "abstract_preview": "<P>PROBLEM TO BE SOLVED: To provide a leg type robot and its walking control method, for performing stable walking without using a tiptoe sensor. <P>SOLUTION: This leg type robot has a body trunk, a leg link rockably connected to the body trunk, a means 210 for storing tiptoe walking figure data for describing a change with the lapse of time of target tiptoe motion, a means 210 for storing body tr",
+    "cpc": [],
+    "ipc": [
+      "B25J13/08",
+      "B25J5/00"
+    ],
+    "cpc_match": false,
+    "ipc_match": true,
+    "matched_keywords": [],
+    "seed": "JP2008229847A",
+    "label": "borderline"
+  }
+]
