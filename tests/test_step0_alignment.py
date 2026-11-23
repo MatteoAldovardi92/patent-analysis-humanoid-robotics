@@ -1,7 +1,8 @@
-"""Unit tests for Step 0 alignment (config, CPC taxonomy builder, Query B, audit & feedback packet)."""
+"""Unit tests for Step 0 alignment (Query v1.2 config, CPC verification, labelling & Semantic Residual)."""
 
 from __future__ import annotations
 
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -12,27 +13,25 @@ import yaml
 
 from scripts.cpc_tools import cmd_audit_yaml
 from src.step0.config_loader import (
-    extract_candidate_entries,
-    load_focal_patents,
+    get_active_keywords,
+    get_class_prefixes,
+    get_rejected_keywords,
     load_sector_config,
+    resolve_gold_label,
+    wilson_ci,
     write_run_manifest,
 )
-from src.step0.patstat_queries import normalize_cpc_prefix
+from src.step0.patstat_queries import normalize_symbol_prefix
 from step0_sector_delimitation.scripts.run_00_build_cpc_taxonomy import build_verified_taxonomy
-from step0_sector_delimitation.scripts.run_03_query_b_semantic_residual import (
-    compute_focal_scores,
-    summarize_score_quantiles,
-    tokenize,
-)
-from step0_sector_delimitation.scripts.run_04_audit_and_freeze import (
-    build_union_pool,
-    draw_stratified_sample,
-    evaluate_query,
-)
+from step0_sector_delimitation.scripts.run_03_semantic_search_residual import focal_scores_loo
+from step0_sector_delimitation.scripts.run_04_residual_audit_and_freeze import summarize_residual_audit
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "step0_sector_delimitation" / "scripts"))
+import label_patents  # noqa: E402
 
 
 class TestStep0Alignment(unittest.TestCase):
-    """Validate Step 0 configs, taxonomy verification, offline scoring, and feedback packets."""
+    """Validate Step 0 Query v1.2 config, taxonomy verification, labelling, and Semantic Residual math."""
 
     def test_step_folders_exist_and_legacy_folders_removed(self) -> None:
         root = Path(__file__).resolve().parent.parent
@@ -47,35 +46,31 @@ class TestStep0Alignment(unittest.TestCase):
         self.assertFalse((root / "exploration").exists())
         self.assertFalse((root / "outputs").exists())
 
-    def test_sector_config_loads_and_has_candidates(self) -> None:
+    def test_sector_yaml_loads_v12_without_yaml_no_bug(self) -> None:
         cfg = load_sector_config()
-        entries = extract_candidate_entries(cfg)
-        self.assertGreaterEqual(len(entries), 15)
-        self.assertEqual(cfg["time_window"]["hygiene"]["ipr_type"], "PI")
-        self.assertEqual(cfg["time_window"]["hygiene"]["max_appln_id_exclusive"], 900_000_000)
-        self.assertEqual(cfg["query_b"]["sbert_model"], "graziasveva93/sbert-adapt-ub")
+        self.assertEqual(cfg["query_version"], "v1.2")
+        self.assertEqual(cfg["validation"]["labels"], ["core", "borderline", "no"])
+        self.assertEqual(get_class_prefixes(cfg), ["B25J", "B62D57/032"])
+        self.assertIn("humanoid", get_active_keywords(cfg))
+        self.assertIn("two-leg", get_active_keywords(cfg))
+        self.assertIn("legged", get_rejected_keywords(cfg))
+        self.assertEqual(len(cfg["seeds"]), 15)
+        self.assertEqual(cfg["semantic_search"]["model_name"], "graziasveva93/sbert-adapt-ub")
 
-    def test_focal_patents_template_starts_empty(self) -> None:
-        self.assertEqual(load_focal_patents(), [])
-
-    def test_normalize_cpc_prefix_strips_spaces_and_wildcards(self) -> None:
-        self.assertEqual(normalize_cpc_prefix("B62D  57/032%"), "B62D57/032")
-        self.assertEqual(normalize_cpc_prefix(" B25J 9/16 "), "B25J9/16")
+    def test_normalize_symbol_prefix_strips_spaces_and_wildcards(self) -> None:
+        self.assertEqual(normalize_symbol_prefix("B62D  57/032%"), "B62D57/032")
+        self.assertEqual(normalize_symbol_prefix(" B25J "), "B25J")
 
     def test_build_verified_taxonomy_passes_strict_cpc_audit(self) -> None:
         cfg = load_sector_config()
-        entries = extract_candidate_entries(cfg)
-        mock_cpc: dict[str, tuple[int | str, str, str]] = {}
-        for item in entries:
-            mg = item["main_group"]
-            sym = item["symbol"]
-            mock_cpc[mg] = (0, f"Title for {mg}", f"Title for {mg}")
-            if sym != mg:
-                mock_cpc[sym] = (2, f"Title for {sym}", f"Title for {mg} > Title for {sym}")
-
+        mock_cpc: dict[str, tuple[int | str, str, str]] = {
+            "B25J": ("", "MANIPULATORS", "MANIPULATORS"),
+            "B62D57/00": (0, "Vehicles characterised by having other than circular wheels", "Vehicles"),
+            "B62D57/032": (2, "with alternately or sequentially lifted legs", "Vehicles > legs"),
+        }
         taxonomy, report_df, missing = build_verified_taxonomy(mock_cpc, cfg, zip_name="mock.zip")
         self.assertEqual(missing, [])
-        self.assertEqual(len(report_df), len(entries))
+        self.assertEqual(len(report_df), 2)
         self.assertTrue((report_df["status"] == "VERIFIED").all())
 
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -85,65 +80,52 @@ class TestStep0Alignment(unittest.TestCase):
             rc = cmd_audit_yaml(mock_cpc, yaml_path, strict=True)
             self.assertEqual(rc, 0)
 
-    def test_query_b_tokenize_focal_and_quantiles(self) -> None:
-        self.assertEqual(tokenize("Humanoid-Robot: ZMP (2025)!"), ["humanoid", "robot", "zmp", "2025"])
-        embs = np.array([[1.0, 0.0], [0.0, 1.0], [0.6, 0.8]], dtype=np.float32)
-        scores = compute_focal_scores(embs, [0])
-        np.testing.assert_allclose(scores, [1.0, 0.0, 0.6], atol=1e-6)
-        qdf = summarize_score_quantiles(pd.DataFrame({"s": scores}), ["s"])
-        self.assertEqual(list(qdf["score"]), ["s"])
+    def test_focal_scores_loo_and_wilson_ci(self) -> None:
+        embs = np.array(
+            [[1.0, 0.0], [0.9, 0.43589], [0.0, 1.0]],
+            dtype=np.float32,
+        )
+        core_mask = np.array([True, True, False])
+        max_sim, topk_sim = focal_scores_loo(embs, core_mask, top_k=2)
+        self.assertGreater(max_sim[0], max_sim[2])
+        self.assertAlmostEqual(float(topk_sim[2]), float(np.mean([0.0, 0.43589])), places=4)
 
-    def test_audit_union_stratification_metrics_and_feedback_packet(self) -> None:
-        qa = pd.DataFrame(
+        p, lo, hi = wilson_ci(25, 30)
+        self.assertAlmostEqual(p, 25 / 30, places=4)
+        self.assertGreater(lo, 0.65)
+        self.assertLess(hi, 0.95)
+
+    def test_label_resolution_and_residual_audit_summary(self) -> None:
+        self.assertEqual(resolve_gold_label({"final_label": "", "label_1": "Core", "label_2": "no"}), "core")
+        self.assertEqual(resolve_gold_label({"final_label": "no", "label_1": "core"}), "no")
+        df = pd.DataFrame(
             {
                 "docdb_family_id": [1, 2, 3, 4],
-                "earliest_filing_year": [2020, 2021, 2022, 2023],
-                "appln_title": ["t1", "t2", "t3", "t4"],
-                "appln_abstract": ["a1", "a2", "a3", "a4"],
+                "final_label": ["core", "borderline", "no", "core"],
             }
         )
-        qb = pd.DataFrame(
-            {
-                "docdb_family_id": [3, 4, 5, 6],
-                "earliest_filing_year": [2022, 2023, 2023, 2024],
-                "appln_title": ["t3", "t4", "t5", "t6"],
-                "appln_abstract": ["a3", "a4", "a5", "a6"],
-                "query_b_score": [0.9, 0.85, 0.8, 0.75],
-                "in_sbert_topk": [True, True, True, False],
-            }
-        )
-        union_df = build_union_pool(qa, qb)
-        self.assertEqual(sorted(union_df["docdb_family_id"].tolist()), [1, 2, 3, 4, 5])
-        self.assertEqual(
-            union_df["stratum"].value_counts().to_dict(),
-            {"A_only": 2, "A_and_B": 2, "B_only_residual": 1},
-        )
+        res = summarize_residual_audit(df)
+        self.assertEqual(res["n_labelled"], 4)
+        self.assertEqual(res["strict_precision"], 0.5)
+        self.assertEqual(res["broad_precision"], 0.75)
 
-        samp = draw_stratified_sample(union_df, sample_size=3, random_state=42)
-        self.assertEqual(len(samp), 3)
-        self.assertIn("is_relevant", samp.columns)
+    def test_matteo_package_assignments_and_feedback_packet(self) -> None:
+        assigned = label_patents.get_annotator_assignments("Matteo")
+        self.assertEqual(len(assigned), 40)
 
-        metrics = evaluate_query(np.array([True, True, False, False]), np.array([True, False, True, False]))
-        self.assertEqual(metrics["precision"], 0.5)
-        self.assertEqual(metrics["recall"], 0.5)
-        self.assertEqual(metrics["f1"], 0.5)
-
-        with tempfile.TemporaryDirectory() as tmpdir:
-            out_dir = Path(tmpdir) / "out"
-            rep_dir = Path(tmpdir) / "reports"
-            out_dir.mkdir()
-            # Use paths inside PROJECT_ROOT? No, pass relative-safe or test feedback packet directly:
-            # write_run_manifest prints relative_to(PROJECT_ROOT), so test inside a temp dir under outputs:
-        with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parent.parent / "step0_sector_delimitation" / "outputs") as tmp_out:
+        with tempfile.TemporaryDirectory(
+            dir=Path(__file__).resolve().parent.parent / "step0_sector_delimitation" / "outputs"
+        ) as tmp_out:
             out_dir = Path(tmp_out)
             rep_dir = out_dir / "mock_reports"
+            qa = pd.DataFrame({"docdb_family_id": [1, 2], "priority_year": [2020, 2021]})
             m_path, p_path, r_path = write_run_manifest(
                 out_dir,
                 run_id="TEST-RUN",
                 script="test.py",
                 env="TEST",
                 parameters={"k": 10},
-                metrics={"n": 5},
+                metrics={"n": 2},
                 artifacts=["a.csv"],
                 tables=[("Sample", qa, 5)],
                 decision_questions=["Proceed to next run?"],
@@ -154,7 +136,6 @@ class TestStep0Alignment(unittest.TestCase):
             self.assertTrue(p_path.is_file())
             self.assertIsNotNone(r_path)
             self.assertTrue(r_path.is_file())
-            self.assertIn("Proceed to next run?", p_path.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

@@ -1,8 +1,8 @@
-"""Step 0 — Run 00 (Stage 0A): Build & Verify CPC Taxonomy from Official CPCTitleListYYYYMM.zip.
+"""Step 0 — Run 00: Build & Verify CPC Taxonomy from Official CPCTitleListYYYYMM.zip.
 
 Input:
     - Official CPCTitleListYYYYMM.zip (default: /tmp/CPCTitleList202608.zip)
-    - config/sector_config.yaml
+    - config/sector.yaml (Query v1.2 class prefixes: B25J, B62D57/032)
 
 Output:
     - config/cpc_taxonomy_verified.yaml (passes `scripts/cpc_tools.py audit-yaml --strict`)
@@ -11,12 +11,14 @@ Output:
     - step0_sector_delimitation/reports/run_00_local_report.md (draft)
 
 Usage:
+    python3 step0_sector_delimitation/scripts/run_00_build_cpc_taxonomy.py --download
     python3 step0_sector_delimitation/scripts/run_00_build_cpc_taxonomy.py --zip /tmp/CPCTitleList202608.zip
 """
 
 from __future__ import annotations
 
 import argparse
+import shutil
 import sys
 import urllib.request
 from pathlib import Path
@@ -34,7 +36,7 @@ from src.step0.config_loader import (
     DEFAULT_SECTOR_CONFIG,
     DEFAULT_VERIFIED_TAXONOMY,
     ensure_run_dir,
-    extract_candidate_entries,
+    get_class_prefixes,
     load_sector_config,
     write_run_manifest,
 )
@@ -46,7 +48,7 @@ OFFICIAL_CPC_URL_TEMPLATE = (
 
 
 def maybe_download_cpc_zip(zip_path: Path, version: str, download: bool) -> Path:
-    """Download the official CPC title list zip if requested and missing."""
+    """Download the official CPC title list zip with a standard User-Agent if requested and missing."""
     if zip_path.exists():
         return zip_path
     if not download:
@@ -58,8 +60,19 @@ def maybe_download_cpc_zip(zip_path: Path, version: str, download: bool) -> Path
     url = OFFICIAL_CPC_URL_TEMPLATE.format(version=version)
     zip_path.parent.mkdir(parents=True, exist_ok=True)
     print(f"Downloading official CPC title list from {url} -> {zip_path} ...")
-    urllib.request.urlretrieve(url, zip_path)
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=120) as resp, zip_path.open("wb") as out:
+        shutil.copyfileobj(resp, out)
     return zip_path
+
+
+def _infer_main_group(symbol: str) -> str:
+    """Infer parent main group (e.g. B62D57/032 -> B62D57/00; subclass B25J -> B25J)."""
+    norm = normalize_cpc(symbol)
+    if "/" in norm:
+        head, _ = norm.split("/", 1)
+        return f"{head}/00"
+    return norm
 
 
 def build_verified_taxonomy(
@@ -68,19 +81,31 @@ def build_verified_taxonomy(
     *,
     zip_name: str,
 ) -> tuple[dict[str, Any], pd.DataFrame, list[str]]:
-    """Construct zero-hallucination taxonomy dict and verification DataFrame."""
-    entries = extract_candidate_entries(cfg)
+    """Construct zero-hallucination taxonomy dict and verification DataFrame from config/sector.yaml."""
+    prefixes = get_class_prefixes(cfg)
     groups: dict[str, dict[str, Any]] = {}
     report_rows: list[dict[str, Any]] = []
     missing_codes: list[str] = []
 
-    for item in entries:
-        sym = normalize_cpc(item["symbol"])
-        mg = normalize_cpc(item["main_group"])
+    for raw_sym in prefixes:
+        sym = normalize_cpc(raw_sym)
+        mg = _infer_main_group(sym)
 
         if mg not in cpc_dict:
             missing_codes.append(mg)
+            report_rows.append(
+                {
+                    "scheme_role": "query_v12_prefix",
+                    "main_group": mg,
+                    "symbol": sym,
+                    "status": "MISSING",
+                    "live_level": None,
+                    "official_title": "",
+                    "lineage": "",
+                }
+            )
             continue
+
         mg_lvl, mg_title, mg_lineage = cpc_dict[mg]
         if mg not in groups:
             groups[mg] = {
@@ -94,8 +119,7 @@ def build_verified_taxonomy(
             missing_codes.append(sym)
             report_rows.append(
                 {
-                    "tier": item["tier"],
-                    "pillar": item["pillar"],
+                    "scheme_role": "query_v12_prefix",
                     "main_group": mg,
                     "symbol": sym,
                     "status": "MISSING",
@@ -116,16 +140,12 @@ def build_verified_taxonomy(
                         "level": lvl,
                         "description": title,
                         "lineage": lineage,
-                        "tier": item["tier"],
-                        "pillar": item["pillar"],
-                        "note": item["note"],
                     }
                 )
 
         report_rows.append(
             {
-                "tier": item["tier"],
-                "pillar": item["pillar"],
+                "scheme_role": "query_v12_prefix",
                 "main_group": mg,
                 "symbol": sym,
                 "status": "VERIFIED",
@@ -138,6 +158,7 @@ def build_verified_taxonomy(
     taxonomy = {
         "metadata": {
             "source_zip": zip_name,
+            "query_version": str(cfg.get("query_version", "v1.2")),
             "total_dictionary_symbols": len(cpc_dict),
             "verified_main_groups": len(groups),
             "verified_candidate_symbols": sum(1 for r in report_rows if r["status"] == "VERIFIED"),
@@ -152,7 +173,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Step 0 Run 00: Build verified CPC taxonomy YAML.")
     parser.add_argument("--zip", default=DEFAULT_CPC_ZIP, help="Path to CPCTitleListYYYYMM.zip.")
     parser.add_argument("--download", action="store_true", help="Download CPCTitleList zip if absent.")
-    parser.add_argument("--config", default=str(DEFAULT_SECTOR_CONFIG), help="Path to sector_config.yaml.")
+    parser.add_argument("--config", default=str(DEFAULT_SECTOR_CONFIG), help="Path to config/sector.yaml.")
     parser.add_argument(
         "--out-yaml",
         default=str(DEFAULT_VERIFIED_TAXONOMY),
@@ -161,7 +182,7 @@ def main() -> int:
     args = parser.parse_args()
 
     cfg = load_sector_config(args.config)
-    version = str(cfg.get("metadata", {}).get("cpc_scheme_version", "202608"))
+    version = str(cfg.get("cpc_scheme_version", "202608"))
     zip_path = maybe_download_cpc_zip(Path(args.zip), version=version, download=args.download)
 
     print(f"Loading official CPC dictionary from {zip_path} ...")
@@ -176,7 +197,6 @@ def main() -> int:
 
     if missing:
         print(f"ERROR: {len(missing)} CPC symbol(s) missing from {zip_path.name}: {missing}", file=sys.stderr)
-        print(f"Inspect {report_path} and fix config/sector_config.yaml before proceeding.", file=sys.stderr)
         return 1
 
     out_yaml = Path(args.out_yaml)
@@ -200,23 +220,18 @@ def main() -> int:
         artifacts=[str(out_yaml.relative_to(PROJECT_ROOT)), str(report_path.relative_to(PROJECT_ROOT))],
         tables=[
             (
-                "Verified Candidate CPC Prefixes",
-                report_df[["tier", "pillar", "symbol", "live_level", "official_title"]],
-                50,
+                "Verified Query v1.2 CPC Prefixes",
+                report_df[["scheme_role", "symbol", "live_level", "official_title"]],
+                30,
             )
         ],
         decision_questions=[
-            "Confirm all verified official CPC titles match the intended Electrolux H1/H2 pillars.",
-            "Decide if any additional candidate subgroups from CPCTitleList should be added before Run 01.",
-            "Approve launching Run 01 on PATSTAT TEST first, then PROD.",
+            "Confirm Query v1.2 class prefixes (B25J, B62D57/032) match official CPC 2026-08 definitions.",
+            "Proceed to Run 01 (`run_01_query_v12_extraction.py --env TEST` -> `--env PROD`) on EPO TIP.",
         ],
         report_filename="run_00_local_report.md",
     )
     print(f"Verified CPC taxonomy written to {out_yaml}")
-    print(
-        "Next step: review feedback_packet.md, then run "
-        "`python3 step0_sector_delimitation/scripts/run_01_cpc_scoping_and_sieve.py --env TEST` on TIP."
-    )
     return 0
 
 

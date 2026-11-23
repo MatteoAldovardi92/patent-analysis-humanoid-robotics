@@ -17,7 +17,6 @@ class TestGreenfieldRepo(unittest.TestCase):
         legacy_paths = [
             root / "docs" / "MASTERPLAN.md",
             root / "config" / "cpc_taxonomy.yaml",
-            root / "config" / "sector.yaml",
             root / "src" / "sql",
             root / "outputs" / "cleaned_families.csv",
             root / "outputs" / "sample_data.csv",

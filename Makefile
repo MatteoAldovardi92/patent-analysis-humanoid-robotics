@@ -1,9 +1,14 @@
 PYTHON ?= $(firstword $(wildcard .venv/bin/python3 venv/bin/python3 /usr/local/bin/python3 /opt/homebrew/bin/python3) python3)
 CPC_ZIP ?= /tmp/CPCTitleList202608.zip
 ENV ?= TEST
+ANNOTATOR ?= Matteo
+VALIDATION_IN ?= step0_sector_delimitation/outputs/run_01_query_v12/prod/validation_sample_to_label.csv
+VALIDATION_OUT ?= step0_sector_delimitation/outputs/run_02_gold_labels/validation_sample_matteo.csv
+GOLD_CSV ?= step0_sector_delimitation/outputs/run_02_gold_labels/validation_sample_matteo.csv
 
 .PHONY: help check-syntax check-lake check-all cpc-lookup cpc-search audit-cpc test \
-	step0-run00 step0-run01 step0-run02 step0-run03 step0-run04-sample step0-run04-freeze
+	step0-run00 step0-run01 step0-label step0-eval-labels step0-label-status \
+	step0-run03-offline step0-run03 step0-run04-freeze
 
 help:
 	@echo "Available targets:"
@@ -13,13 +18,15 @@ help:
 	@echo "  make cpc-lookup CODES=\"...\"       Verify live CPC codes against CPCTitleList zip"
 	@echo "  make cpc-search Q=\"...\"           Search official CPC descriptions"
 	@echo "  make audit-cpc YAML=<path>        Audit YAML file against CPCTitleList zip (STRICT=1 optional)"
-	@echo "  make test                         Run pytest unit tests when pytest is installed"
-	@echo "  make step0-run00                  Step 0 Run 00: Build verified CPC taxonomy YAML from CPC_ZIP"
-	@echo "  make step0-run01 ENV=TEST|PROD    Step 0 Run 01: PATSTAT CPC scoping & precision samples"
-	@echo "  make step0-run02 ENV=TEST|PROD    Step 0 Run 02: Query A extraction & family propagation"
-	@echo "  make step0-run03 ENV=TEST|PROD    Step 0 Run 03: Query B (BM25 vs SBERT) & semantic residual"
-	@echo "  make step0-run04-sample ENV=...   Step 0 Run 04a: Draw 100-family stratified audit sheet"
-	@echo "  make step0-run04-freeze ENV=...   Step 0 Run 04b: Score audit & freeze Step 0 master cohort"
+	@echo "  make test                         Run unit tests"
+	@echo "  make step0-run00                  Step 0 Run 00: Verify Query v1.2 CPC classes from CPC_ZIP"
+	@echo "  make step0-run01 ENV=TEST|PROD    Step 0 Run 01: Query v1.2 (CPC U IPC), seeds & 100-fam sample"
+	@echo "  make step0-label                  Step 0 Run 02: Open manual gold-set labelling GUI"
+	@echo "  make step0-label-status           Step 0 Run 02: Check manual labelling progress"
+	@echo "  make step0-eval-labels            Step 0 Run 02: Compute Cohen's kappa & 95% Wilson CIs"
+	@echo "  make step0-run03-offline          Step 0 Run 03: Benchmark TF-IDF vs Patent SBERT on gold set"
+	@echo "  make step0-run03 ENV=TEST|PROD    Step 0 Run 03: Extract Semantic Residual outside v1.2 on TIP"
+	@echo "  make step0-run04-freeze ENV=PROD  Step 0 Run 04: Audit residual Wilson CI & freeze cohort"
 
 check-syntax:
 	$(PYTHON) scripts/check_syntax.py
@@ -49,16 +56,28 @@ step0-run00:
 	$(PYTHON) step0_sector_delimitation/scripts/run_00_build_cpc_taxonomy.py --zip "$(CPC_ZIP)"
 
 step0-run01:
-	$(PYTHON) step0_sector_delimitation/scripts/run_01_cpc_scoping_and_sieve.py --env "$(ENV)"
+	$(PYTHON) step0_sector_delimitation/scripts/run_01_query_v12_extraction.py --env "$(ENV)"
 
-step0-run02:
-	$(PYTHON) step0_sector_delimitation/scripts/run_02_query_a_extraction.py --env "$(ENV)"
+step0-label:
+	$(PYTHON) step0_sector_delimitation/scripts/label_patents.py --annotator "$(ANNOTATOR)" --input "$(VALIDATION_IN)" --output "$(VALIDATION_OUT)"
+
+step0-label-status:
+	@$(PYTHON) -c 'import sys, pandas as pd, pathlib; sys.path.insert(0, "step0_sector_delimitation/scripts"); from label_patents import get_annotator_assignments, VALID_LABELS; \
+	p = pathlib.Path("$(VALIDATION_OUT)"); assigned = get_annotator_assignments("$(ANNOTATOR)"); \
+	if not p.exists(): print("$(ANNOTATOR) labels: 0 /", len(assigned), "(run: make step0-label)"); \
+	else: df = pd.read_csv(p, dtype=str, keep_default_na=False); done = sum(df.at[a.df_index, a.target_col].strip().lower() in VALID_LABELS for a in assigned); print(f"$(ANNOTATOR) labels: {done} / {len(assigned)} saved in {p}")'
+
+step0-eval-labels:
+	@$(PYTHON) -c 'import sys, pandas as pd; from pathlib import Path; sys.path.insert(0, "step0_sector_delimitation/scripts"); from label_patents import evaluate_validation_labels; \
+	p = Path("$(VALIDATION_OUT)"); assert p.exists(), f"Missing {p}"; \
+	res = evaluate_validation_labels(pd.read_csv(p, dtype=str, keep_default_na=False)); \
+	print("=== Validation Sample Summary ==="); print("  Total rows      :", res["n_total"]); print("  Resolved rows   :", res["n_resolved"]); print("  Disagreements   :", res["n_unresolved_disagreements"]); print("  Inter-annotator :", res["inter_annotator"]); print(""); print(res["overall_precision"].round(3).to_string(index=False))'
+
+step0-run03-offline:
+	$(PYTHON) step0_sector_delimitation/scripts/run_03_semantic_search_residual.py --offline --gold-csv "$(GOLD_CSV)"
 
 step0-run03:
-	$(PYTHON) step0_sector_delimitation/scripts/run_03_query_b_semantic_residual.py --env "$(ENV)"
-
-step0-run04-sample:
-	$(PYTHON) step0_sector_delimitation/scripts/run_04_audit_and_freeze.py --env "$(ENV)" --mode sample
+	$(PYTHON) step0_sector_delimitation/scripts/run_03_semantic_search_residual.py --env "$(ENV)" --gold-csv "$(GOLD_CSV)"
 
 step0-run04-freeze:
-	$(PYTHON) step0_sector_delimitation/scripts/run_04_audit_and_freeze.py --env "$(ENV)" --mode freeze --propagate-b-only
+	$(PYTHON) step0_sector_delimitation/scripts/run_04_residual_audit_and_freeze.py --env "$(ENV)"

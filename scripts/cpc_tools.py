@@ -112,7 +112,7 @@ def cmd_audit_yaml(cpc: dict[str, tuple[int | str, str, str]], yaml_path: Path, 
     if isinstance(data, dict) and "groups" in data:
         for grp, gdata in data["groups"].items():
             total += 1
-            m, l, d = _check_entry(cpc, grp, 0, gdata.get("official_title", ""))
+            m, l, d = _check_entry(cpc, grp, gdata.get("level", 0), gdata.get("official_title", ""))
             missing, lvl_bad, desc_bad = missing + m, lvl_bad + l, desc_bad + d
             for sub in gdata.get("subgroups_level_2", []):
                 total += 1

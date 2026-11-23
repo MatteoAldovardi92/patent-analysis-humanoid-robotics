@@ -1,0 +1,145 @@
+# config/sector.yaml
+# Single source of truth for the Humanoid Robots sector definition (Step 0, Query v1.2 + Semantic Residual).
+# Domain-neutral sector delimitation (no downstream Electrolux H1/H2 strategic filtering in Step 0).
+# Quoted "no" prevents YAML 1.1 parsers from turning bare no into boolean False.
+
+sector: humanoid_robots
+query_version: v1.2
+environment: TEST        # "TEST" while developing (small sample), "PROD" for the real numbers
+cpc_scheme_version: "202608"
+strict_pi: true          # Enforce ipr_type == "PI" (Patents of Invention only) + appln_id < 900_000_000
+
+# A family is in Query v1.2 if at least one of its applications has a symbol starting
+# with one of these prefixes (in CPC or IPC) AND a keyword below in its title or abstract.
+classes:
+  prefixes:
+    - B25J          # manipulators and robots (~170k families on PROD); requires keywords
+    - B62D57/032    # legged vehicles (~5k families; includes quadrupeds); requires keywords
+  schemes: [cpc, ipc]   # IPC branch added because some documents have no CPC in PATSTAT
+
+# Keywords are searched in title or abstract, case-insensitive, as substrings
+# ("biped" also matches "bipedal").
+keywords:
+  baseline:
+    - humanoid
+    - biped
+    - anthropomorphic     # audit precision for 6-axis industrial arms (Derin's finding)
+  extra_included:
+    - two-legged          # +14 families: negligible, low risk
+    - two-leg             # +34 families: mostly biped walking robots; recovers seed JP5468974B2
+
+  # Tested and rejected: kept here as documentation of the iterations. Not used by Query v1.2,
+  # but reused to define the broad B25J candidate pool outside v1.2 for Semantic Residual search.
+  tested_excluded:
+    - name: two leg (with a space)
+      terms: ["two leg"]
+      families_added: 379
+      reason: mostly exoskeletons, quadrupeds, crawler and crab robots
+    - name: legged
+      terms: ["legged"]
+      families_added: 695
+      reason: quadrupeds, hexapods and application-specific walkers; abstracts of unclear cases never state humanoid
+    - name: whole-body
+      terms: ["whole-body", "whole body"]
+      families_added: 197
+      reason: mostly exoskeletons and quadrupeds with arms; none clearly humanoid
+    - name: walking robot
+      terms: ["walking robot"]
+      families_added: 528
+      reason: application-specific walkers (painting, cleaning, garden) and leg or foot components
+    - name: human-like
+      terms: ["human-like", "humanlike", "human-shaped"]
+      families_added: 101
+      reason: about 10 to 15 percent plausible; chatbots, grippers, vehicles, test bots
+
+  # Open candidates from Step 0 decisions log (not yet in Boolean v1.2).
+  untested_candidates:
+    - name: zero moment point
+      terms: ["zero moment point", "zmp"]    # abstract of missed Sony seed EP2017042B1 mentions ZMP
+    - name: torso
+      terms: ["torso"]
+    - name: upper body
+      terms: ["upper body"]
+    - name: dexterous hand
+      terms: ["dexterous hand", "multi-fingered hand", "five-finger", "five finger"]
+    - name: gait
+      terms: ["gait"]
+    - name: leg joint
+      terms: ["leg joint"]
+
+# Priority-year window and truncation flag.
+years:
+  min: 2000
+  max: 2025
+  truncated_from: 2023   # incomplete due to 18-month publication lag: flagged, not dropped
+
+# Validation sample: 100 random families from the v1.2 family table, labelled blindly by two people.
+validation:
+  sample_size: 100
+  random_seed: 42
+  labels: ["core", "borderline", "no"]   # quoted so PyYAML does NOT parse bare no as False
+  # 5-package split (1-based CSV/Excel row numbers; row 1 = header)
+  team_packages:
+    P1: { csv_rows: [2, 21],   label_1: Daniele, label_2: Matteo }
+    P2: { csv_rows: [22, 41],  label_1: Matteo,  label_2: Daniele }
+    P3: { csv_rows: [42, 61],  label_1: Derin,   label_2: Shabab }
+    P4: { csv_rows: [62, 81],  label_1: Shabab,  label_2: Yas }
+    P5: { csv_rows: [82, 101], label_1: Yas,     label_2: Derin }
+
+# Seed patents (hand-picked on Google Patents). Measure recall only.
+seeds:
+  CN114147745A:   { auth: CN, number: "114147745",  label: core }
+  CN112051741B:   { auth: CN, number: "112051741",  label: core }
+  EP2347868B1:    { auth: EP, number: "2347868",    label: core }
+  US12691960B2:   { auth: US, number: "12691960",   label: core }
+  CN116551669B:   { auth: CN, number: "116551669",  label: core }
+  US8924015B2:    { auth: US, number: "8924015",    label: core }
+  US7278501B2:    { auth: US, number: "7278501",    label: core }
+  EP2017042B1:    { auth: EP, number: "2017042",    label: core }
+  WO2022247171A1: { auth: WO, number: "2022247171", label: core }
+  CN119283031B:   { auth: CN, number: "119283031",  label: core }
+  JP5468974B2:    { auth: JP, number: "5468974",    label: borderline }
+  US8473102B2:    { auth: US, number: "8473102",    label: borderline }
+  JP2008229847A:  { auth: JP, number: "2008229847", label: borderline }
+  US12511598B1:   { auth: US, number: "12511598",   label: borderline }
+  CN115503013B:   { auth: CN, number: "115503013",  label: borderline }
+
+# Sanity check: known humanoid players (plus Chinese legal filing names from Derin).
+known_players:
+  - HONDA
+  - TOYOTA
+  - SONY
+  - BOSTON DYNAMICS
+  - UBTECH
+  - AGILITY ROBOTICS
+  - UNITREE
+  - SAMSUNG
+  - SOFTBANK
+  - FIGURE AI
+  - TESLA
+  - XIAOMI
+  - FANUC
+
+known_player_aliases:
+  LimX Dynamics: ["SHENZHEN ZHUJI POWER TECHNOLOGY", "ZHUJI POWER"]
+  AgiBot: ["ZHIYUAN"]
+
+# Semantic Search & Semantic Residual (Run 03 / 06_step0_semantic_search.ipynb).
+# Focal pool F = hand-labelled 'core' patents from the gold validation set; 'no' = hard negatives.
+semantic_search:
+  model_name: "graziasveva93/sbert-adapt-ub"
+  batch_size: 64
+  top_k_focal: 3
+  threshold_core_quantile: 0.25   # conservative theta = 25th percentile of LOO core top-3 similarity
+  residual_audit_size: 30
+  random_seed: 42
+  candidate_pool:
+    unconditional_prefixes:
+      - "B62D57/032"
+    broad_b25j_prefix: "B25J"
+    extra_broad_keywords:
+      - "zero moment point"
+      - "zmp"
+      - "bipedal"
+      - "locomotion"
+  freeze_strategy: "v2_hybrid"    # "v12_only" or "v2_hybrid" (v1.2 UNION audited semantic residual)

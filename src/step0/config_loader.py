@@ -1,8 +1,9 @@
-"""Configuration loading, run-directory resolution, manifest & feedback-report helpers for Step 0."""
+"""Configuration loading, Wilson CI, run-directory resolution & manifest helpers for Step 0."""
 
 from __future__ import annotations
 
 import json
+import math
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Sequence
@@ -11,12 +12,13 @@ import pandas as pd
 import yaml
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
-DEFAULT_SECTOR_CONFIG = PROJECT_ROOT / "config" / "sector_config.yaml"
+DEFAULT_SECTOR_CONFIG = PROJECT_ROOT / "config" / "sector.yaml"
 DEFAULT_VERIFIED_TAXONOMY = PROJECT_ROOT / "config" / "cpc_taxonomy_verified.yaml"
-DEFAULT_FOCAL_PATENTS = PROJECT_ROOT / "config" / "focal_patents.yaml"
 STEP0_DIR = PROJECT_ROOT / "step0_sector_delimitation"
 DEFAULT_STEP0_OUTPUT_DIR = STEP0_DIR / "outputs"
 DEFAULT_STEP0_REPORTS_DIR = STEP0_DIR / "reports"
+
+VALID_LABELS = ("core", "borderline", "no")
 
 
 def load_yaml(path: str | Path) -> dict[str, Any]:
@@ -32,11 +34,16 @@ def load_yaml(path: str | Path) -> dict[str, Any]:
 
 
 def load_sector_config(path: str | Path = DEFAULT_SECTOR_CONFIG) -> dict[str, Any]:
-    """Load and lightly validate ``config/sector_config.yaml``."""
+    """Load and validate ``config/sector.yaml`` (Query v1.2 + Semantic Residual)."""
     cfg = load_yaml(path)
-    for key in ("time_window", "cpc_candidates", "lexical_anchors", "query_b", "audit"):
+    for key in ("classes", "keywords", "years", "validation", "seeds", "known_players", "semantic_search"):
         if key not in cfg:
             raise KeyError(f"Missing required top-level key '{key}' in {path}")
+    labels = cfg["validation"].get("labels")
+    if labels != list(VALID_LABELS):
+        raise ValueError(
+            f"validation.labels in {path} must be {list(VALID_LABELS)} (quote 'no' in YAML); got {labels!r}"
+        )
     return cfg
 
 
@@ -51,38 +58,51 @@ def load_verified_taxonomy(path: str | Path = DEFAULT_VERIFIED_TAXONOMY) -> dict
     return data
 
 
-def load_focal_patents(path: str | Path = DEFAULT_FOCAL_PATENTS) -> list[int]:
-    """Return list of curated gold-standard ``docdb_family_id`` integers (may be empty)."""
-    p = Path(path)
-    if not p.exists():
-        return []
-    data = load_yaml(p)
-    entries = data.get("focal_patents") or []
-    ids: list[int] = []
-    for item in entries:
-        if isinstance(item, int):
-            ids.append(item)
-        elif isinstance(item, dict) and "docdb_family_id" in item:
-            ids.append(int(item["docdb_family_id"]))
-    return sorted(set(ids))
+def get_class_prefixes(cfg: dict[str, Any]) -> list[str]:
+    """Return active CPC/IPC class prefixes from ``config/sector.yaml``."""
+    return [str(p).replace(" ", "").rstrip("%") for p in cfg["classes"]["prefixes"]]
 
 
-def extract_candidate_entries(cfg: dict[str, Any]) -> list[dict[str, str]]:
-    """Flatten ``cpc_candidates`` sections into a uniform list with ``tier`` tag."""
-    cpc_cfg = cfg["cpc_candidates"]
-    rows: list[dict[str, str]] = []
-    for tier_key in ("tier1_unconditional", "tier2_with_keywords", "boundary_audit"):
-        for item in cpc_cfg.get(tier_key) or []:
-            rows.append(
-                {
-                    "tier": tier_key,
-                    "symbol": str(item["symbol"]).replace(" ", "").rstrip("%"),
-                    "main_group": str(item["main_group"]).replace(" ", "").rstrip("%"),
-                    "pillar": str(item.get("pillar", "")),
-                    "note": str(item.get("note", "")),
-                }
-            )
-    return rows
+def get_active_keywords(cfg: dict[str, Any]) -> list[str]:
+    """Return Query v1.2 active keywords (baseline + extra_included)."""
+    kw = cfg["keywords"]
+    terms = list(kw.get("baseline") or []) + list(kw.get("extra_included") or [])
+    return list(dict.fromkeys(str(t) for t in terms))
+
+
+def get_rejected_keywords(cfg: dict[str, Any]) -> list[str]:
+    """Return tested-and-excluded keywords (reused for the broad Semantic Residual candidate pool)."""
+    terms: list[str] = []
+    for entry in cfg["keywords"].get("tested_excluded") or []:
+        for t in entry.get("terms") or []:
+            terms.append(str(t))
+    return list(dict.fromkeys(terms))
+
+
+def get_semantic_broad_keywords(cfg: dict[str, Any]) -> list[str]:
+    """Return broad B25J candidate-pool keywords (rejected v1.2 terms + semantic extra terms)."""
+    extra = cfg["semantic_search"]["candidate_pool"].get("extra_broad_keywords") or []
+    return list(dict.fromkeys(get_rejected_keywords(cfg) + [str(t) for t in extra]))
+
+
+def resolve_gold_label(row: pd.Series | dict[str, Any]) -> str:
+    """Return resolved label ('core', 'borderline', 'no') checking final_label -> label_1 -> label_2."""
+    for col in ("final_label", "label_1", "label_2"):
+        val = str(row.get(col, "")).strip().lower()
+        if val in VALID_LABELS:
+            return val
+    return ""
+
+
+def wilson_ci(k: int, n: int, z: float = 1.959963984540054) -> tuple[float, float, float]:
+    """Return ``(point_estimate, lower_95, upper_95)`` Wilson score confidence interval."""
+    if n <= 0:
+        return (0.0, 0.0, 0.0)
+    p = k / n
+    denom = 1.0 + z * z / n
+    center = (p + z * z / (2.0 * n)) / denom
+    half = z * math.sqrt((p * (1.0 - p) + z * z / (4.0 * n)) / n) / denom
+    return (p, max(0.0, center - half), min(1.0, center + half))
 
 
 def ensure_run_dir(
@@ -149,8 +169,6 @@ def write_run_manifest(
         json.dump(manifest, handle, indent=2, sort_keys=True)
 
     date_str = now.strftime("%Y-%m-%d")
-
-    # Build rich Markdown feedback packet for collaborative post-run review
     packet_lines = [
         f"# Feedback Packet — `{run_id}`",
         "",
@@ -186,7 +204,6 @@ def write_run_manifest(
     packet_path = out_dir / "feedback_packet.md"
     packet_path.write_text("\n".join(packet_lines), encoding="utf-8")
 
-    # Create a report draft in step0_sector_delimitation/reports/ without overwriting finalized reports
     report_path: Path | None = None
     if report_filename:
         reports_dir.mkdir(parents=True, exist_ok=True)

@@ -1,399 +1,490 @@
-"""Course-compliant PATSTAT SQLAlchemy ORM query builders for Step 0.
+"""PATSTAT SQLAlchemy ORM helpers for Step 0 (Query v1.2 + Semantic Residual Candidate Pool).
 
-Enforces all mandatory PATSTAT hygiene rules from:
-- knowledge_lake_matteo_aldovardi/AGENTS.md
-- knowledge_lake_matteo_aldovardi/06_playbooks/PATSTAT_SQL_AND_SQLALCHEMY_PLAYBOOK.md
+Aligned with the team's Step 0 Query v1.2 (CPC + IPC branches, family table, 15-seed recall,
+missed-seed diagnostics, 13 known players, keyword-only check) and Semantic Residual pool
+(all B62D57/032 UNION B25J with broad/rejected locomotion keywords, excluding v1.2 families).
+
+Enforces mandatory PATSTAT data hygiene by default:
+- appln_id < 900_000_000 (excludes dummy/artificial EPO applications)
+- ipr_type == "PI" (patents of invention only; set strict_pi=False only for UM inflation checks)
+- earliest_filing_year < 9999 (excludes unknown date sentinel)
+- func.replace(symbol, " ", "") for fixed-width CPC/IPC prefix matching
+- outerjoin + COALESCE on TLS202_APPLN_TITLE / TLS203_APPLN_ABSTR
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Any, Sequence
+from typing import Any, Iterable
 
 import pandas as pd
 
-DUMMY_APPLN_ID_LIMIT = 900_000_000
+
+def normalize_symbol_prefix(symbol: str) -> str:
+    """Strip internal spaces and trailing SQL wildcards from a CPC/IPC symbol."""
+    return symbol.replace(" ", "").rstrip("%").strip()
 
 
-def _sqla() -> tuple[Any, Any, Any]:
-    """Lazily import SQLAlchemy helpers so non-PATSTAT scripts run without sqlalchemy."""
+def _sa():
+    """Lazy import of SQLAlchemy primitives so local offline unit tests work without SQLAlchemy."""
     from sqlalchemy import distinct, func, or_
 
     return distinct, func, or_
 
 
-def normalize_cpc_prefix(symbol: str) -> str:
-    """Strip internal spaces and trailing SQL wildcards from a CPC prefix."""
-    return symbol.replace(" ", "").rstrip("%").strip()
+def connect_patstat(env: str = "TEST"):
+    """Instantiate EPO TIP ``PatstatClient`` and return ``(patstat, db)``."""
+    from epo.tipdata.patstat import PatstatClient
+
+    patstat = PatstatClient(env=env.upper())
+    return patstat, patstat.orm()
 
 
-@dataclass
-class PatstatBundle:
-    """Live PATSTAT client, ORM session, and imported TLS model classes."""
+def _patstat_models():
+    """Lazy import of TIP PATSTAT models so local offline tests work cleanly."""
+    from epo.tipdata.patstat.database.models import (
+        TLS201_APPLN,
+        TLS202_APPLN_TITLE,
+        TLS203_APPLN_ABSTR,
+        TLS206_PERSON,
+        TLS207_PERS_APPLN,
+        TLS209_APPLN_IPC,
+        TLS211_PAT_PUBLN,
+        TLS224_APPLN_CPC,
+    )
 
-    client: Any
-    db: Any
-    TLS201_APPLN: Any
-    TLS202_APPLN_TITLE: Any
-    TLS203_APPLN_ABSTR: Any
-    TLS224_APPLN_CPC: Any
-
-
-def connect_patstat(env: str = "TEST") -> PatstatBundle:
-    """Connect to EPO TIP PATSTAT (``TEST`` or ``PROD``) with lazy imports."""
-    env_upper = env.upper()
-    if env_upper not in {"TEST", "PROD"}:
-        raise ValueError(f"PATSTAT env must be 'TEST' or 'PROD', got {env!r}")
-
-    try:
-        from epo.tipdata.patstat import PatstatClient
-        from epo.tipdata.patstat.database.models import (
-            TLS201_APPLN,
-            TLS202_APPLN_TITLE,
-            TLS203_APPLN_ABSTR,
-            TLS224_APPLN_CPC,
-        )
-    except ImportError as exc:
-        raise RuntimeError(
-            "epo.tipdata.patstat is not installed in this Python environment. "
-            "Run this script inside the EPO TIP Jupyter/Python environment."
-        ) from exc
-
-    client = PatstatClient(env=env_upper)
-    db = client.orm()
-    return PatstatBundle(
-        client=client,
-        db=db,
-        TLS201_APPLN=TLS201_APPLN,
-        TLS202_APPLN_TITLE=TLS202_APPLN_TITLE,
-        TLS203_APPLN_ABSTR=TLS203_APPLN_ABSTR,
-        TLS224_APPLN_CPC=TLS224_APPLN_CPC,
+    return (
+        TLS201_APPLN,
+        TLS202_APPLN_TITLE,
+        TLS203_APPLN_ABSTR,
+        TLS206_PERSON,
+        TLS207_PERS_APPLN,
+        TLS209_APPLN_IPC,
+        TLS211_PAT_PUBLN,
+        TLS224_APPLN_CPC,
     )
 
 
-def base_hygiene_filters(
-    TLS201_APPLN: Any,
-    *,
-    year_min: int,
-    year_max: int,
-    ipr_type: str = "PI",
-    max_appln_id_exclusive: int = DUMMY_APPLN_ID_LIMIT,
-) -> list[Any]:
-    """Return mandatory PATSTAT hygiene predicates on ``TLS201_APPLN``."""
-    return [
-        TLS201_APPLN.appln_id < max_appln_id_exclusive,
-        TLS201_APPLN.ipr_type == ipr_type,
-        TLS201_APPLN.earliest_filing_year.between(year_min, year_max),
+def base_appln_filters(TLS201_APPLN, strict_pi: bool = True) -> tuple:
+    """Application-level PATSTAT hygiene filters."""
+    filters = [
+        TLS201_APPLN.appln_id < 900_000_000,
+        TLS201_APPLN.earliest_filing_year < 9999,
     ]
+    if strict_pi:
+        filters.append(TLS201_APPLN.ipr_type == "PI")
+    return tuple(filters)
 
 
-def cpc_prefix_condition(cpc_col: Any, prefixes: Sequence[str]) -> Any:
-    """OR-condition matching blank-stripped CPC symbols against normalized prefixes."""
-    _, func, or_ = _sqla()
-    cleaned = [normalize_cpc_prefix(p) for p in prefixes if normalize_cpc_prefix(p)]
-    if not cleaned:
-        raise ValueError("cpc_prefix_condition requires at least one non-empty CPC prefix.")
-    sym = func.replace(cpc_col, " ", "")
-    return or_(*(sym.like(f"{code}%") for code in cleaned))
+def symbol_prefix_condition(symbol_column, codes: Iterable[str]):
+    """OR-condition matching blank-stripped CPC or IPC prefixes."""
+    _, func, or_ = _sa()
+    stripped = func.replace(symbol_column, " ", "")
+    patterns = [normalize_symbol_prefix(code) + "%" for code in codes]
+    return or_(*(stripped.like(p) for p in patterns))
 
 
-def keyword_condition(title_col: Any, abstr_col: Any, terms: Sequence[str]) -> Any:
-    """Case-insensitive substring OR-condition across title and abstract columns."""
-    _, func, or_ = _sqla()
-    cleaned = [t.strip().lower() for t in terms if t.strip()]
-    if not cleaned:
-        raise ValueError("keyword_condition requires at least one non-empty keyword.")
-    title_l = func.lower(title_col)
-    abstr_l = func.lower(abstr_col)
-    return or_(
-        *(title_l.like(f"%{term}%") for term in cleaned),
-        *(abstr_l.like(f"%{term}%") for term in cleaned),
-    )
+def keyword_condition(TLS202_APPLN_TITLE, TLS203_APPLN_ABSTR, terms: Iterable[str]):
+    """Case-insensitive substring OR-condition across COALESCE'd title or abstract."""
+    _, func, or_ = _sa()
+    title = func.lower(func.coalesce(TLS202_APPLN_TITLE.appln_title, ""))
+    abstract = func.lower(func.coalesce(TLS203_APPLN_ABSTR.appln_abstract, ""))
+    clauses = []
+    for term in terms:
+        needle = f"%{term.lower()}%"
+        clauses.append(title.like(needle))
+        clauses.append(abstract.like(needle))
+    return or_(*clauses)
 
 
-def count_prefix_volume(
-    bundle: PatstatBundle,
-    prefix: str,
-    *,
-    year_min: int,
-    year_max: int,
-    keywords: Sequence[str] | None = None,
-) -> tuple[int, int]:
-    """Return ``(n_applns, n_docdb_families)`` for a single CPC prefix (optionally AND keywords)."""
-    distinct, func, _ = _sqla()
-    t201 = bundle.TLS201_APPLN
-    t202 = bundle.TLS202_APPLN_TITLE
-    t203 = bundle.TLS203_APPLN_ABSTR
-    t224 = bundle.TLS224_APPLN_CPC
-
-    q = (
-        bundle.db.query(
-            func.count(distinct(t201.appln_id)).label("n_applns"),
-            func.count(distinct(t201.docdb_family_id)).label("n_families"),
-        )
-        .select_from(t201)
-        .join(t224, t201.appln_id == t224.appln_id)
+def class_keyword_family_query(
+    db,
+    class_table,
+    symbol_column,
+    prefixes: Iterable[str],
+    keywords: Iterable[str],
+    strict_pi: bool = True,
+):
+    """Families with at least one application matching a class prefix AND a keyword."""
+    TLS201_APPLN, TLS202_APPLN_TITLE, TLS203_APPLN_ABSTR, *_ = _patstat_models()
+    return (
+        db.query(TLS201_APPLN.docdb_family_id.label("docdb_family_id"))
+        .select_from(TLS201_APPLN)
+        .join(class_table, TLS201_APPLN.appln_id == class_table.appln_id)
+        .outerjoin(TLS202_APPLN_TITLE, TLS201_APPLN.appln_id == TLS202_APPLN_TITLE.appln_id)
+        .outerjoin(TLS203_APPLN_ABSTR, TLS201_APPLN.appln_id == TLS203_APPLN_ABSTR.appln_id)
         .filter(
-            *base_hygiene_filters(t201, year_min=year_min, year_max=year_max),
-            cpc_prefix_condition(t224.cpc_class_symbol, [prefix]),
-        )
-    )
-    if keywords:
-        q = (
-            q.outerjoin(t202, t201.appln_id == t202.appln_id)
-            .outerjoin(t203, t201.appln_id == t203.appln_id)
-            .filter(keyword_condition(t202.appln_title, t203.appln_abstract, keywords))
-        )
-
-    df = bundle.client.df(q)
-    if df.empty:
-        return 0, 0
-    return int(df["n_applns"].iloc[0] or 0), int(df["n_families"].iloc[0] or 0)
-
-
-def sample_prefix_families(
-    bundle: PatstatBundle,
-    prefix: str,
-    *,
-    year_min: int,
-    year_max: int,
-    limit: int = 20,
-    keywords: Sequence[str] | None = None,
-) -> pd.DataFrame:
-    """Fetch a sample of English-titled/abstracted families for manual precision screening."""
-    t201 = bundle.TLS201_APPLN
-    t202 = bundle.TLS202_APPLN_TITLE
-    t203 = bundle.TLS203_APPLN_ABSTR
-    t224 = bundle.TLS224_APPLN_CPC
-
-    q = (
-        bundle.db.query(
-            t201.docdb_family_id,
-            t201.appln_id,
-            t201.appln_auth,
-            t201.earliest_filing_year,
-            t202.appln_title,
-            t203.appln_abstract,
-        )
-        .select_from(t201)
-        .join(t224, t201.appln_id == t224.appln_id)
-        .outerjoin(t202, t201.appln_id == t202.appln_id)
-        .outerjoin(t203, t201.appln_id == t203.appln_id)
-        .filter(
-            *base_hygiene_filters(t201, year_min=year_min, year_max=year_max),
-            cpc_prefix_condition(t224.cpc_class_symbol, [prefix]),
-        )
-    )
-    if keywords:
-        q = q.filter(keyword_condition(t202.appln_title, t203.appln_abstract, keywords))
-
-    # Oversample slightly to deduplicate to distinct DOCDB families in pandas
-    df = bundle.client.df(q.limit(limit * 4))
-    if df.empty:
-        return df
-    df = df.sort_values(by=["appln_abstract", "appln_title"], na_position="last")
-    df = df.drop_duplicates(subset=["docdb_family_id"]).head(limit).copy()
-    df.insert(0, "cpc_prefix", normalize_cpc_prefix(prefix))
-    return df
-
-
-def count_prefix_pair_overlap(
-    bundle: PatstatBundle,
-    prefix_a: str,
-    prefix_b: str,
-    *,
-    year_min: int,
-    year_max: int,
-) -> int:
-    """Count distinct ``docdb_family_id``s carrying BOTH ``prefix_a`` and ``prefix_b``."""
-    distinct, func, _ = _sqla()
-    t201 = bundle.TLS201_APPLN
-    t224 = bundle.TLS224_APPLN_CPC
-
-    q_a = (
-        bundle.db.query(t201.docdb_family_id.label("docdb_family_id"))
-        .select_from(t201)
-        .join(t224, t201.appln_id == t224.appln_id)
-        .filter(
-            *base_hygiene_filters(t201, year_min=year_min, year_max=year_max),
-            cpc_prefix_condition(t224.cpc_class_symbol, [prefix_a]),
+            *base_appln_filters(TLS201_APPLN, strict_pi=strict_pi),
+            symbol_prefix_condition(symbol_column, prefixes),
+            keyword_condition(TLS202_APPLN_TITLE, TLS203_APPLN_ABSTR, keywords),
         )
         .distinct()
+    )
+
+
+def v12_block_cpc(db, prefixes: Iterable[str], keywords: Iterable[str], strict_pi: bool = True):
+    """Query v1.2 CPC branch (TLS224_APPLN_CPC)."""
+    *_, TLS224_APPLN_CPC = _patstat_models()
+    return class_keyword_family_query(
+        db, TLS224_APPLN_CPC, TLS224_APPLN_CPC.cpc_class_symbol, prefixes, keywords, strict_pi=strict_pi
+    )
+
+
+def v12_block_ipc(db, prefixes: Iterable[str], keywords: Iterable[str], strict_pi: bool = True):
+    """Query v1.2 IPC fallback branch (TLS209_APPLN_IPC) for filings missing CPC."""
+    _, _, _, _, _, TLS209_APPLN_IPC, _, _ = _patstat_models()
+    return class_keyword_family_query(
+        db, TLS209_APPLN_IPC, TLS209_APPLN_IPC.ipc_class_symbol, prefixes, keywords, strict_pi=strict_pi
+    )
+
+
+def v12_sector_family_subquery(db, prefixes: Iterable[str], keywords: Iterable[str], strict_pi: bool = True):
+    """CPC branch UNION IPC branch as a subquery."""
+    return (
+        v12_block_cpc(db, prefixes, keywords, strict_pi=strict_pi)
+        .union(v12_block_ipc(db, prefixes, keywords, strict_pi=strict_pi))
         .subquery()
     )
-    q_b = (
-        bundle.db.query(t201.docdb_family_id.label("docdb_family_id"))
-        .select_from(t201)
-        .join(t224, t201.appln_id == t224.appln_id)
+
+
+def block_keyword_only(db, keywords: Iterable[str], strict_pi: bool = True):
+    """Diagnostic check: families matching keywords regardless of CPC/IPC class."""
+    TLS201_APPLN, TLS202_APPLN_TITLE, TLS203_APPLN_ABSTR, *_ = _patstat_models()
+    return (
+        db.query(TLS201_APPLN.docdb_family_id.label("docdb_family_id"))
+        .select_from(TLS201_APPLN)
+        .outerjoin(TLS202_APPLN_TITLE, TLS201_APPLN.appln_id == TLS202_APPLN_TITLE.appln_id)
+        .outerjoin(TLS203_APPLN_ABSTR, TLS201_APPLN.appln_id == TLS203_APPLN_ABSTR.appln_id)
         .filter(
-            *base_hygiene_filters(t201, year_min=year_min, year_max=year_max),
-            cpc_prefix_condition(t224.cpc_class_symbol, [prefix_b]),
+            *base_appln_filters(TLS201_APPLN, strict_pi=strict_pi),
+            keyword_condition(TLS202_APPLN_TITLE, TLS203_APPLN_ABSTR, keywords),
         )
         .distinct()
-        .subquery()
     )
-    q = bundle.db.query(func.count(distinct(q_a.c.docdb_family_id)).label("n_overlap")).join(
-        q_b, q_a.c.docdb_family_id == q_b.c.docdb_family_id
-    )
-    df = bundle.client.df(q)
-    return int(df["n_overlap"].iloc[0] or 0) if not df.empty else 0
 
 
-def query_seed_family_ids(
-    bundle: PatstatBundle,
-    *,
-    cpc_prefixes: Sequence[str] | None,
-    keywords: Sequence[str] | None,
-    year_min: int,
-    year_max: int,
-) -> set[int]:
-    """Return distinct ``docdb_family_id``s matching CPC prefixes, keywords, or both.
+def build_v12_family_table(
+    patstat,
+    db,
+    prefixes: Iterable[str],
+    keywords: Iterable[str],
+    year_min: int = 2000,
+    year_max: int = 2025,
+    truncated_from: int = 2023,
+    strict_pi: bool = True,
+) -> tuple[pd.DataFrame, dict[str, int]]:
+    """Run Query v1.2 CPC + IPC branches and return ``(family_df, branch_summary)``."""
+    distinct, func, _ = _sa()
+    TLS201_APPLN, *_ = _patstat_models()
+    fam_cpc = {int(f) for f in patstat.df(v12_block_cpc(db, prefixes, keywords, strict_pi=strict_pi))["docdb_family_id"]}
+    fam_ipc = {int(f) for f in patstat.df(v12_block_ipc(db, prefixes, keywords, strict_pi=strict_pi))["docdb_family_id"]}
+    all_families = fam_cpc | fam_ipc
 
-    Always uses ``outerjoin`` on ``TLS202_APPLN_TITLE`` and ``TLS203_APPLN_ABSTR``
-    so filings without English abstracts are never silently dropped before OR evaluation.
-    """
-    t201 = bundle.TLS201_APPLN
-    t202 = bundle.TLS202_APPLN_TITLE
-    t203 = bundle.TLS203_APPLN_ABSTR
-    t224 = bundle.TLS224_APPLN_CPC
-
-    q = bundle.db.query(t201.docdb_family_id).select_from(t201).filter(
-        *base_hygiene_filters(t201, year_min=year_min, year_max=year_max)
-    )
-    if cpc_prefixes:
-        q = q.join(t224, t201.appln_id == t224.appln_id).filter(
-            cpc_prefix_condition(t224.cpc_class_symbol, cpc_prefixes)
+    sector = v12_sector_family_subquery(db, prefixes, keywords, strict_pi=strict_pi)
+    families = patstat.df(
+        db.query(
+            TLS201_APPLN.docdb_family_id,
+            func.min(TLS201_APPLN.earliest_filing_year).label("priority_year"),
+            func.count(distinct(TLS201_APPLN.appln_id)).label("n_applications"),
+            func.count(distinct(TLS201_APPLN.appln_auth)).label("n_offices"),
         )
-    if keywords:
-        q = (
-            q.outerjoin(t202, t201.appln_id == t202.appln_id)
-            .outerjoin(t203, t201.appln_id == t203.appln_id)
-            .filter(keyword_condition(t202.appln_title, t203.appln_abstract, keywords))
+        .filter(
+            *base_appln_filters(TLS201_APPLN, strict_pi=strict_pi),
+            TLS201_APPLN.docdb_family_id.in_(sector.select()),
         )
+        .group_by(TLS201_APPLN.docdb_family_id)
+    )
 
-    df = bundle.client.df(q.distinct())
-    if df.empty:
-        return set()
-    return set(df["docdb_family_id"].dropna().astype(int).tolist())
+    def _found_by(fam: int) -> str:
+        if fam in fam_cpc and fam in fam_ipc:
+            return "CPC+IPC"
+        return "CPC" if fam in fam_cpc else "IPC only"
+
+    families["found_by"] = families["docdb_family_id"].map(_found_by)
+    families = families[families["priority_year"].between(year_min, year_max)].copy()
+    families["truncated"] = families["priority_year"] >= truncated_from
+
+    summary = {
+        "cpc_branch": len(fam_cpc),
+        "ipc_branch": len(fam_ipc),
+        "both": len(fam_cpc & fam_ipc),
+        "ipc_only": len(fam_ipc - fam_cpc),
+        "total_unfiltered_years": len(all_families),
+        "total_in_window": len(families),
+        "truncated_count": int(families["truncated"].sum()),
+        "strict_pi": int(strict_pi),
+    }
+    return families.reset_index(drop=True), summary
 
 
-def propagate_families_to_applications(
-    bundle: PatstatBundle,
-    family_ids: Sequence[int],
-    *,
-    chunk_size: int = 5000,
+def fetch_family_texts_for_ids(
+    patstat,
+    db,
+    family_ids: Iterable[int],
+    strict_pi: bool = True,
+    chunk_size: int = 1000,
 ) -> pd.DataFrame:
-    """Expand seed ``docdb_family_id``s to all valid ``PI`` member applications.
-
-    Uses ``outerjoin`` to attach titles and abstracts where available so non-English
-    family members are preserved in the master application table.
-    """
-    t201 = bundle.TLS201_APPLN
-    t202 = bundle.TLS202_APPLN_TITLE
-    t203 = bundle.TLS203_APPLN_ABSTR
-
-    fam_list = sorted(set(int(f) for f in family_ids))
-    if not fam_list:
-        return pd.DataFrame(
-            columns=[
-                "docdb_family_id",
-                "appln_id",
-                "appln_auth",
-                "appln_nr",
-                "appln_kind",
-                "appln_filing_year",
-                "earliest_filing_year",
-                "earliest_publn_year",
-                "granted",
-                "appln_title",
-                "appln_title_lg",
-                "appln_abstract",
-                "appln_abstract_lg",
-            ]
-        )
+    """Fetch one English title + abstract (with fallback) and representative publn for DOCDB IDs."""
+    _, func, _ = _sa()
+    TLS201_APPLN, TLS202_APPLN_TITLE, TLS203_APPLN_ABSTR, _, _, _, TLS211_PAT_PUBLN, _ = _patstat_models()
+    ids = sorted({int(x) for x in family_ids})
+    if not ids:
+        return pd.DataFrame(columns=["docdb_family_id", "title", "abstract", "publn_auth", "publn_nr", "publn_kind"])
 
     frames: list[pd.DataFrame] = []
-    for start in range(0, len(fam_list), chunk_size):
-        chunk = fam_list[start : start + chunk_size]
+    for i in range(0, len(ids), chunk_size):
+        chunk = ids[i : i + chunk_size]
         q = (
-            bundle.db.query(
-                t201.docdb_family_id,
-                t201.appln_id,
-                t201.appln_auth,
-                t201.appln_nr,
-                t201.appln_kind,
-                t201.appln_filing_year,
-                t201.earliest_filing_year,
-                t201.earliest_publn_year,
-                t201.granted,
-                t202.appln_title,
-                t202.appln_title_lg,
-                t203.appln_abstract,
-                t203.appln_abstract_lg,
+            db.query(
+                TLS201_APPLN.docdb_family_id.label("docdb_family_id"),
+                func.max(TLS202_APPLN_TITLE.appln_title).label("title"),
+                func.max(TLS203_APPLN_ABSTR.appln_abstract).label("abstract"),
+                func.min(TLS211_PAT_PUBLN.publn_auth).label("publn_auth"),
+                func.min(TLS211_PAT_PUBLN.publn_nr).label("publn_nr"),
+                func.min(TLS211_PAT_PUBLN.publn_kind).label("publn_kind"),
             )
-            .select_from(t201)
-            .outerjoin(t202, t201.appln_id == t202.appln_id)
-            .outerjoin(t203, t201.appln_id == t203.appln_id)
+            .select_from(TLS201_APPLN)
+            .outerjoin(TLS202_APPLN_TITLE, TLS201_APPLN.appln_id == TLS202_APPLN_TITLE.appln_id)
+            .outerjoin(TLS203_APPLN_ABSTR, TLS201_APPLN.appln_id == TLS203_APPLN_ABSTR.appln_id)
+            .outerjoin(TLS211_PAT_PUBLN, TLS201_APPLN.appln_id == TLS211_PAT_PUBLN.appln_id)
             .filter(
-                t201.docdb_family_id.in_(chunk),
-                t201.appln_id < DUMMY_APPLN_ID_LIMIT,
-                t201.ipr_type == "PI",
-                t201.earliest_filing_year < 9999,
+                *base_appln_filters(TLS201_APPLN, strict_pi=strict_pi),
+                TLS201_APPLN.docdb_family_id.in_(chunk),
             )
+            .group_by(TLS201_APPLN.docdb_family_id)
         )
-        frames.append(bundle.client.df(q))
+        frames.append(patstat.df(q))
+    return pd.concat(frames, ignore_index=True).drop_duplicates(subset=["docdb_family_id"]).reset_index(drop=True)
 
-    return pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
 
-
-def fetch_candidate_pool_abstracts(
-    bundle: PatstatBundle,
-    cpc_prefixes: Sequence[str],
+def fetch_candidate_pool_outside_v12(
+    patstat,
+    db,
+    v12_family_ids: set[int],
     *,
-    year_min: int,
-    year_max: int,
-    max_families: int,
+    unconditional_prefixes: Iterable[str],
+    broad_b25j_prefix: str,
+    broad_keywords: Iterable[str],
+    year_min: int = 2000,
+    year_max: int = 2025,
+    strict_pi: bool = True,
 ) -> pd.DataFrame:
-    """Fetch deduplicated English abstracts (1 per ``docdb_family_id``) for Query B."""
-    t201 = bundle.TLS201_APPLN
-    t202 = bundle.TLS202_APPLN_TITLE
-    t203 = bundle.TLS203_APPLN_ABSTR
-    t224 = bundle.TLS224_APPLN_CPC
+    """Pull English-abstract candidate families OUTSIDE Query v1.2 for Semantic Residual search.
 
-    q = (
-        bundle.db.query(
-            t201.docdb_family_id,
-            t201.appln_id,
-            t201.appln_auth,
-            t201.earliest_filing_year,
-            t202.appln_title,
-            t203.appln_abstract,
-        )
-        .select_from(t201)
-        .join(t224, t201.appln_id == t224.appln_id)
-        .join(t203, t201.appln_id == t203.appln_id)
-        .outerjoin(t202, t201.appln_id == t202.appln_id)
-        .filter(
-            *base_hygiene_filters(t201, year_min=year_min, year_max=year_max),
-            cpc_prefix_condition(t224.cpc_class_symbol, cpc_prefixes),
-            t203.appln_abstract_lg == "en",
-            t203.appln_abstract.isnot(None),
-        )
-        .order_by(t201.earliest_filing_year.desc(), t201.docdb_family_id.asc())
-        .limit(max_families * 3)
-    )
-    df = bundle.client.df(q)
-    if df.empty:
-        return df
+    Candidate perimeter: all families in ``unconditional_prefixes`` (e.g. ``B62D57/032``)
+    UNION ``broad_b25j_prefix`` intersected with ``broad_keywords`` (CPC or IPC), minus ``v12_family_ids``.
+    """
+    _, func, or_ = _sa()
+    (
+        TLS201_APPLN,
+        TLS202_APPLN_TITLE,
+        TLS203_APPLN_ABSTR,
+        _,
+        _,
+        TLS209_APPLN_IPC,
+        _,
+        TLS224_APPLN_CPC,
+    ) = _patstat_models()
 
-    # Prefer EP / WO / US English representatives when deduplicating to 1 row per family
-    auth_rank = {"EP": 0, "WO": 1, "US": 2}
-    df["_auth_rank"] = df["appln_auth"].map(lambda a: auth_rank.get(str(a), 3))
-    df = (
-        df.sort_values(by=["docdb_family_id", "_auth_rank", "appln_id"])
+    def _pool_query(class_tbl, sym_col):
+        return (
+            db.query(
+                TLS201_APPLN.docdb_family_id.label("docdb_family_id"),
+                func.min(TLS201_APPLN.earliest_filing_year).label("priority_year"),
+                func.max(TLS202_APPLN_TITLE.appln_title).label("title"),
+                func.max(TLS203_APPLN_ABSTR.appln_abstract).label("abstract"),
+            )
+            .select_from(TLS201_APPLN)
+            .join(class_tbl, TLS201_APPLN.appln_id == class_tbl.appln_id)
+            .outerjoin(TLS202_APPLN_TITLE, TLS201_APPLN.appln_id == TLS202_APPLN_TITLE.appln_id)
+            .outerjoin(TLS203_APPLN_ABSTR, TLS201_APPLN.appln_id == TLS203_APPLN_ABSTR.appln_id)
+            .filter(
+                *base_appln_filters(TLS201_APPLN, strict_pi=strict_pi),
+                TLS201_APPLN.earliest_filing_year.between(year_min, year_max),
+                TLS203_APPLN_ABSTR.appln_abstract_lg == "en",
+                or_(
+                    symbol_prefix_condition(sym_col, unconditional_prefixes),
+                    (
+                        symbol_prefix_condition(sym_col, [broad_b25j_prefix])
+                        & keyword_condition(TLS202_APPLN_TITLE, TLS203_APPLN_ABSTR, broad_keywords)
+                    ),
+                ),
+            )
+            .group_by(TLS201_APPLN.docdb_family_id)
+        )
+
+    cand_cpc = patstat.df(_pool_query(TLS224_APPLN_CPC, TLS224_APPLN_CPC.cpc_class_symbol))
+    cand_ipc = patstat.df(_pool_query(TLS209_APPLN_IPC, TLS209_APPLN_IPC.ipc_class_symbol))
+    cand_df = (
+        pd.concat([cand_cpc, cand_ipc], ignore_index=True)
         .drop_duplicates(subset=["docdb_family_id"])
-        .drop(columns=["_auth_rank"])
-        .head(max_families)
         .reset_index(drop=True)
     )
-    return df
+    if cand_df.empty:
+        return cand_df
+    cand_df["docdb_family_id"] = cand_df["docdb_family_id"].astype(int)
+    cand_df = cand_df[~cand_df["docdb_family_id"].isin(v12_family_ids)].reset_index(drop=True)
+    cand_df["text"] = (
+        cand_df["title"].fillna("").astype(str).str.strip()
+        + ". "
+        + cand_df["abstract"].fillna("").astype(str).str.strip()
+    ).str.strip()
+    return cand_df
+
+
+def check_seed_recall(
+    db,
+    seeds: dict[str, dict[str, Any]],
+    retrieved_families: set[int],
+) -> tuple[pd.DataFrame, dict[str, str]]:
+    """Map seed publications via TLS211_PAT_PUBLN and compute strict (core) / broad recall."""
+    TLS201_APPLN, _, _, _, _, _, TLS211_PAT_PUBLN, _ = _patstat_models()
+    rows = []
+    for seed_name, spec in seeds.items():
+        q_rows = (
+            db.query(TLS201_APPLN.docdb_family_id)
+            .join(TLS211_PAT_PUBLN, TLS211_PAT_PUBLN.appln_id == TLS201_APPLN.appln_id)
+            .filter(
+                TLS211_PAT_PUBLN.publn_auth == spec["auth"],
+                TLS211_PAT_PUBLN.publn_nr == str(spec["number"]),
+            )
+            .distinct()
+            .all()
+        )
+        fams = {int(r[0]) for r in q_rows}
+        rows.append(
+            {
+                "seed": seed_name,
+                "label": spec["label"],
+                "in_patstat": bool(fams),
+                "found": bool(fams & retrieved_families),
+                "docdb_family_id": min(fams) if fams else None,
+            }
+        )
+    df = pd.DataFrame(rows)
+    checked = df[df["in_patstat"]]
+    strict = checked[checked["label"] == "core"]
+    summary = {
+        "strict_core": f"{int(strict['found'].sum())}/{len(strict)}",
+        "broad_all": f"{int(checked['found'].sum())}/{len(checked)}",
+        "not_in_patstat": ", ".join(df.loc[~df["in_patstat"], "seed"].tolist()) or "none",
+    }
+    return df, summary
+
+
+def diagnose_family(
+    db,
+    family_id: int,
+    prefixes: Iterable[str],
+    keywords: Iterable[str],
+) -> dict[str, Any]:
+    """Inspect titles, abstract preview, CPC, IPC, and matched keywords for one DOCDB family."""
+    (
+        TLS201_APPLN,
+        TLS202_APPLN_TITLE,
+        TLS203_APPLN_ABSTR,
+        _,
+        _,
+        TLS209_APPLN_IPC,
+        _,
+        TLS224_APPLN_CPC,
+    ) = _patstat_models()
+    fam = int(family_id)
+
+    def _texts(col, tbl):
+        rows = (
+            db.query(col)
+            .join(TLS201_APPLN, TLS201_APPLN.appln_id == tbl.appln_id)
+            .filter(TLS201_APPLN.docdb_family_id == fam)
+            .distinct()
+            .all()
+        )
+        return [r[0] for r in rows if r[0]]
+
+    def _syms(col, tbl):
+        rows = (
+            db.query(col)
+            .join(TLS201_APPLN, TLS201_APPLN.appln_id == tbl.appln_id)
+            .filter(TLS201_APPLN.docdb_family_id == fam)
+            .distinct()
+            .all()
+        )
+        return sorted({r[0].replace(" ", "") for r in rows if r[0]})
+
+    titles = _texts(TLS202_APPLN_TITLE.appln_title, TLS202_APPLN_TITLE)
+    abstracts = _texts(TLS203_APPLN_ABSTR.appln_abstract, TLS203_APPLN_ABSTR)
+    cpc = _syms(TLS224_APPLN_CPC.cpc_class_symbol, TLS224_APPLN_CPC)
+    ipc = _syms(TLS209_APPLN_IPC.ipc_class_symbol, TLS209_APPLN_IPC)
+    blob = (" ".join(titles) + " " + " ".join(abstracts)).lower()
+    norm_prefixes = tuple(normalize_symbol_prefix(p) for p in prefixes)
+
+    return {
+        "docdb_family_id": fam,
+        "titles": titles,
+        "abstract_preview": next((a for a in abstracts if a.isascii()), abstracts[0] if abstracts else "")[:400],
+        "cpc": cpc,
+        "ipc": ipc,
+        "cpc_match": any(s.startswith(norm_prefixes) for s in cpc),
+        "ipc_match": any(s.startswith(norm_prefixes) for s in ipc),
+        "matched_keywords": [k for k in keywords if k.lower() in blob],
+    }
+
+
+def top_applicants_for_families(
+    patstat,
+    db,
+    sector_subquery,
+    limit: int = 30,
+    strict_pi: bool = True,
+) -> pd.DataFrame:
+    """Top applicants (applt_seq_nr > 0) ranked by distinct DOCDB families."""
+    distinct, func, _ = _sa()
+    TLS201_APPLN, _, _, TLS206_PERSON, TLS207_PERS_APPLN, *_ = _patstat_models()
+    n_fam = func.count(distinct(TLS201_APPLN.docdb_family_id))
+    q = (
+        db.query(
+            TLS206_PERSON.psn_name,
+            func.max(TLS206_PERSON.person_ctry_code).label("country"),
+            n_fam.label("families"),
+        )
+        .select_from(TLS201_APPLN)
+        .join(TLS207_PERS_APPLN, TLS201_APPLN.appln_id == TLS207_PERS_APPLN.appln_id)
+        .join(TLS206_PERSON, TLS207_PERS_APPLN.person_id == TLS206_PERSON.person_id)
+        .filter(
+            *base_appln_filters(TLS201_APPLN, strict_pi=strict_pi),
+            TLS201_APPLN.docdb_family_id.in_(sector_subquery.select()),
+            TLS207_PERS_APPLN.applt_seq_nr > 0,
+        )
+        .group_by(TLS206_PERSON.psn_name)
+        .order_by(n_fam.desc())
+        .limit(limit)
+    )
+    return patstat.df(q)
+
+
+def known_players_for_families(
+    patstat,
+    db,
+    sector_subquery,
+    players: Iterable[str],
+    strict_pi: bool = True,
+) -> pd.Series:
+    """Count sector DOCDB families matching each known player substring."""
+    distinct, func, _ = _sa()
+    TLS201_APPLN, _, _, TLS206_PERSON, TLS207_PERS_APPLN, *_ = _patstat_models()
+    n_fam = func.count(distinct(TLS201_APPLN.docdb_family_id))
+    hits = {}
+    for player in players:
+        q = (
+            db.query(n_fam.label("families"))
+            .select_from(TLS201_APPLN)
+            .join(TLS207_PERS_APPLN, TLS201_APPLN.appln_id == TLS207_PERS_APPLN.appln_id)
+            .join(TLS206_PERSON, TLS207_PERS_APPLN.person_id == TLS206_PERSON.person_id)
+            .filter(
+                *base_appln_filters(TLS201_APPLN, strict_pi=strict_pi),
+                TLS201_APPLN.docdb_family_id.in_(sector_subquery.select()),
+                TLS207_PERS_APPLN.applt_seq_nr > 0,
+                func.upper(TLS206_PERSON.psn_name).like(f"%{player.upper()}%"),
+            )
+        )
+        hits[player] = int(patstat.df(q).iloc[0, 0])
+    return pd.Series(hits, name="families").sort_values(ascending=False)
