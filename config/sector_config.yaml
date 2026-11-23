@@ -1,0 +1,233 @@
+# Greenfield Step 0 Search & Delimitation Configuration
+# Status: DRAFT (pre-Run 1 scoping). Refine Tier 1 / Tier 2 / exclusions after inspecting
+# Run 1 (CPC scoping samples) and Run 3 (Semantic Residual) on EPO TIP.
+#
+# All CPC symbols below are candidate starting leads from
+# knowledge_lake_matteo_aldovardi/03_step_guides/step0_sector_delimitation_and_cpc_taxonomy.md
+# and MUST be verified against live CPCTitleListYYYYMM.zip via Run 0 before Run 1.
+
+metadata:
+  project: "Humanoid Robotics Patent Landscaping & Valuation (Electrolux AB Mandate)"
+  phase: "Step 0"
+  status: "draft_pre_run1"
+  cpc_scheme_version: "202608"
+  default_env: "TEST"
+
+time_window:
+  year_min: 2005
+  year_max: 2025
+  # Note: Step 1 will empirically calibrate LAST_COMPLETE_YEAR = YEAR_MAX - 3 (EPC Art. 93).
+  hygiene:
+    max_appln_id_exclusive: 900000000
+    ipr_type: "PI"
+
+cpc_candidates:
+  # Tier 1 candidates: Unconditional core humanoid / legged / anthropomorphic-hand / HRI subgroups.
+  # Validate precision empirically in Run 1 before locking as unconditional in Run 2!
+  tier1_unconditional:
+    - symbol: "B62D57/032"
+      main_group: "B62D57/00"
+      pillar: "P1_Bipedal_Locomotion"
+      note: "Alternately/sequentially lifted legs or feet; audit quadruped vs biped mix in Run 1."
+    - symbol: "B25J15/0009"
+      main_group: "B25J15/00"
+      pillar: "P3_Joints_Dexterous_Hands"
+      note: "Multi-articulated fingers resembling a human hand."
+    - symbol: "G05B2219/40264"
+      main_group: "G05B2219/00"
+      pillar: "P2_Morphology_Control"
+      note: "Indexing code: Human like, type robot arm."
+    - symbol: "G05B2219/40411"
+      main_group: "G05B2219/00"
+      pillar: "P5_Service_Navigation"
+      note: "Indexing code: Robot assists human in non-industrial environment like home or office."
+
+  # Tier 2 candidates: Broad robotics subgroups intersected (AND) with humanoid lexical anchors.
+  tier2_with_keywords:
+    - symbol: "B62D57/02"
+      main_group: "B62D57/00"
+      pillar: "P1_Bipedal_Locomotion"
+      note: "Walking members (broad parent of 57/032)."
+    - symbol: "B62D57/028"
+      main_group: "B62D57/00"
+      pillar: "P1_Bipedal_Locomotion"
+      note: "Wheeled-legged hybrid locomotion."
+    - symbol: "B25J9/0003"
+      main_group: "B25J9/00"
+      pillar: "P2_Morphology_Control"
+      note: "Home robots for domestic use."
+    - symbol: "B25J9/16"
+      main_group: "B25J9/00"
+      pillar: "P2_Morphology_Control"
+      note: "Program controls (includes 9/1612, 9/1615, 9/1633, 9/1664, 9/1676)."
+    - symbol: "B25J9/1612"
+      main_group: "B25J9/00"
+      pillar: "P2_Morphology_Control"
+      note: "Hand, wrist, grip control."
+    - symbol: "B25J9/1633"
+      main_group: "B25J9/00"
+      pillar: "P2_Morphology_Control"
+      note: "Compliant, force, torque control."
+    - symbol: "B25J9/1664"
+      main_group: "B25J9/00"
+      pillar: "P2_Morphology_Control"
+      note: "Motion, path, trajectory planning."
+    - symbol: "B25J9/1676"
+      main_group: "B25J9/00"
+      pillar: "P2_Morphology_Control"
+      note: "Avoiding collision or forbidden zones."
+    - symbol: "B25J17/02"
+      main_group: "B25J17/00"
+      pillar: "P3_Joints_Dexterous_Hands"
+      note: "Wrist joints."
+    - symbol: "B25J17/0208"
+      main_group: "B25J17/00"
+      pillar: "P3_Joints_Dexterous_Hands"
+      note: "Compliance devices in joints."
+    - symbol: "B25J13/08"
+      main_group: "B25J13/00"
+      pillar: "P4_Sensing_HRI"
+      note: "Sensing devices (13/081 touching, 13/082 grasping-force, 13/084 tactile, 13/085 force/torque)."
+    - symbol: "B25J13/084"
+      main_group: "B25J13/00"
+      pillar: "P4_Sensing_HRI"
+      note: "Tactile sensors."
+    - symbol: "B25J13/085"
+      main_group: "B25J13/00"
+      pillar: "P4_Sensing_HRI"
+      note: "Force or torque sensors."
+    - symbol: "B25J19/021"
+      main_group: "B25J19/00"
+      pillar: "P4_Sensing_HRI"
+      note: "Optical sensing devices."
+    - symbol: "B25J19/04"
+      main_group: "B25J19/00"
+      pillar: "P4_Sensing_HRI"
+      note: "Viewing devices."
+    - symbol: "B25J15/08"
+      main_group: "B25J15/00"
+      pillar: "P3_Joints_Dexterous_Hands"
+      note: "Gripping heads having finger members (includes 15/10, 15/12)."
+    - symbol: "B25J15/10"
+      main_group: "B25J15/00"
+      pillar: "P3_Joints_Dexterous_Hands"
+      note: "Three or more finger members."
+    - symbol: "B25J15/12"
+      main_group: "B25J15/00"
+      pillar: "P3_Joints_Dexterous_Hands"
+      note: "Flexible finger members."
+    - symbol: "B25J11/0005"
+      main_group: "B25J11/00"
+      pillar: "P5_Service_Navigation"
+      note: "High-level communication with users."
+    - symbol: "B25J11/008"
+      main_group: "B25J11/00"
+      pillar: "P5_Service_Navigation"
+      note: "Manipulators for service tasks (includes 11/0085 cleaning, 11/009 nursing)."
+    - symbol: "G05D1/246"
+      main_group: "G05D1/00"
+      pillar: "P5_Service_Navigation"
+      note: "Navigation using environment maps / SLAM."
+    - symbol: "G05B2219/40202"
+      main_group: "G05B2219/00"
+      pillar: "P4_Sensing_HRI"
+      note: "Indexing code: Human robot coexistence."
+    - symbol: "G05B2219/40391"
+      main_group: "G05B2219/00"
+      pillar: "P2_Morphology_Control"
+      note: "Indexing code: Human to robot skill transfer."
+
+  # Boundary audit codes: Profiled in Run 1 to decide inclusion vs exclusion rules.
+  boundary_audit:
+    - symbol: "B25J9/0006"
+      main_group: "B25J9/00"
+      pillar: "Boundary_Exoskeleton"
+      note: "Exoskeletons resembling a human figure; check overlap with A61H3/00."
+    - symbol: "G05B2219/40305"
+      main_group: "G05B2219/00"
+      pillar: "Boundary_Exoskeleton"
+      note: "Indexing code: Exoskeleton, human robot interaction."
+    - symbol: "A61H3/00"
+      main_group: "A61H3/00"
+      pillar: "Boundary_Medical_Rehab"
+      note: "Medical walking aids; candidate exclusion when combined with rehab-only filings."
+    - symbol: "B62D57/024"
+      main_group: "B62D57/00"
+      pillar: "Boundary_Surface_Climbers"
+      note: "Inclined/vertical surface climbers; candidate exclusion."
+    - symbol: "B25J15/06"
+      main_group: "B25J15/00"
+      pillar: "Boundary_Vacuum_Grippers"
+      note: "Vacuum/magnetic gripping heads; candidate exclusion."
+
+  # Explicit CPC exclusions applied in Run 2 ONLY after Run 1 audit confirms them.
+  # Leave empty before Run 1!
+  exclude_cpc_prefixes: []
+
+lexical_anchors:
+  # Applied in Tier 2 (CPC AND keyword) and as a diagnostic keyword-only block in Run 2.
+  # Case-insensitive substring matching on TLS202 (title) and TLS203 (abstract).
+  humanoid_core:
+    - "humanoid"
+    - "biped"
+    - "bipedal"
+    - "two-legged"
+    - "anthropomorphic robot"
+    - "anthropomorphic hand"
+    - "dexterous hand"
+    - "whole-body control"
+    - "zero moment point"
+    - "legged robot"
+    - "walking robot"
+    - "human-like robot"
+    - "service robot"
+    - "domestic robot"
+    - "home robot"
+    - "embodied ai"
+    - "visuomotor"
+    - "series elastic actuator"
+    - "quasi-direct drive"
+    - "tactile skin"
+    - "compliant gripper"
+    - "human-robot interaction"
+    - "human robot interaction"
+
+query_b:
+  # Broad robotics candidate pool prefixes for Query B (English abstracts, 1 per DOCDB family).
+  candidate_pool_cpc_prefixes:
+    - "B62D57/"
+    - "B25J9/"
+    - "B25J11/"
+    - "B25J13/"
+    - "B25J15/"
+    - "B25J17/"
+    - "B25J19/"
+    - "G05D1/246"
+  max_pool_families_test: 2000
+  max_pool_families_prod: 25000
+  sbert_model: "graziasveva93/sbert-adapt-ub"
+  batch_size: 64
+  top_k: 250
+  umap:
+    n_components: 2
+    n_neighbors: 15
+    min_dist: 0.1
+    metric: "cosine"
+    random_state: 42
+  technology_descriptions:
+    H1_industrial_humanoid: >-
+      A bipedal or wheeled-legged humanoid robot designed for industrial manufacturing,
+      material handling, and warehouse logistics, featuring dynamic gait stabilization,
+      zero moment point or whole-body torque control, high-duty-cycle articulated joints
+      with quasi-direct drive or series elastic actuators, and autonomous indoor navigation.
+    H2_domestic_dexterous_service: >-
+      A human-safe domestic service robot or anthropomorphic manipulator for unstructured
+      household environments, featuring multi-articulated dexterous robotic hands, tactile
+      and force-torque sensing, compliant wrist and arm joints, human-robot coexistence,
+      and visuomotor manipulation policies for cleaning, sorting, and household assistance.
+
+audit:
+  sample_size: 100
+  random_state: 42
+  # Final freeze decision after reviewing Run 4 audit metrics: "A", "B", "A_or_B", or "A_and_B"
+  freeze_strategy: "A_or_B"

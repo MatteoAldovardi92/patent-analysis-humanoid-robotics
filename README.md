@@ -46,11 +46,14 @@ Empirical patent landscaping, competitive network intelligence, and strategic IP
 
 | Path | Role |
 | :--- | :--- |
-| `config/` | Verified Step 0 CPC taxonomy & search configuration files (built programmatically from official `CPCTitleListYYYYMM.zip`). |
-| `src/` | Modular Python utilities and step pipelines aligned with EPO TIP (`PatstatClient`, `EPABClient`). |
-| `exploration/` | Prototyping notebooks on `TEST` / `PROD` prior to freezing module logic. |
+| `step0_sector_delimitation/` | **Step 0** (`5` sequential runs): CPC verification, PATSTAT scoping, Query A, Query B (`sbert-adapt-ub`) & semantic residual, 100-family audit & freeze (`scripts/`, `outputs/`, `reports/`). |
+| `step1_macro_landscape/` | **Step 1** (`4` sequential runs): Temporal baseline, technology mix / Maturity Matrix, IP5 vs. R&D geography, `EPABClient` + `BERTopic`. |
+| `step2_competitive_landscape/` | **Step 2** (`4` sequential runs): Entity harmonization (`GROUPS`), concentration & entry/exit, `EP` citation graph & `TLS214` NPL, JTH (1993) NUTS-3 spillovers. |
+| `step3_valuation_and_quadrant/` | **Step 3** (`4` sequential runs): Grant-lag `WINDOW`, Clarivate 4D (`mean` & `rrf` + LOO), 22 indicators / Claim-1 breadth & Future Score, 2D Magic Quadrant. |
+| `step4_strategic_synthesis/` | **Step 4** (`3` sequential runs): Theory-to-metric synthesis & PEST, Electrolux H1/H2 target shortlist & $e^3\text{value}$, Executive Report & Slides. |
+| `config/` | Shared verified configs (`sector_config.yaml`, `focal_patents.yaml`, `cpc_taxonomy_verified.yaml`). |
+| `src/` | Shared Python library modules (`src/step0/`, etc.) aligned with EPO TIP (`PatstatClient`, `EPABClient`). |
 | `tests/` | Automated unit tests (`unittest` / `pytest`). |
-| `outputs/` | Generated summary tables (`outputs/tables/`) and charts (`outputs/figures/`); bulk PATSTAT extracts (`*.csv`, `*.parquet`) are git-ignored per EPO data terms. |
 | `requirements.txt` | Core Python dependencies for local testing and TIP NLP/spatial analysis. |
 
 ---

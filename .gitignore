@@ -2,6 +2,9 @@
 outputs/*.csv
 outputs/*.parquet
 !outputs/sample_data.csv
+step*/outputs/**/*.csv
+step*/outputs/**/*.parquet
+step*/outputs/**/*.npy
 data/raw/
 secret.txt
 *.key

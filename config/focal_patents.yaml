@@ -1,0 +1,12 @@
+# Curated Gold-Standard Focal Patents for Step 0 Run 3 (Query B Focal Patent Seed Probe)
+#
+# Populate 5 to 10 verified humanoid robotics DOCDB family IDs after inspecting
+# outputs/step0/run_02_query_a/<env>/focal_candidates_to_label.csv from Run 2.
+#
+# Example entry:
+#   - docdb_family_id: 12345678
+#     horizon: "H1"  # or "H2"
+#     pillar: "P1_Bipedal_Locomotion"
+#     rationale: "Core bipedal dynamic balance controller"
+
+focal_patents: []
