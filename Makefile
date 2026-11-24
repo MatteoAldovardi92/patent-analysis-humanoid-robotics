@@ -7,7 +7,7 @@ VALIDATION_OUT ?= step0_sector_delimitation/outputs/run_02_gold_labels/validatio
 GOLD_CSV ?= step0_sector_delimitation/outputs/run_02_gold_labels/validation_sample_matteo.csv
 
 .PHONY: help check-syntax check-lake check-all cpc-lookup cpc-search audit-cpc test \
-	step0-run00 step0-run01 step0-label step0-eval-labels step0-label-status \
+	step0-run00 step0-run01 step0-label step0-label-all step0-eval-labels step0-label-status \
 	step0-run03-offline step0-run03 step0-run04-freeze
 
 help:
@@ -21,7 +21,8 @@ help:
 	@echo "  make test                         Run unit tests"
 	@echo "  make step0-run00                  Step 0 Run 00: Verify Query v1.2 CPC classes from CPC_ZIP"
 	@echo "  make step0-run01 ENV=TEST|PROD    Step 0 Run 01: Query v1.2 (CPC U IPC), seeds & 100-fam sample"
-	@echo "  make step0-label                  Step 0 Run 02: Open manual gold-set labelling GUI"
+	@echo "  make step0-label                  Step 0 Run 02: Open manual gold-set labelling GUI (solo: all 100 rows -> final_label)"
+	@echo "  make step0-label-all              Alias for make step0-label (all 100 rows -> final_label)"
 	@echo "  make step0-label-status           Step 0 Run 02: Check manual labelling progress"
 	@echo "  make step0-eval-labels            Step 0 Run 02: Compute Cohen's kappa & 95% Wilson CIs"
 	@echo "  make step0-run03-offline          Step 0 Run 03: Benchmark TF-IDF vs Patent SBERT on gold set"
@@ -59,13 +60,15 @@ step0-run01:
 	$(PYTHON) step0_sector_delimitation/scripts/run_01_query_v12_extraction.py --env "$(ENV)"
 
 step0-label:
-	$(PYTHON) step0_sector_delimitation/scripts/label_patents.py --annotator "$(ANNOTATOR)" --input "$(VALIDATION_IN)" --output "$(VALIDATION_OUT)"
+	$(PYTHON) step0_sector_delimitation/scripts/label_patents.py --annotator "$(ANNOTATOR)" --all --target-col final_label --input "$(VALIDATION_IN)" --output "$(VALIDATION_OUT)"
+
+step0-label-all: step0-label
 
 step0-label-status:
 	@$(PYTHON) -c 'import sys, pandas as pd, pathlib; sys.path.insert(0, "step0_sector_delimitation/scripts"); from label_patents import get_annotator_assignments, VALID_LABELS; \
-	p = pathlib.Path("$(VALIDATION_OUT)"); assigned = get_annotator_assignments("$(ANNOTATOR)"); \
-	if not p.exists(): print("$(ANNOTATOR) labels: 0 /", len(assigned), "(run: make step0-label)"); \
-	else: df = pd.read_csv(p, dtype=str, keep_default_na=False); done = sum(df.at[a.df_index, a.target_col].strip().lower() in VALID_LABELS for a in assigned); print(f"$(ANNOTATOR) labels: {done} / {len(assigned)} saved in {p}")'
+	p = pathlib.Path("$(VALIDATION_OUT)"); \
+	if not p.exists(): print("$(ANNOTATOR) labels: 0 / 100 (run: make step0-label or 04_manual_labeling_widget.ipynb)"); \
+	else: df = pd.read_csv(p, dtype=str, keep_default_na=False); assigned = get_annotator_assignments("$(ANNOTATOR)", all_rows=True, n_rows=len(df), target_col="final_label"); done = sum(df.at[a.df_index, a.target_col].strip().lower() in VALID_LABELS for a in assigned); print(f"$(ANNOTATOR) labels: {done} / {len(assigned)} saved in {p}")'
 
 step0-eval-labels:
 	@$(PYTHON) -c 'import sys, pandas as pd; from pathlib import Path; sys.path.insert(0, "step0_sector_delimitation/scripts"); from label_patents import evaluate_validation_labels; \

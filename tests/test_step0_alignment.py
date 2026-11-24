@@ -112,6 +112,9 @@ class TestStep0Alignment(unittest.TestCase):
     def test_matteo_package_assignments_and_feedback_packet(self) -> None:
         assigned = label_patents.get_annotator_assignments("Matteo")
         self.assertEqual(len(assigned), 40)
+        assigned_all = label_patents.get_annotator_assignments("Matteo", all_rows=True, n_rows=100)
+        self.assertEqual(len(assigned_all), 100)
+        self.assertTrue(all(a.target_col == "final_label" for a in assigned_all))
 
         with tempfile.TemporaryDirectory(
             dir=Path(__file__).resolve().parent.parent / "step0_sector_delimitation" / "outputs"

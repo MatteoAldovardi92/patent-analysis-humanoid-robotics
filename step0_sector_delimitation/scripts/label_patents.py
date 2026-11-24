@@ -178,9 +178,44 @@ class AssignedRow:
     partner: str
 
 
-def get_annotator_assignments(annotator: str) -> list[AssignedRow]:
-    """Return the ordered list of 40 assigned rows for a given team member."""
+def get_all_row_assignments(
+    n_rows: int = 100,
+    target_col: str = "final_label",
+) -> list[AssignedRow]:
+    """Return all ``n_rows`` rows for solo full-sample labelling (writes ``target_col``)."""
+    if target_col not in ("label_1", "label_2", "final_label"):
+        raise ValueError(f"Invalid target_col '{target_col}'. Must be one of: label_1, label_2, final_label.")
+    rows: list[AssignedRow] = []
+    for df_idx in range(n_rows):
+        csv_row = df_idx + 2
+        pkg = "ALL"
+        for pkg_name, spec in TEAM_PACKAGES.items():
+            if spec["csv_start"] <= csv_row <= spec["csv_end"]:
+                pkg = pkg_name
+                break
+        rows.append(
+            AssignedRow(
+                df_index=df_idx,
+                csv_row=csv_row,
+                package=pkg,
+                target_col=target_col,
+                partner="solo (all rows)",
+            )
+        )
+    return rows
+
+
+def get_annotator_assignments(
+    annotator: str,
+    *,
+    all_rows: bool = False,
+    n_rows: int = 100,
+    target_col: str = "final_label",
+) -> list[AssignedRow]:
+    """Return assigned rows for a team member (40 rows in team split, or all rows if ``all_rows=True``)."""
     target = annotator.strip().lower()
+    if all_rows or target == "all":
+        return get_all_row_assignments(n_rows=n_rows, target_col=target_col)
     rows: list[AssignedRow] = []
     for pkg_name, spec in TEAM_PACKAGES.items():
         l1 = spec["label_1"].lower()
@@ -203,7 +238,7 @@ def get_annotator_assignments(annotator: str) -> list[AssignedRow]:
             )
     if not rows:
         known = sorted({s["label_1"] for s in TEAM_PACKAGES.values()} | {s["label_2"] for s in TEAM_PACKAGES.values()})
-        raise ValueError(f"Unknown annotator '{annotator}'. Known team members: {', '.join(known)}")
+        raise ValueError(f"Unknown annotator '{annotator}'. Known team members: {', '.join(known)} (or 'all')")
     return rows
 
 
@@ -565,11 +600,15 @@ def run_web_labeler(
     annotator: str = "Matteo",
     port: int = 8765,
     open_browser: bool = True,
+    all_rows: bool = False,
+    target_col: str = "final_label",
 ) -> None:
-    """Launch a zero-dependency local web labelling app for the annotator's 40 patents."""
-    assignments = get_annotator_assignments(annotator)
-    assignment_by_idx = {a.df_index: a for a in assignments}
+    """Launch a zero-dependency local web labelling app for assigned patents (40 or all rows)."""
     df = load_or_init_working_csv(input_csv, output_csv)
+    assignments = get_annotator_assignments(
+        annotator, all_rows=all_rows, n_rows=len(df), target_col=target_col
+    )
+    assignment_by_idx = {a.df_index: a for a in assignments}
     lock = threading.Lock()
 
     def _serialize_state() -> dict[str, Any]:
@@ -658,14 +697,18 @@ def launch_jupyter_labeler(
     input_csv: str | Path,
     output_csv: str | Path,
     annotator: str = "Matteo",
+    all_rows: bool = False,
+    target_col: str = "final_label",
 ):
     """Display an interactive ipywidgets patent labeller right inside a Jupyter notebook."""
     import ipywidgets as widgets
     from IPython.display import display
 
     in_path, out_path = Path(input_csv), Path(output_csv)
-    assignments = get_annotator_assignments(annotator)
     df = load_or_init_working_csv(in_path, out_path)
+    assignments = get_annotator_assignments(
+        annotator, all_rows=all_rows, n_rows=len(df), target_col=target_col
+    )
     pos = {"i": 0}
 
     # Start at the first unlabelled assigned patent
@@ -773,7 +816,19 @@ def main() -> None:
             "generates validation_sample_to_label.csv, and BEFORE Run 03 Semantic Search)."
         )
     )
-    parser.add_argument("--annotator", default="Matteo", help="Team member name (Matteo, Daniele, Derin, Shabab, Yas)")
+    parser.add_argument("--annotator", default="Matteo", help="Team member name (Matteo, Daniele, Derin, Shabab, Yas, or 'all')")
+    parser.add_argument(
+        "--all",
+        dest="all_rows",
+        action="store_true",
+        help="Label ALL rows in the input CSV (e.g. all 100 patents) instead of only the 40-row team package",
+    )
+    parser.add_argument(
+        "--target-col",
+        default="final_label",
+        choices=("final_label", "label_1", "label_2"),
+        help="Column to write when --all (or --annotator all) is used (default: final_label)",
+    )
     parser.add_argument(
         "--input",
         default="step0_sector_delimitation/outputs/run_01_query_v12/prod/validation_sample_to_label.csv",
@@ -821,6 +876,8 @@ def main() -> None:
         annotator=args.annotator,
         port=args.port,
         open_browser=not args.no_browser,
+        all_rows=args.all_rows,
+        target_col=args.target_col,
     )
 
 
