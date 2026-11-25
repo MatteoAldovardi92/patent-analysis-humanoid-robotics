@@ -65,16 +65,14 @@ step0-label:
 step0-label-all: step0-label
 
 step0-label-status:
-	@$(PYTHON) -c 'import sys, pandas as pd, pathlib; sys.path.insert(0, "step0_sector_delimitation/scripts"); from label_patents import get_annotator_assignments, VALID_LABELS; \
-	p = pathlib.Path("$(VALIDATION_OUT)"); \
-	if not p.exists(): print("$(ANNOTATOR) labels: 0 / 100 (run: make step0-label or 04_manual_labeling_widget.ipynb)"); \
-	else: df = pd.read_csv(p, dtype=str, keep_default_na=False); assigned = get_annotator_assignments("$(ANNOTATOR)", all_rows=True, n_rows=len(df), target_col="final_label"); done = sum(df.at[a.df_index, a.target_col].strip().lower() in VALID_LABELS for a in assigned); print(f"$(ANNOTATOR) labels: {done} / {len(assigned)} saved in {p}")'
+	@if [ ! -f "$(VALIDATION_OUT)" ]; then \
+		echo "$(ANNOTATOR) labels: 0 / 100 (run: make step0-label or 04_manual_labeling_widget.ipynb)"; \
+	else \
+		$(PYTHON) -c 'import sys, pandas as pd; sys.path.insert(0, "step0_sector_delimitation/scripts"); from label_patents import get_annotator_assignments, VALID_LABELS; df = pd.read_csv("$(VALIDATION_OUT)", dtype=str, keep_default_na=False); assigned = get_annotator_assignments("$(ANNOTATOR)", all_rows=True, n_rows=len(df), target_col="final_label"); done = sum(df.at[a.df_index, a.target_col].strip().lower() in VALID_LABELS for a in assigned); print(f"$(ANNOTATOR) labels: {done} / {len(assigned)} saved in $(VALIDATION_OUT)")'; \
+	fi
 
 step0-eval-labels:
-	@$(PYTHON) -c 'import sys, pandas as pd; from pathlib import Path; sys.path.insert(0, "step0_sector_delimitation/scripts"); from label_patents import evaluate_validation_labels; \
-	p = Path("$(VALIDATION_OUT)"); assert p.exists(), f"Missing {p}"; \
-	res = evaluate_validation_labels(pd.read_csv(p, dtype=str, keep_default_na=False)); \
-	print("=== Validation Sample Summary ==="); print("  Total rows      :", res["n_total"]); print("  Resolved rows   :", res["n_resolved"]); print("  Disagreements   :", res["n_unresolved_disagreements"]); print("  Inter-annotator :", res["inter_annotator"]); print(""); print(res["overall_precision"].round(3).to_string(index=False))'
+	@$(PYTHON) -c 'import sys, pandas as pd; from pathlib import Path; sys.path.insert(0, "step0_sector_delimitation/scripts"); from label_patents import evaluate_validation_labels; p = Path("$(VALIDATION_OUT)"); assert p.exists(), f"Missing {p}"; res = evaluate_validation_labels(pd.read_csv(p, dtype=str, keep_default_na=False)); print("=== Validation Sample Summary ==="); print("  Total rows      :", res["n_total"]); print("  Resolved rows   :", res["n_resolved"]); print("  Disagreements   :", res["n_unresolved_disagreements"]); print("  Inter-annotator :", res["inter_annotator"]); print(""); print(res["overall_precision"].round(3).to_string(index=False))'
 
 step0-run03-offline:
 	$(PYTHON) step0_sector_delimitation/scripts/run_03_semantic_search_residual.py --offline --gold-csv "$(GOLD_CSV)"
