@@ -1,0 +1,32 @@
+{
+  "artifacts": [
+    "step0_sector_delimitation/outputs/run_03_semantic_residual/prod/gold_benchmark.csv",
+    "step0_sector_delimitation/outputs/run_03_semantic_residual/prod/semantic_residual_families.csv",
+    "step0_sector_delimitation/outputs/run_03_semantic_residual/prod/hybrid_seed_recall_report.csv",
+    "step0_sector_delimitation/outputs/run_03_semantic_residual/prod/semantic_residual_to_label.csv"
+  ],
+  "env": "PROD",
+  "metrics": {
+    "calibrated_theta": 0.8951,
+    "candidate_pool_outside_v12": 6251,
+    "gold_core_rows": 28,
+    "gold_labelled_rows": 100,
+    "gold_truncation_share": 0.01,
+    "hybrid_seed_recall_broad_all": "15/15",
+    "hybrid_seed_recall_strict_core": "10/10",
+    "residual_audit_sample_rows": 30,
+    "sbert_logreg_roc_auc": 0.5287,
+    "sbert_topk_roc_auc": 0.602,
+    "semantic_residual_families": 1723,
+    "v12_families": 4228
+  },
+  "parameters": {
+    "gold_csv": "step0_sector_delimitation/outputs/run_02_gold_labels/validation_sample_matteo.csv",
+    "model_name": "graziasveva93/sbert-adapt-ub",
+    "threshold_core_quantile": 0.25,
+    "top_k_focal": 3
+  },
+  "run_id": "STEP0-RUN03-PROD",
+  "script": "step0_sector_delimitation/scripts/run_03_semantic_search_residual.py",
+  "timestamp_utc": "2026-11-25T21:31:37.279708+00:00"
+}
