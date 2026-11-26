@@ -23,7 +23,10 @@ from src.step0.config_loader import (
 )
 from src.step0.patstat_queries import normalize_symbol_prefix
 from step0_sector_delimitation.scripts.run_00_build_cpc_taxonomy import build_verified_taxonomy
-from step0_sector_delimitation.scripts.run_03_semantic_search_residual import focal_scores_loo
+from step0_sector_delimitation.scripts.run_03_semantic_search_residual import (
+    filter_residual_exclusions,
+    focal_scores_loo,
+)
 from step0_sector_delimitation.scripts.run_04_residual_audit_and_freeze import summarize_residual_audit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "step0_sector_delimitation" / "scripts"))
@@ -94,6 +97,28 @@ class TestStep0Alignment(unittest.TestCase):
         self.assertAlmostEqual(p, 25 / 30, places=4)
         self.assertGreater(lo, 0.65)
         self.assertLess(hi, 0.95)
+
+    def test_filter_residual_exclusions_strips_quadrupeds_and_keeps_overrides(self) -> None:
+        cfg = load_sector_config()
+        excl_cfg = cfg["semantic_search"]["residual_exclusions"]
+        df = pd.DataFrame(
+            {
+                "docdb_family_id": [1, 2, 3, 4],
+                "text": [
+                    "Four-foot robot walking mechanism comprising linear joints",
+                    "Linearly-driven parallel-connected six-legged walking robot",
+                    "Reconfigurable quadruped-to-bipedal robot with upper torso",
+                    "Zero moment point walking control method for legged robot",
+                ],
+            }
+        )
+        kept, excluded = filter_residual_exclusions(
+            df,
+            exclude_terms=excl_cfg["exclude_terms"],
+            keep_override_terms=excl_cfg["keep_override_terms"],
+        )
+        self.assertEqual(kept["docdb_family_id"].tolist(), [3, 4])
+        self.assertEqual(excluded["docdb_family_id"].tolist(), [1, 2])
 
     def test_label_resolution_and_residual_audit_summary(self) -> None:
         self.assertEqual(resolve_gold_label({"final_label": "", "label_1": "Core", "label_2": "no"}), "core")

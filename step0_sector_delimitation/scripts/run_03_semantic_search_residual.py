@@ -21,6 +21,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -99,6 +100,37 @@ def share_truncated(st_model: object, texts: list[str]) -> tuple[float, int]:
     max_len = int(getattr(st_model, "max_seq_length", 512))
     counts = [len(tokenizer.encode(t, truncation=False)) for t in texts]
     return sum(c > max_len for c in counts) / max(len(counts), 1), max(counts, default=0)
+
+
+def filter_residual_exclusions(
+    df: pd.DataFrame,
+    exclude_terms: list[str],
+    keep_override_terms: list[str] | None = None,
+    text_col: str = "text",
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Split residual candidates into ``(kept_df, excluded_df)`` using negative lexical rules.
+
+    A row is excluded iff its lowercase text matches any term in ``exclude_terms``
+    AND does NOT match any term in ``keep_override_terms``.
+    """
+    if df.empty or not exclude_terms:
+        return df.copy(), df.iloc[0:0].copy()
+
+    texts = df[text_col].fillna("").astype(str)
+    excl_pattern = "|".join(re.escape(t.strip()) for t in exclude_terms if t.strip())
+    if not excl_pattern:
+        return df.copy(), df.iloc[0:0].copy()
+
+    excl_mask = texts.str.contains(excl_pattern, case=False, regex=True, na=False)
+    override_terms = [t.strip() for t in (keep_override_terms or []) if t.strip()]
+    if override_terms:
+        keep_pattern = "|".join(re.escape(t) for t in override_terms)
+        keep_mask = texts.str.contains(keep_pattern, case=False, regex=True, na=False)
+        excl_mask = excl_mask & ~keep_mask
+
+    kept_df = df.loc[~excl_mask].copy().reset_index(drop=True)
+    excluded_df = df.loc[excl_mask].copy().reset_index(drop=True)
+    return kept_df, excluded_df
 
 
 def main() -> int:
@@ -254,11 +286,31 @@ def main() -> int:
             cand_df["sbert_prob"] = clf_full.predict_proba(X_cand)[:, 1]
 
             ranked = cand_df.sort_values("sbert_topk", ascending=False).reset_index(drop=True)
-            residual_df = ranked[ranked["sbert_topk"] >= theta].copy()
+            residual_raw_df = ranked[ranked["sbert_topk"] >= theta].copy()
+
+            excl_cfg = sem_cfg.get("residual_exclusions", {}) or {}
+            exclude_terms = [str(t) for t in excl_cfg.get("exclude_terms", [])]
+            keep_override_terms = [str(t) for t in excl_cfg.get("keep_override_terms", [])]
+            residual_df, excluded_df = filter_residual_exclusions(
+                residual_raw_df,
+                exclude_terms=exclude_terms,
+                keep_override_terms=keep_override_terms,
+                text_col="text",
+            )
+            print(
+                f"Semantic residual >= {theta:.4f}: {len(residual_raw_df):,} raw "
+                f"-> {len(excluded_df):,} excluded (quadruped/multi-leg filter) "
+                f"-> {len(residual_df):,} kept."
+            )
 
             res_path = out_dir / "semantic_residual_families.csv"
             residual_df.to_csv(res_path, index=False)
             artifacts.append(str(res_path.relative_to(PROJECT_ROOT)))
+
+            if not excluded_df.empty:
+                excl_path = out_dir / "semantic_residual_excluded.csv"
+                excluded_df.to_csv(excl_path, index=False)
+                artifacts.append(str(excl_path.relative_to(PROJECT_ROOT)))
 
             # Check whether v1.2 UNION semantic residual recovers missed seeds!
             hybrid_fams = v12_fams | set(residual_df["docdb_family_id"].astype(int))
@@ -282,13 +334,17 @@ def main() -> int:
                 {
                     "v12_families": len(v12_fams),
                     "candidate_pool_outside_v12": len(cand_df),
+                    "semantic_residual_raw_families": len(residual_raw_df),
+                    "semantic_residual_excluded_families": len(excluded_df),
                     "semantic_residual_families": len(residual_df),
                     "residual_audit_sample_rows": len(audit_df),
                     "hybrid_seed_recall_strict_core": seed_hybrid_summary["strict_core"],
                     "hybrid_seed_recall_broad_all": seed_hybrid_summary["broad_all"],
                 }
             )
-            tables.append(("Top 20 Semantic Residual Discoveries", residual_df[["docdb_family_id", "priority_year", "sbert_topk", "sbert_prob", "title"]], 20))
+            tables.append(("Top 20 Semantic Residual Discoveries (Post-Exclusion Filter)", residual_df[["docdb_family_id", "priority_year", "sbert_topk", "sbert_prob", "title"]], 20))
+            if not excluded_df.empty:
+                tables.append(("Sample Excluded Non-Humanoid Residual Rows (Top 10)", excluded_df[["docdb_family_id", "priority_year", "sbert_topk", "title"]], 10))
             tables.append(("Hybrid (v1.2 U Semantic Residual) Seed Recall", seed_hybrid_df, 20))
 
     write_run_manifest(

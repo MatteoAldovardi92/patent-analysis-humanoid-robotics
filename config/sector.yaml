@@ -142,4 +142,40 @@ semantic_search:
       - "zmp"
       - "bipedal"
       - "locomotion"
+  residual_exclusions:
+    # Negative lexical screen applied ONLY to the semantic residual (S_semantic \ S_v1.2)
+    # to strip B62D57/032 quadruped/hexapod/multi-legged noise conflated by dense embeddings.
+    exclude_terms:
+      - "quadruped"
+      - "quadrupedal"
+      - "four-foot"
+      - "four-footed"
+      - "four foot"
+      - "four-legged"
+      - "four-leg"
+      - "four leg"
+      - "4-legged"
+      - "4-leg"
+      - "hexapod"
+      - "six-legged"
+      - "six-leg"
+      - "six leg"
+      - "octopod"
+      - "eight-legged"
+      - "multi-legged"
+      - "multi-foot"
+      - "spider robot"
+      - "dog robot"
+      - "robot dog"
+      - "canine robot"
+      - "insect robot"
+      - "crab robot"
+    # Safety override: never exclude a patent if it also mentions an explicit humanoid/bipedal term
+    # (e.g. reconfigurable quadruped-to-biped robots).
+    keep_override_terms:
+      - "humanoid"
+      - "biped"
+      - "two-legged"
+      - "two-leg"
+      - "anthropomorphic"
   freeze_strategy: "v2_hybrid"    # "v12_only" or "v2_hybrid" (v1.2 UNION audited semantic residual)
