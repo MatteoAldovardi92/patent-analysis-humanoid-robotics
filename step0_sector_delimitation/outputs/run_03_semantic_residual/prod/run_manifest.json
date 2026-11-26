@@ -2,6 +2,7 @@
   "artifacts": [
     "step0_sector_delimitation/outputs/run_03_semantic_residual/prod/gold_benchmark.csv",
     "step0_sector_delimitation/outputs/run_03_semantic_residual/prod/semantic_residual_families.csv",
+    "step0_sector_delimitation/outputs/run_03_semantic_residual/prod/semantic_residual_excluded.csv",
     "step0_sector_delimitation/outputs/run_03_semantic_residual/prod/hybrid_seed_recall_report.csv",
     "step0_sector_delimitation/outputs/run_03_semantic_residual/prod/semantic_residual_to_label.csv"
   ],
@@ -17,7 +18,9 @@
     "residual_audit_sample_rows": 30,
     "sbert_logreg_roc_auc": 0.5287,
     "sbert_topk_roc_auc": 0.602,
-    "semantic_residual_families": 1723,
+    "semantic_residual_excluded_families": 520,
+    "semantic_residual_families": 1203,
+    "semantic_residual_raw_families": 1723,
     "v12_families": 4228
   },
   "parameters": {
@@ -28,5 +31,5 @@
   },
   "run_id": "STEP0-RUN03-PROD",
   "script": "step0_sector_delimitation/scripts/run_03_semantic_search_residual.py",
-  "timestamp_utc": "2026-11-25T21:31:37.279708+00:00"
+  "timestamp_utc": "2026-11-26T19:40:39.770707+00:00"
 }

@@ -1,6 +1,6 @@
 # Feedback Packet — `STEP0-RUN03-PROD`
 
-- **Date (UTC):** `2026-11-25 21:31 UTC`
+- **Date (UTC):** `2026-11-26 19:40 UTC`
 - **Environment:** `PROD`
 - **Script:** `step0_sector_delimitation/scripts/run_03_semantic_search_residual.py`
 
@@ -22,13 +22,16 @@
 | `metric.residual_audit_sample_rows` | `30` |
 | `metric.sbert_logreg_roc_auc` | `0.5287` |
 | `metric.sbert_topk_roc_auc` | `0.602` |
-| `metric.semantic_residual_families` | `1723` |
+| `metric.semantic_residual_excluded_families` | `520` |
+| `metric.semantic_residual_families` | `1203` |
+| `metric.semantic_residual_raw_families` | `1723` |
 | `metric.v12_families` | `4228` |
 
 ## 2. Generated Artifacts
 
 - `step0_sector_delimitation/outputs/run_03_semantic_residual/prod/gold_benchmark.csv`
 - `step0_sector_delimitation/outputs/run_03_semantic_residual/prod/semantic_residual_families.csv`
+- `step0_sector_delimitation/outputs/run_03_semantic_residual/prod/semantic_residual_excluded.csv`
 - `step0_sector_delimitation/outputs/run_03_semantic_residual/prod/hybrid_seed_recall_report.csv`
 - `step0_sector_delimitation/outputs/run_03_semantic_residual/prod/semantic_residual_to_label.csv`
 
@@ -64,32 +67,49 @@
 | 98187826 | borderline | 0.7542624473571777 | 0.7901545763015747 | Graphene-based tactile sense-grip strength two-in-one sensor and application thereof in... |
 | 71895755 | borderline | 0.7627427577972412 | 0.806837260723114 | TACTILE SENSOR APPLIED TO A HUMANOID ROBOTS |
 
-### Top 20 Semantic Residual Discoveries
+### Top 20 Semantic Residual Discoveries (Post-Exclusion Filter)
 
 | docdb_family_id | priority_year | sbert_topk | sbert_prob | title |
 | :--- | :--- | :--- | :--- | :--- |
-| 58876551 | 2016 | 0.9773916602134705 | 0.5164987987090927 | Four-foot robot walking mechanism comprising linear joints |
-| 82701093 | 2021 | 0.9751431345939636 | 0.47283814033715393 | 4 quadruped walking robot with multi-joint link structure |
-| 54112662 | 2015 | 0.975023090839386 | 0.5097201939315403 | Linearly-driven walking robot leg configuration and parallel-connected six-legged walki... |
-| 75248304 | 2020 | 0.9726656079292297 | 0.527731907799578 | Four-foot walking robot and walking mode thereof |
 | 66861039 | 2019 | 0.9725416302680969 | 0.5056296501930823 | Series-parallel robot leg mechanism based on UPR-R structure and walking robot |
-| 87552291 | 2022 | 0.9708262085914612 | 0.5135654363420372 | Quadrupedal walking robot |
 | 55541844 | 2014 | 0.9706366658210754 | 0.5554069289549602 | Walking robot leg structure |
-| 34724912 | 2003 | 0.9704919457435608 | 0.4749707399070468 | QUADRUPED WALKING ROBOT |
 | 96607783 | 2025 | 0.9704787135124207 | 0.5154904654190744 | Rigid-flexible coupled walking robot leg mechanism and walking robot |
-| 95671793 | 2025 | 0.9699327349662781 | 0.4677246481296567 | Four-footed passive walking robot |
 | 36029365 | 2004 | 0.9699220061302185 | 0.5550584224540106 | ROBOT DEVICE AND ITS WALKING CONTROL METHOD |
-| 63433131 | 2018 | 0.9697411060333252 | 0.4777558907794748 | Walking mechanism for compound four-foot robot and walking control method |
 | 62725472 | 2017 | 0.9692656993865967 | 0.5158256849869588 | Deformable omni-directional moving robot |
-| 67166920 | 2019 | 0.9690684676170349 | 0.4380595104517549 | Small modular bionic multi-foot walking robot |
-| 63775984 | 2018 | 0.9690485000610352 | 0.5252111512078098 | Four-footed walking robot with flexible waist |
-| 63251467 | 2017 | 0.968691349029541 | 0.5243779485332375 | 4 Method for controlling of walking robot having four legs |
-| 39172381 | 2006 | 0.9680909514427185 | 0.5240142141392781 | MULTI-LEGGED WALKING ROBOT |
 | 65397671 | 2018 | 0.9680764675140381 | 0.5065611983769404 | Multi-mode walking robot |
-| 45543099 | 2011 | 0.9676365256309509 | 0.5120319612547622 | Pliant four-footed robot with flexible waist and elastic legs |
-| 49240465 | 2013 | 0.967090904712677 | 0.49332227147535 | Modularized walking robot with flexible torso |
+| 42802519 | 2010 | 0.9663323760032654 | 0.5221578264420421 | Modularized multiped walking robot capable of realizing functional shift between hands... |
+| 43223198 | 2009 | 0.9657831192016602 | 0.5052164134367356 | VARIABLE LEG FOR WALKING ROBOT |
+| 19105035 | 2001 | 0.965688943862915 | 0.5445700133150457 | HIPJOINT STRUCTURE OF TWO LEG WALKING ROBOT |
+| 67614118 | 2018 | 0.9654750823974609 | 0.46932678982691967 | 3 Three-legged walking robot |
+| 67614119 | 2018 | 0.9654242396354675 | 0.46894223739912705 | 3 Three-legged walking robot |
+| 59110358 | 2016 | 0.9650928378105164 | 0.4998190736297674 | Cam connecting rod combined mechanism driven walking robot |
+| 41378381 | 2008 | 0.9650706648826599 | 0.5625612227800909 | Walking robot |
+| 18826038 | 2000 | 0.965068519115448 | 0.5508567237733658 | Motion controller and motion control method for legged walking robot, and robot apparatus |
+| 80035556 | 2020 | 0.9649173617362976 | 0.4503171747365368 | LEG MODULE OF WALKING ROBOT |
+| 96665815 | 2025 | 0.9640345573425293 | 0.5546722411045508 | Double-joint knee-foot type passive walking robot and knee joint locking and unlocking... |
+| 59331409 | 2017 | 0.9639954566955566 | 0.5378358346207625 | Walking robot with gyroscopic stabilizers |
+| 41204268 | 2008 | 0.963780403137207 | 0.5157289752146275 | WALKING ROBOT |
+| 35427775 | 2004 | 0.9629784226417542 | 0.49390500169298573 | Walking robot by using passive changes in joint angles and control method thereof |
+| 56153857 | 2016 | 0.9626140594482422 | 0.4768091190277474 | Four-degree-of-freedom series-parallel hybrid robot leg configuration and walking robot |
 
-_Showing first 20 of 1,723 rows (see CSV for full table)._
+_Showing first 20 of 1,203 rows (see CSV for full table)._
+
+### Sample Excluded Non-Humanoid Residual Rows (Top 10)
+
+| docdb_family_id | priority_year | sbert_topk | title |
+| :--- | :--- | :--- | :--- |
+| 58876551 | 2016 | 0.9773916602134705 | Four-foot robot walking mechanism comprising linear joints |
+| 82701093 | 2021 | 0.9751431345939636 | 4 quadruped walking robot with multi-joint link structure |
+| 54112662 | 2015 | 0.975023090839386 | Linearly-driven walking robot leg configuration and parallel-connected six-legged walki... |
+| 75248304 | 2020 | 0.9726656079292297 | Four-foot walking robot and walking mode thereof |
+| 87552291 | 2022 | 0.9708262085914612 | Quadrupedal walking robot |
+| 34724912 | 2003 | 0.9704919457435608 | QUADRUPED WALKING ROBOT |
+| 95671793 | 2025 | 0.9699327349662781 | Four-footed passive walking robot |
+| 63433131 | 2018 | 0.9697411060333252 | Walking mechanism for compound four-foot robot and walking control method |
+| 67166920 | 2019 | 0.9690684676170349 | Small modular bionic multi-foot walking robot |
+| 63775984 | 2018 | 0.9690485000610352 | Four-footed walking robot with flexible waist |
+
+_Showing first 10 of 520 rows (see CSV for full table)._
 
 ### Hybrid (v1.2 U Semantic Residual) Seed Recall
 
