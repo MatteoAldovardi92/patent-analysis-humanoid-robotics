@@ -1,0 +1,18 @@
+# config/groups_map.yaml
+# Verified parent-subsidiary & legal-alias regex consolidation dictionary (`GROUPS` in T11/T30/T40).
+#
+# Greenfield Rule (Step 2):
+#   Starts empty (`groups: {}`) before Step 2 Run 01 is executed on PATSTAT PROD.
+#   After running `make step2-run01 ENV=PROD`, inspect:
+#     `step2_competitive_landscape/outputs/run_01_harmonization/prod/top_raw_applicants.csv`
+#   and add ONLY empirically verified parent -> regex mappings below before launching Step 2 Run 02.
+#
+# Example schema (commented out until empirically verified in Step 2 Run 01):
+# groups:
+#   "HONDA": "\\bHONDA\\b"
+#   "TOYOTA": "\\bTOYOTA\\b"
+#   "HYUNDAI / BOSTON DYNAMICS": "\\bHYUNDAI\\b|\\bKIA\\b|\\bBOSTON DYNAMICS\\b"
+#   "UBTECH ROBOTICS": "\\bUBTECH\\b|\\bYOUIBOT\\b"
+#   "UNITREE ROBOTICS": "\\bUNITREE\\b|\\bHANGZHOU YUSHU\\b"
+
+groups: {}

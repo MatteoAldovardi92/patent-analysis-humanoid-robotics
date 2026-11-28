@@ -1,28 +1,33 @@
 # Step 2: Competitive Landscape, Citation Networks & Spatial Spillovers
 
-**Status:** `NOT STARTED` (blocked on **Step 1 Gate 1**)  
-**Planned Runs:** **4 sequential runs** (`Run 01` through `Run 04`)  
+**Status:** `IMPLEMENTED` (Ready to execute after **Step 1 Gate 1**; `Run 01` gold benchmark runnable offline immediately)  
+**Shared Library:** [`src/step2/competitive_metrics.py`](../src/step2/competitive_metrics.py), [`config/pipeline_config.yaml`](../config/pipeline_config.yaml) & [`config/groups_map.yaml`](../config/groups_map.yaml)  
 **Primary Grounding:** [`step2_competitive_landscape_citations_and_spillovers.md`](../knowledge_lake_matteo_aldovardi/03_step_guides/step2_competitive_landscape_citations_and_spillovers.md) (`T10`, `T11`, `T30`, `T31`)
 
 ---
 
-## 1. General Description of the Task
+## 1. Sequential Intermediate Runs (`Run 01` $\to$ `Run 04`)
 
-Step 2 maps **who owns the IP, how concentrated the market is, who learns from whom, and where knowledge spills over geographically**. It transitions from macro counts to firm-level industrial organization, directed citation graphs, science linkages (`TLS214`), and JTH (1993) regional localization econometrics (`NUTS 3`, `EPSG:3035`).
-
-Key methodological rules enforced across all runs:
-- **Strict Role Separation:** `applt_seq_nr > 0` for assignees, `invt_seq_nr > 0` for inventors; never trust `TLS201.nb_applicants`/`nb_inventors`.
-- **Bottom-Up Entity Harmonization:** Clean `psn_name` via `cleanco` + regex and build a verified `GROUPS` parent-subsidiary map directly from the extracted robotics assignees (benchmarking cleaning rules against `PATSTAT_500_label_datav4.csv`).
-- **EP-Only Citing Control for `APP` vs. `SEA`:** Bridge `TLS201` $\to$ `TLS211` $\to$ `TLS212` with `EP` citing filings so US Duty of Candor dumps do not distort applicant-citation networks.
-- **NUTS-3 Hygiene:** Infer NUTS depth by string length (`len == 5`), apply DOCDB family NUTS borrowing, and validate against Eurostat `NUTS 2021`.
+| Stage | Script | Environment | Key Outputs & Collaborative Gate |
+| :--- | :--- | :---: | :--- |
+| **Run 01** | [`scripts/run_01_applicant_harmonization.py`](scripts/run_01_applicant_harmonization.py) | Local (`--offline-gold-only`) & PATSTAT `PROD` | Benchmarks `dictionary` vs. `cleanco` + `groups_map.yaml` on `PATSTAT_500_label_datav4.csv` (Pairwise $P/R/F_1$ & V-measure), extracts applicants (`applt_seq_nr > 0`), tabulates `psn_sector`, and exports top 200 assignees + merged variant audit. **Gate:** Populate verified parent $\to$ regex rules in [`config/groups_map.yaml`](../config/groups_map.yaml) and re-verify (`CACHE=1`). |
+| **Run 02** | [`scripts/run_02_concentration_and_entry_exit.py`](scripts/run_02_concentration_and_entry_exit.py) | PATSTAT `PROD` | All 6 Liston-Heyes & Pilkington metrics ($CR_4$, $CR_8$, $HH$, $1/HH$, $CV$, Gini, Lotka $L$), rolling `WINDOW` consolidation, Kendall $\tau_b$ & 2D country map, chunked global `first_patent_year` (*de alio* vs. *de novo* entry + masked disappearance rate), and 5-year subfield growth. **Gate:** Diagnose lifecycle concentration & PEST entry shocks. |
+| **Run 03** | [`scripts/run_03_ep_citations_and_npl_science.py`](scripts/run_03_ep_citations_and_npl_science.py) | PATSTAT `PROD` | `EP`-controlled citation bridge (`TLS201` $\to$ `TLS211` $\to$ `TLS212`), 3-key `TLS215` $X/I/Y/A$ deduplication, `APP` inter-firm graph, **"Tchibo Anomaly"** upstream component specialist screen, forward citation lags, and `TLS214` NPL (`cited_npl_publn_id != "0"`) science lag $\Delta t_{\text{science}}$. **Gate:** Flag upstream component gatekeepers for Step 3–4. |
+| **Run 04** | [`scripts/run_04_jth_spatial_spillovers.py`](scripts/run_04_jth_spatial_spillovers.py) | PATSTAT `PROD` + `geopandas` | Modal inventor `NUTS 3` (`invt_seq_nr > 0`, DOCDB family borrowing, `NUTS 2021` string-length check preserving `nuts_level = 4` REGPAT), HQ vs. R&D region audit, JTH (1993) same-year cohort test (with & without self-citations), and `EPSG:3035` 5-band distance decay + hub flows. **Gate:** Close **Gate 2**. |
 
 ---
 
-## 2. Run-by-Run Plan & What to Reasonably Expect
+## 2. Quick Commands
 
-| Run | Focus | Environment | What to Reasonably Expect | Post-Run Decision for Next Run |
-| :--- | :--- | :---: | :--- | :--- |
-| **Run 01** | **Applicant Extraction & Entity Harmonization (`GROUPS`)** | PATSTAT `PROD` + Local | Extracts all applicants (`applt_seq_nr > 0`) with `psn_name`, `han_name`, and `psn_sector`, exports the top 100–200 raw/cleaned corporate names and subsidiary variants (e.g., corporate parent vs. robotics lab divisions). Expect significant fragmentation before manual `GROUPS` consolidation and a high share of `UNIVERSITY` / `GOV NON-PROFIT` alongside `COMPANY` entities. | Inspect top 150 assignees and lock the verified `config/groups_map.yaml` subsidiary-to-parent dictionary before computing concentration metrics. |
-| **Run 02** | **Concentration Suite, Entry/Exit & Subfield Shifts** | PATSTAT `PROD` + Local | Computes all 6 Liston-Heyes & Pilkington metrics ($CR_4$, $HH$, $1/HH$, $CV$, Gini, Lotka $L$), Kendall $\tau_b$ rank stability, *de alio* (`new_to_the_sector`) vs. *de novo* (`new_to_patenting`) entry curves, and disappearance rates (masked $> \text{LAST\_COMPLETE\_YEAR}-3$). Expect low-to-moderate $HH$ (typical of a fluid/transitional emerging sector) with surging *de alio* entry from automotive, electronics, and AI firms alongside *de novo* robotics startups. | Review market structure & entry spikes, record initial PEST shocks, and confirm the top firm panel for citation network analysis. |
-| **Run 03** | **EP Citation Network, `TLS215` $X/Y/A/I$ & `TLS214` NPL** | PATSTAT `PROD` | Builds the deduplicated `EP`-citing `TLS201` $\to$ `TLS211` $\to$ `TLS212` bridge, joins `TLS215` on all 3 keys `(pat_publn_id, citn_replenished, citn_id)`, constructs the `APP` inter-firm graph, and extracts `TLS214` NPL citations (`cited_npl_publn_id != "0"`). Expect heavy citation skewness (`>60%` zero-cited), high self-citation rates among top hubs, short science-to-patent lags $\Delta t_{\text{science}}$ in AI/control, and 1–3 upstream **"Tchibo Anomaly"** component specialists (`in_degree >> 0`, `out_degree ≈ 0`). | Review inter-firm hubs, `X`/`I` blocking ratios, and Tchibo Anomaly candidates to flag for Step 3 valuation & Electrolux M&A/CVC screening. |
-| **Run 04** | **JTH (1993) NUTS-3 Spatial Spillovers** | PATSTAT `PROD` + `geopandas` | Assigns modal inventor NUTS-3 (`invt_seq_nr > 0`, DOCDB NUTS borrowing, `NUTS 2021` filter), computes distances in `EPSG:3035` via `.representative_point()` across 5 bands (`same NUTS 3` to `> 600 km`), and benchmarks `APP` vs. `SEA` and same-year cohort controls. Expect measurable same-NUTS-3 / `< 100 km` localization lift for `APP` over `SEA` and clear European robotics hubs (e.g., Munich, Zurich/ETH, Stuttgart, Northern Italy, Paris). | Interpret hub inflows/outflows (`into_hub` vs. `out_of_hub`), sign off **Gate 2**, and transition to **Step 3**. |
+```bash
+# Offline gold-standard benchmark (runs locally in ~1s):
+make step2-run01-gold
+
+# Live PATSTAT PROD sequence:
+make step2-run01 ENV=PROD
+# -> Review top_200_assignees_for_groups_review.csv, edit config/groups_map.yaml, then re-audit:
+make step2-run01 ENV=PROD CACHE=1
+make step2-run02 ENV=PROD
+make step2-run03 ENV=PROD
+make step2-run04 ENV=PROD
+```

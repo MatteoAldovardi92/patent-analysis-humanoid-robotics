@@ -8,7 +8,11 @@ GOLD_CSV ?= step0_sector_delimitation/outputs/run_02_gold_labels/validation_samp
 
 .PHONY: help check-syntax check-lake check-all cpc-lookup cpc-search audit-cpc test \
 	step0-run00 step0-run01 step0-label step0-label-all step0-eval-labels step0-label-status \
-	step0-run03-offline step0-run03 step0-run04-freeze
+	step0-run03-offline step0-run03 step0-run04-freeze \
+	step1-run01 step1-run02 step1-run03 step1-run04 \
+	step2-run01-gold step2-run01 step2-run02 step2-run03 step2-run04 \
+	step3-run01 step3-run02 step3-run03 step3-run04 \
+	step4-run01 step4-run02 step4-run03
 
 help:
 	@echo "Available targets:"
@@ -19,15 +23,40 @@ help:
 	@echo "  make cpc-search Q=\"...\"           Search official CPC descriptions"
 	@echo "  make audit-cpc YAML=<path>        Audit YAML file against CPCTitleList zip (STRICT=1 optional)"
 	@echo "  make test                         Run unit tests"
+	@echo ""
+	@echo "  --- Step 0: Sector Delimitation (DONE: 3,801 families frozen) ---"
 	@echo "  make step0-run00                  Step 0 Run 00: Verify Query v1.2 CPC classes from CPC_ZIP"
 	@echo "  make step0-run01 ENV=TEST|PROD    Step 0 Run 01: Query v1.2 (CPC U IPC), seeds & 100-fam sample"
-	@echo "  make step0-label                  Step 0 Run 02: Open manual gold-set labelling GUI (solo: all 100 rows -> final_label)"
-	@echo "  make step0-label-all              Alias for make step0-label (all 100 rows -> final_label)"
+	@echo "  make step0-label                  Step 0 Run 02: Open manual gold-set labelling GUI"
 	@echo "  make step0-label-status           Step 0 Run 02: Check manual labelling progress"
 	@echo "  make step0-eval-labels            Step 0 Run 02: Compute Cohen's kappa & 95% Wilson CIs"
 	@echo "  make step0-run03-offline          Step 0 Run 03: Benchmark TF-IDF vs Patent SBERT on gold set"
 	@echo "  make step0-run03 ENV=TEST|PROD    Step 0 Run 03: Extract Semantic Residual outside v1.2 on TIP"
 	@echo "  make step0-run04-freeze ENV=PROD  Step 0 Run 04: Audit residual Wilson CI & freeze cohort"
+	@echo ""
+	@echo "  --- Step 1: Macro Landscape & EPAB Dynamic NLP (set CACHE=1 to re-run from cached CSVs) ---"
+	@echo "  make step1-run01 ENV=TEST|PROD    Step 1 Run 01: Temporal dynamics, truncation & PATSTAT baseline"
+	@echo "  make step1-run02 ENV=TEST|PROD    Step 1 Run 02: Fractional CPC4/WIPO-35, SRTA & Maturity Matrix"
+	@echo "  make step1-run03 ENV=TEST|PROD    Step 1 Run 03: IP5 markets vs R&D origin & DOCDB borrowing"
+	@echo "  make step1-run04 ENV=TEST|PROD    Step 1 Run 04: EPAB full text & reproducible BERTopic evolution"
+	@echo ""
+	@echo "  --- Step 2: Competitive Landscape, Citations & JTH Spillovers ---"
+	@echo "  make step2-run01-gold             Step 2 Run 01 (Offline): Benchmark cleaners on PATSTAT_500"
+	@echo "  make step2-run01 ENV=TEST|PROD    Step 2 Run 01: Extract applicants & export Top 200 for GROUPS"
+	@echo "  make step2-run02 ENV=TEST|PROD    Step 2 Run 02: 6 concentration metrics, entry/exit & subfields"
+	@echo "  make step2-run03 ENV=TEST|PROD    Step 2 Run 03: EP citation network, Tchibo screen & TLS214 NPL"
+	@echo "  make step2-run04 ENV=TEST|PROD    Step 2 Run 04: JTH (1993) NUTS-3 spatial spillovers (EPSG:3035)"
+	@echo ""
+	@echo "  --- Step 3: Portfolio Valuation & Magic Quadrant ---"
+	@echo "  make step3-run01 ENV=TEST|PROD    Step 3 Run 01: Empirical EP grant-lag WINDOW & MIN_FAMILIES gate"
+	@echo "  make step3-run02 ENV=TEST|PROD    Step 3 Run 02: Clarivate 4D Present Score (mean & rrf) + LOO"
+	@echo "  make step3-run03 ENV=TEST|PROD    Step 3 Run 03: Claim-1 breadth, 22 indicators & Future Score"
+	@echo "  make step3-run04 ENV=TEST|PROD    Step 3 Run 04: 2D Magic Quadrant & sub-dimension heatmaps"
+	@echo ""
+	@echo "  --- Step 4: Strategic Synthesis & Electrolux Mandate ---"
+	@echo "  make step4-run01 ENV=TEST|PROD    Step 4 Run 01: Theory-to-metric synthesis & PEST matrix"
+	@echo "  make step4-run02 ENV=TEST|PROD    Step 4 Run 02: Electrolux H1/H2 shortlist & e3value reciprocity"
+	@echo "  make step4-run03 ENV=TEST|PROD    Step 4 Run 03: Consistency audit & Report/Deck scaffolds"
 
 check-syntax:
 	$(PYTHON) scripts/check_syntax.py
@@ -53,6 +82,7 @@ test:
 		$(PYTHON) -m unittest discover -s tests; \
 	fi
 
+# Step 0
 step0-run00:
 	$(PYTHON) step0_sector_delimitation/scripts/run_00_build_cpc_taxonomy.py --zip "$(CPC_ZIP)"
 
@@ -82,3 +112,55 @@ step0-run03:
 
 step0-run04-freeze:
 	$(PYTHON) step0_sector_delimitation/scripts/run_04_residual_audit_and_freeze.py --env "$(ENV)"
+
+# Step 1
+step1-run01:
+	$(PYTHON) step1_macro_landscape/scripts/run_01_temporal_dynamics_and_baseline.py --env "$(ENV)" $(if $(CACHE),--from-cache,)
+
+step1-run02:
+	$(PYTHON) step1_macro_landscape/scripts/run_02_technology_mix_and_maturity.py --env "$(ENV)" --cpc-zip "$(CPC_ZIP)" $(if $(CACHE),--from-cache,)
+
+step1-run03:
+	$(PYTHON) step1_macro_landscape/scripts/run_03_geography_markets_vs_origin.py --env "$(ENV)" $(if $(CACHE),--from-cache,)
+
+step1-run04:
+	$(PYTHON) step1_macro_landscape/scripts/run_04_epab_fulltext_and_bertopic.py --env "$(ENV)" $(if $(INCLUDE_PATSTAT),--include-patstat-abstracts,) $(if $(CACHE),--from-cache,)
+
+# Step 2
+step2-run01-gold:
+	$(PYTHON) step2_competitive_landscape/scripts/run_01_applicant_harmonization.py --offline-gold-only
+
+step2-run01:
+	$(PYTHON) step2_competitive_landscape/scripts/run_01_applicant_harmonization.py --env "$(ENV)" $(if $(CACHE),--from-cache,)
+
+step2-run02:
+	$(PYTHON) step2_competitive_landscape/scripts/run_02_concentration_and_entry_exit.py --env "$(ENV)" $(if $(CACHE),--from-cache,)
+
+step2-run03:
+	$(PYTHON) step2_competitive_landscape/scripts/run_03_ep_citations_and_npl_science.py --env "$(ENV)" $(if $(CACHE),--from-cache,)
+
+step2-run04:
+	$(PYTHON) step2_competitive_landscape/scripts/run_04_jth_spatial_spillovers.py --env "$(ENV)" $(if $(CACHE),--from-cache,)
+
+# Step 3
+step3-run01:
+	$(PYTHON) step3_valuation_and_quadrant/scripts/run_01_grant_lag_and_panel_calibration.py --env "$(ENV)" $(if $(CACHE),--from-cache,)
+
+step3-run02:
+	$(PYTHON) step3_valuation_and_quadrant/scripts/run_02_clarivate_4d_present_score.py --env "$(ENV)" $(if $(CACHE),--from-cache,)
+
+step3-run03:
+	$(PYTHON) step3_valuation_and_quadrant/scripts/run_03_quality_indicators_and_future_score.py --env "$(ENV)" $(if $(CACHE),--from-cache,)
+
+step3-run04:
+	$(PYTHON) step3_valuation_and_quadrant/scripts/run_04_magic_quadrant_and_profiles.py --env "$(ENV)"
+
+# Step 4
+step4-run01:
+	$(PYTHON) step4_strategic_synthesis/scripts/run_01_theory_metric_and_pest_synthesis.py --env "$(ENV)" $(if $(ALLOW_PARTIAL),--allow-partial,)
+
+step4-run02:
+	$(PYTHON) step4_strategic_synthesis/scripts/run_02_electrolux_shortlist_and_e3value.py --env "$(ENV)" $(if $(ALLOW_EMPTY),--allow-empty-quadrant,)
+
+step4-run03:
+	$(PYTHON) step4_strategic_synthesis/scripts/run_03_compile_report_and_deck_scaffold.py --env "$(ENV)"

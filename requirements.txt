@@ -1,6 +1,7 @@
 # Core data & numerics
 pandas>=2.0.0
 numpy>=1.24.0
+scipy>=1.11.0
 pyyaml>=6.0
 sqlalchemy>=2.0.0
 

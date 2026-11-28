@@ -1,28 +1,33 @@
 # Step 3: Portfolio Valuation, Clarivate 4D Present Score & Magic Quadrant
 
-**Status:** `NOT STARTED` (blocked on **Step 2 Gate 2**)  
-**Planned Runs:** **4 sequential runs** (`Run 01` through `Run 04`)  
-**Primary Grounding:** [`step3_valuation_scoring_and_magic_quadrant.md`](../knowledge_lake_matteo_aldovardi/03_step_guides/step3_valuation_scoring_and_magic_quadrant.md) (`T40`, Lecture 22 & 23)
+**Status:** `IMPLEMENTED` (Ready to execute after **Step 2 Gate 2**)  
+**Shared Library:** [`src/step3/valuation_metrics.py`](../src/step3/valuation_metrics.py) & [`config/pipeline_config.yaml`](../config/pipeline_config.yaml)  
+**Primary Grounding:** [`step3_valuation_scoring_and_magic_quadrant.md`](../knowledge_lake_matteo_aldovardi/03_step_guides/step3_valuation_scoring_and_magic_quadrant.md) (`T40`, Lecture 22 & Lecture 29)
 
 ---
 
-## 1. General Description of the Task
+## 1. Sequential Intermediate Runs (`Run 01` $\to$ `Run 04`)
 
-Step 3 quantitatively scores corporate patent portfolios and individual seminal patents to separate **established IP fortresses** from **high-velocity emerging visionaries**, culminating in the **2D Magic Quadrant (Present Value Score vs. Future Score)** for Electrolux AB.
-
-Key methodological rules enforced across all runs:
-- **Empirical `WINDOW` & `MIN_FAMILIES` Calibration:** Never hardcode `T40`'s coffee-capsule bounds; plot our robotics cohort's EP grant-rate drop-off first to select a right-truncation-free scoring window and firm noise gate.
-- **Clarivate 4D Present Value Score (`T40`):** Volume (`0.15`), Influence (`0.40`: 5-yr cohort-normalized `TLS228` + `TLS215` top-10% `X|I` blocking), Success (`0.20`: non-`WO`/non-`T` grant rate), and Globalization (`0.25`: distinct offices + `TLS231` `PGFP`/`VSFP`/`PG25` `NON-PAYMENT` validations).
-- **Dual Aggregation & LOO Audit:** Compare Compensatory Weighted Mean (`method="mean"`) vs. Reciprocal Rank Fusion (`method="rrf"`) and run a full Leave-One-Out (LOO) Spearman $r_s$ robustness suite.
-- **Size/Age-Unbiased Future Score & Sub-Score Preservation:** Combine post-`WINDOW` Relative Recency $R$, momentum, `sbert-adapt-ub` textual novelty, `TLS214` science push, and `EPAB` Claim 1 word-length breadth (shorter = broader) + SMOG/CLI readability, always preserving sub-dimension profiles.
+| Stage | Script | Environment | Key Outputs & Collaborative Gate |
+| :--- | :--- | :---: | :--- |
+| **Run 01** | [`scripts/run_01_grant_lag_and_panel_calibration.py`](scripts/run_01_grant_lag_and_panel_calibration.py) | PATSTAT `PROD` | Plots EP grant rate & 3/5/7-year citation completeness by priority year to calibrate `present_window` empirically, and tests `MIN_FAMILIES` noise gates separating the `TOP` corporate panel from the **Young Startup Watchlist**. **Gate:** Lock `present_window` & `min_families` in [`config/pipeline_config.yaml`](../config/pipeline_config.yaml). |
+| **Run 02** | [`scripts/run_02_clarivate_4d_present_score.py`](scripts/run_02_clarivate_4d_present_score.py) | PATSTAT `PROD` | Computes Clarivate 4D (**Volume**, 5-yr `TLS228` + `TLS215` top-10% `X\|I` **Influence**, non-`WO`/non-`T` **Success**, `TLS231` `PGFP`/`VSFP`/`PG25` `NON-PAYMENT` **Globalization** + `quadrilateral_share`), compares `method="mean"` vs. `method="rrf"`, and runs the full **Leave-One-Out (LOO)** Spearman $r_s$ audit. **Gate:** Lock Present Score ($Y$-axis). |
+| **Run 03** | [`scripts/run_03_quality_indicators_and_future_score.py`](scripts/run_03_quality_indicators_and_future_score.py) | PATSTAT + EPAB `PROD` | Extracts `EPAB.claims` for Independent Claim 1 word length (`shorter = broader`), SMOG & Coleman–Liau readability, global-PATSTAT **Novelty in Recombination (`NR`)**, HJT/OECD Originality, `TLS214` science links, PoliTo–Leonardo $(S_{\text{Tech}}, S_{\text{Legal}}, S_{\text{Econ}})$ sub-scores, and zero-leakage *ex ante* **Future Score** (*Completeness of Vision*, $X$-axis). **Gate:** Lock Future Score ($X$-axis). |
+| **Run 04** | [`scripts/run_04_magic_quadrant_and_profiles.py`](scripts/run_04_magic_quadrant_and_profiles.py) | Local Python | Combines Future ($X$) & Present ($Y$) into the 2D **Magic Quadrant** (`Leaders`, `Visionaries`, `Challengers`, `Niche Players` + `Emerging Visionaries` Startup Watchlist & Step 2 `Tchibo` specialist overlay), computes Vision–Execution Spearman $r_s$, and plots sub-score heatmaps. **Gate:** Close **Gate 3**. |
 
 ---
 
-## 2. Run-by-Run Plan & What to Reasonably Expect
+## 2. Quick Commands
 
-| Run | Focus | Environment | What to Reasonably Expect | Post-Run Decision for Next Run |
-| :--- | :--- | :---: | :--- | :--- |
-| **Run 01** | **Grant-Lag Calibration & Firm Panel Sizing** | PATSTAT `PROD` | Plots EP grant rate by priority year and firm family-count distribution inside candidate windows. Expect EP grant rate to stabilize for older cohorts and drop sharply in the most recent `3–5` years; expect a clear elbow for `MIN_FAMILIES` separating established corporate panels (`15–40` firms) from young startups (`< MIN_FAMILIES`) tracked separately. | Lock `WINDOW = (y_start, y_end)` and `MIN_FAMILIES` (plus the separate startup watchlist) for Run 02. |
-| **Run 02** | **Clarivate 4D Present Value Score (`mean` & `rrf`) + LOO** | PATSTAT `PROD` | Computes all 4 dimensions + refinements (`volume_change`, `applicant_share`, `blocking_share`, `family_success`, `ep_states`, `quadrilateral_share`), scores firms under `method="mean"` and `method="rrf"`, and runs the LOO & weight-sensitivity Spearman $r_s$ suite. Expect `mean` to reward scale outliers while `rrf` elevates focused high-quality specialists; expect high rank correlation ($r_s > 0.75$) except when dropping `Influence` or `Volume`. | Audit any large `mean` vs. `rrf` rank divergences (e.g., high-volume domestic filers vs. global `X\|I` blockers) and lock the Present Score ($X$-axis). |
-| **Run 03** | **22 Quality Indicators, Claim-1 Breadth & Future Score** | PATSTAT + EPAB `PROD` | Extracts `EPAB.claims` to compute Independent Claim 1 word length (shorter = broader), SMOG, and Coleman–Liau Index alongside post-`WINDOW` Recency $R$, `volume_change`, `sbert-adapt-ub` novelty, Generality/Originality, and `TLS214` NPL intensity. Expect young startups and AI-control / dexterous-hand specialists to score high on Future ($Y$-axis) even with low Present ($X$-axis) scale. | Validate that Future Score is not spuriously correlated with firm age/size and lock the Future Score ($Y$-axis). |
-| **Run 04** | **2D Magic Quadrant & Sub-Dimension Heatmaps** | Local Python | Combines Present ($X$) and Future ($Y$) into the 2D **Magic Quadrant** (`Leaders`, `Visionaries`, `Challengers`, `Niche Players`), plus per-firm `(Volume, Influence, Success, Globalization)` and `(Tech, Legal, Econ)` sub-score profiles. Expect clear separation between global industrial leaders (H1 pilot partners / FTO watch) and agile Visionaries (H2 CVC/M&A shortlist). | Confirm target shortlists across quadrants, sign off **Gate 3**, and transition to **Step 4**. |
+```bash
+make step3-run01 ENV=PROD
+# -> Inspect fig_01_ep_grant_lag_and_window.png & lock present_window / min_families:
+make step3-run02 ENV=PROD
+make step3-run03 ENV=PROD
+make step3-run04 ENV=PROD
+
+# Re-test alternative weights offline in <2s without re-querying BigQuery:
+make step3-run02 ENV=PROD CACHE=1
+make step3-run03 ENV=PROD CACHE=1
+make step3-run04 ENV=PROD
+```
