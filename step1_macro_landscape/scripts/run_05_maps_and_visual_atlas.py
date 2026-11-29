@@ -231,11 +231,11 @@ def compute_annual_stacked_shares(
         wcol = weight_col
 
     totals = sub.groupby(cat_col)[wcol].sum().sort_values(ascending=False)
-    top_cats = totals.head(top_n).index.tolist()
-    sub["_cat"] = np.where(sub[cat_col].isin(top_cats), sub[cat_col].astype(str), "Other")
+    top_cats = [str(c) for c in totals.index if str(c) != "Other"][:top_n]
+    sub["_cat"] = np.where(sub[cat_col].astype(str).isin(top_cats), sub[cat_col].astype(str), "Other")
 
     piv = sub.pivot_table(index=year_col, columns="_cat", values=wcol, aggfunc="sum", fill_value=0.0)
-    col_order = [c for c in top_cats if c in piv.columns] + (["Other"] if "Other" in piv.columns else [])
+    col_order = list(dict.fromkeys([c for c in top_cats if c in piv.columns] + (["Other"] if "Other" in piv.columns else [])))
     piv = piv[col_order]
     row_sums = piv.sum(axis=1).replace(0.0, np.nan)
     return piv.div(row_sums, axis=0).fillna(0.0) * 100.0
@@ -265,7 +265,13 @@ def plot_temporal_stacked_panels(
             "#B0BEC5" if col == "Other" else cmap(i % 10)
             for i, col in enumerate(piv.columns)
         ]
-        ax.stackplot(piv.index, [piv[c].values for c in piv.columns], labels=piv.columns, colors=colors, alpha=0.88)
+        ax.stackplot(
+            piv.index.to_numpy(),
+            [piv.iloc[:, j].to_numpy(dtype=float) for j in range(piv.shape[1])],
+            labels=list(piv.columns),
+            colors=colors,
+            alpha=0.88,
+        )
         ax.set_xlim(piv.index.min(), piv.index.max())
         ax.set_ylim(0, 100)
         ax.set_xlabel("Year")

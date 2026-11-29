@@ -467,11 +467,11 @@ class TestSteps1To4Pipeline(unittest.TestCase):
 
         apps_df = pd.DataFrame(
             {
-                "appln_id": [1, 2, 3, 4, 5],
-                "docdb_family_id": [10, 10, 20, 30, 40],
-                "appln_auth": ["CN", "EP", "US", "JP", "WO"],
-                "appln_filing_year": [2020, 2020, 2021, 2022, 2022],
-                "family_year": [2020, 2020, 2021, 2022, 2022],
+                "appln_id": [1, 2, 3, 4, 5, 6],
+                "docdb_family_id": [10, 10, 20, 30, 40, 50],
+                "appln_auth": ["CN", "EP", "US", "JP", "WO", "Other"],
+                "appln_filing_year": [2020, 2020, 2021, 2022, 2022, 2021],
+                "family_year": [2020, 2020, 2021, 2022, 2022, 2021],
             }
         )
         ctry_df = pd.DataFrame(
@@ -482,8 +482,8 @@ class TestSteps1To4Pipeline(unittest.TestCase):
             }
         )
         wtbl, supra = mod.build_world_markets_vs_origin_table(apps_df, ctry_df, last_complete_year=2022)
-        self.assertAlmostEqual(supra["EP"], 20.0, places=2)
-        self.assertAlmostEqual(supra["WO"], 20.0, places=2)
+        self.assertAlmostEqual(supra["EP"], 16.667, places=2)
+        self.assertAlmostEqual(supra["WO"], 16.667, places=2)
         self.assertNotIn("EP", wtbl["iso2"].tolist())
         self.assertIn("FR", wtbl["iso2"].tolist())
 
