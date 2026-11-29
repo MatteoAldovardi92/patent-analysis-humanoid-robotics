@@ -4,7 +4,7 @@
 
 ---
 
-## 1. Current State: Steps 0–4 Pipelines Implemented (`Step 0 = DONE`, Ready for `Step 1` Execution)
+## 1. Current State: Steps 0–4 Pipelines Implemented (`Steps 0 & 1 = DONE`, Ready for `Step 2` Execution)
 
 - **Check Live Progress First:** [`knowledge_lake_matteo_aldovardi/07_project_progress/PROGRESS_BOARD.md`](knowledge_lake_matteo_aldovardi/07_project_progress/PROGRESS_BOARD.md) and [`RUN_LOG.md`](knowledge_lake_matteo_aldovardi/07_project_progress/RUN_LOG.md).
 - **Current Repository Layout:**
@@ -26,7 +26,7 @@ Prefer these clean `make` targets over inline shell heredocs or ad-hoc regex one
 - `make test` — Run unit tests across Steps 0–4 (`pytest` if installed, else `unittest discover -s tests`).
 - `make cpc-lookup CODES="B62D57/032 B25J9/0003 G05D1/246"` / `make cpc-search Q="..."` / `make audit-cpc YAML=config/cpc_taxonomy_verified.yaml STRICT=1`.
 - **Step 0 (`DONE` — `3,801` families frozen):** `make step0-run00`, `make step0-run01 ENV=TEST|PROD`, `make step0-label`, `make step0-eval-labels`, `make step0-run03-offline`, `make step0-run03 ENV=PROD`, `make step0-run04-freeze ENV=PROD`.
-- **Step 1 (`Macro Landscape & EPAB NLP`):** `make step1-run01 ENV=TEST|PROD` $\to$ `make step1-run02 ENV=TEST|PROD` $\to$ `make step1-run03 ENV=TEST|PROD` $\to$ `make step1-run04 ENV=TEST|PROD`.
+- **Step 1 (`DONE` — `Runs 01–05 PROD`, Gate 1 Closed):** `make step1-run01 ENV=TEST|PROD` $\to$ `make step1-run02 ENV=TEST|PROD` $\to$ `make step1-run03 ENV=TEST|PROD` $\to$ `make step1-run04 ENV=PROD INCLUDE_PATSTAT=1` $\to$ `make step1-run05 ENV=PROD`.
 - **Step 2 (`Competitive Landscape, Citations & Spillovers`):** `make step2-run01-gold` / `make step2-run01 ENV=PROD` $\to$ `make step2-run02 ENV=PROD` $\to$ `make step2-run03 ENV=PROD` $\to$ `make step2-run04 ENV=PROD`.
 - **Step 3 (`Valuation & Magic Quadrant`):** `make step3-run01 ENV=PROD` $\to$ `make step3-run02 ENV=PROD` $\to$ `make step3-run03 ENV=PROD` $\to$ `make step3-run04 ENV=PROD`.
 - **Step 4 (`Strategic Synthesis & Electrolux Mandate`):** `make step4-run01 ENV=PROD` $\to$ `make step4-run02 ENV=PROD` $\to$ `make step4-run03 ENV=PROD`.

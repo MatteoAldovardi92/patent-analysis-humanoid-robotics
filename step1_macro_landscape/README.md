@@ -1,12 +1,12 @@
 # Step 1: Macro-Technological Landscape, Sector Dynamics & EPAB Dynamic NLP
 
-**Status:** `IMPLEMENTED` (Gate 0 `DONE` with `3,801` frozen families; ready to execute `Run 01` $\to$ `Run 04`)  
+**Status:** `DONE` (`Runs 01–05 PROD` complete, Gate 1 closed on `2026-11-29`; ready for Step 2)  
 **Shared Library:** [`src/step1/macro_metrics.py`](../src/step1/macro_metrics.py) & [`config/pipeline_config.yaml`](../config/pipeline_config.yaml)  
 **Primary Grounding:** [`step1_macro_landscape_and_epab_nlp.md`](../knowledge_lake_matteo_aldovardi/03_step_guides/step1_macro_landscape_and_epab_nlp.md) (`T02`, `T10`, `T20`, `T21`)
 
 ---
 
-## 1. Sequential Intermediate Runs (`Run 01` $\to$ `Run 04`)
+## 1. Sequential Intermediate Runs (`Run 01` $\to$ `Run 05`)
 
 Every script produces intermediate CSVs, PNG charts, `run_manifest.json`, `feedback_packet.md`, and a draft report in `reports/` so we can evaluate each stage together before advancing:
 
