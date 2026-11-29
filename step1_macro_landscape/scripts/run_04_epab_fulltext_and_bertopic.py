@@ -135,7 +135,12 @@ def main() -> int:
                 pts_txt["text_for_sbert"] = (
                     pts_txt["title_en"].astype(str).str.strip() + ". " + pts_txt["abstract_en"].astype(str).str.strip()
                 ).str.strip(" .")
-                pts_txt = pts_txt[pts_txt["text_for_sbert"].str.isascii() & (pts_txt["text_for_sbert"].str.len() > 25)]
+                # Keep predominantly Latin/English text (avoiding pandas .str.isascii AttributeError
+                # and preserving English abstracts with symbols like °, ±, μ, or em-dashes).
+                is_latin_en = pts_txt["text_for_sbert"].map(
+                    lambda s: len(s) > 25 and (sum(ord(ch) < 128 for ch in s) / len(s)) >= 0.85
+                )
+                pts_txt = pts_txt[is_latin_en]
                 corpus_df = pd.concat([corpus_df, pts_txt], ignore_index=True).drop_duplicates("docdb_family_id")
 
         corpus_df = corpus_df[corpus_df["year"].between(year_min, year_max)].reset_index(drop=True)
