@@ -9,7 +9,7 @@ GOLD_CSV ?= step0_sector_delimitation/outputs/run_02_gold_labels/validation_samp
 .PHONY: help check-syntax check-lake check-all cpc-lookup cpc-search audit-cpc test \
 	step0-run00 step0-run01 step0-label step0-label-all step0-eval-labels step0-label-status \
 	step0-run03-offline step0-run03 step0-run04-freeze \
-	step1-run01 step1-run02 step1-run03 step1-run04 \
+	step1-run01 step1-run02 step1-run03 step1-run04 step1-run05 \
 	step2-run01-gold step2-run01 step2-run02 step2-run03 step2-run04 \
 	step3-run01 step3-run02 step3-run03 step3-run04 \
 	step4-run01 step4-run02 step4-run03
@@ -39,6 +39,7 @@ help:
 	@echo "  make step1-run02 ENV=TEST|PROD    Step 1 Run 02: Fractional CPC4/WIPO-35, SRTA & Maturity Matrix"
 	@echo "  make step1-run03 ENV=TEST|PROD    Step 1 Run 03: IP5 markets vs R&D origin & DOCDB borrowing"
 	@echo "  make step1-run04 ENV=TEST|PROD    Step 1 Run 04: EPAB full text & reproducible BERTopic evolution"
+	@echo "  make step1-run05 ENV=TEST|PROD    Step 1 Run 05 (Offline): World choropleth maps, T02 stacks & 2D UMAP"
 	@echo ""
 	@echo "  --- Step 2: Competitive Landscape, Citations & JTH Spillovers ---"
 	@echo "  make step2-run01-gold             Step 2 Run 01 (Offline): Benchmark cleaners on PATSTAT_500"
@@ -125,6 +126,9 @@ step1-run03:
 
 step1-run04:
 	$(PYTHON) step1_macro_landscape/scripts/run_04_epab_fulltext_and_bertopic.py --env "$(ENV)" $(if $(INCLUDE_PATSTAT),--include-patstat-abstracts,) $(if $(CACHE),--from-cache,)
+
+step1-run05:
+	$(PYTHON) step1_macro_landscape/scripts/run_05_maps_and_visual_atlas.py --env "$(ENV)"
 
 # Step 2
 step2-run01-gold:

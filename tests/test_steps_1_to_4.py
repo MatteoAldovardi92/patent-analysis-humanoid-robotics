@@ -454,6 +454,62 @@ class TestSteps1To4Pipeline(unittest.TestCase):
         self.assertTrue(rec_rows["viable_positive_pi"].all())
         self.assertFalse(trap_rows["viable_positive_pi"].all())
 
+    def test_step1_run05_visual_atlas_offline(self) -> None:
+        import importlib.util
+        import tempfile
+        from pathlib import Path
+
+        script_path = PROJECT_ROOT / "step1_macro_landscape/scripts/run_05_maps_and_visual_atlas.py"
+        spec = importlib.util.spec_from_file_location("run_05_maps_and_visual_atlas", script_path)
+        assert spec and spec.loader
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+
+        apps_df = pd.DataFrame(
+            {
+                "appln_id": [1, 2, 3, 4, 5],
+                "docdb_family_id": [10, 10, 20, 30, 40],
+                "appln_auth": ["CN", "EP", "US", "JP", "WO"],
+                "appln_filing_year": [2020, 2020, 2021, 2022, 2022],
+                "family_year": [2020, 2020, 2021, 2022, 2022],
+            }
+        )
+        ctry_df = pd.DataFrame(
+            {
+                "ctry": ["US", "JP", "FR"],
+                "applicant_borrowed_share_pct": [40.0, 35.0, 25.0],
+                "inventor_borrowed_share_pct": [45.0, 30.0, 25.0],
+            }
+        )
+        wtbl, supra = mod.build_world_markets_vs_origin_table(apps_df, ctry_df, last_complete_year=2022)
+        self.assertAlmostEqual(supra["EP"], 20.0, places=2)
+        self.assertAlmostEqual(supra["WO"], 20.0, places=2)
+        self.assertNotIn("EP", wtbl["iso2"].tolist())
+        self.assertIn("FR", wtbl["iso2"].tolist())
+
+        piv = mod.compute_annual_stacked_shares(
+            apps_df, year_col="appln_filing_year", cat_col="appln_auth", weight_col=None, year_min=2020, last_complete_year=2022
+        )
+        self.assertTrue(np.allclose(piv.sum(axis=1).values, 100.0))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_p = Path(tmp)
+            # Test fallback world heatmap + stacked panels + 2D UMAP/SVD KDE figure
+            fig7_rel, used_poly = mod.plot_world_choropleth(wtbl, supra, None, tmp_p / "fig7.png")
+            self.assertFalse(used_poly)
+            self.assertTrue((tmp_p / "fig7.png").exists())
+
+            mod.plot_temporal_stacked_panels(piv, piv, piv, tmp_p / "fig8.png")
+            self.assertTrue((tmp_p / "fig8.png").exists())
+
+            rng = np.random.default_rng(42)
+            X = rng.normal(size=(16, 12))
+            xy, _ = mod.project_embeddings_2d(X, random_state=42)
+            coords = pd.DataFrame({"x": xy[:, 0], "y": xy[:, 1], "topic": [0] * 8 + [1] * 6 + [-1] * 2})
+            tinfo = pd.DataFrame({"Topic": [-1, 0, 1], "Name": ["-1_noise", "0_biped_gait", "1_tactile_hand"]})
+            mod.plot_umap_density_and_clusters(coords, tinfo, "Test2D", tmp_p / "fig9.png")
+            self.assertTrue((tmp_p / "fig9.png").exists())
+
 
 if __name__ == "__main__":
     unittest.main()
