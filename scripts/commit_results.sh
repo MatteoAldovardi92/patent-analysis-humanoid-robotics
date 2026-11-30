@@ -98,7 +98,7 @@ if git diff --cached --quiet -- "${EXISTING_PATHS[@]}"; then
 fi
 
 echo "Staged result files for '$TARGET':"
-git diff --cached --stat -- "${EXISTING_PATHS[@]}"
+git --no-pager diff --cached --stat -- "${EXISTING_PATHS[@]}"
 echo ""
 
 git commit -m "$COMMIT_MSG" -- "${EXISTING_PATHS[@]}"

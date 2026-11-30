@@ -2,17 +2,28 @@
 # Verified parent-subsidiary & legal-alias regex consolidation dictionary (`GROUPS` in T11/T30/T40).
 #
 # Greenfield Rule (Step 2):
-#   Starts empty (`groups: {}`) before Step 2 Run 01 is executed on PATSTAT PROD.
-#   After running `make step2-run01 ENV=PROD`, inspect:
-#     `step2_competitive_landscape/outputs/run_01_harmonization/prod/top_raw_applicants.csv`
-#   and add ONLY empirically verified parent -> regex mappings below before launching Step 2 Run 02.
-#
-# Example schema (commented out until empirically verified in Step 2 Run 01):
-# groups:
-#   "HONDA": "\\bHONDA\\b"
-#   "TOYOTA": "\\bTOYOTA\\b"
-#   "HYUNDAI / BOSTON DYNAMICS": "\\bHYUNDAI\\b|\\bKIA\\b|\\bBOSTON DYNAMICS\\b"
-#   "UBTECH ROBOTICS": "\\bUBTECH\\b|\\bYOUIBOT\\b"
-#   "UNITREE ROBOTICS": "\\bUNITREE\\b|\\bHANGZHOU YUSHU\\b"
+#   Populated ONLY with empirically observed corporate assignees verified from:
+#     `step2_competitive_landscape/outputs/run_01_harmonization/prod/top_200_assignees_for_groups_review.csv`
+#   Audit every merge via `merged_subsidiary_variants_audit.csv` before running Step 2 Run 02+.
 
-groups: {}
+groups:
+  "UBTECH ROBOTICS": "\\bUBTECH\\b|优必选"
+  "SOFTBANK / ALDEBARAN": "\\bALDEBARAN\\b|\\bSOFTBANK\\b|软银机器人"
+  "FOURIER INTELLIGENCE": "\\bFOURIER INTELLIGEN"
+  "HONDA": "\\bHONDA\\b"
+  "LIMX DYNAMICS (ZHUJI POWER)": "\\bZHUJI POWER\\b|\\bLIMX DYNAMICS\\b"
+  "FIGURE AI": "\\bFIGURE AI\\b"
+  "TOYOTA": "\\bTOYOTA\\b"
+  "SAMSUNG": "\\bSAMSUNG\\b"
+  "KAWADA INDUSTRIES": "\\bKAWADA\\b"
+  "KAWASAKI HEAVY INDUSTRIES": "\\bKAWASAKI HEAVY\\b|\\bKAWASAKI JUKOGYO\\b"
+  "SONY": "\\bSONY\\b"
+  "DISNEY": "\\bDISNEY\\b"
+  "GENERAL MOTORS": "\\bGM GLOBAL TECHNOLOGY\\b|\\bGENERAL MOTORS\\b"
+  "LEJU ROBOTICS": "\\bLEJU\\b.*\\bROBOT"
+  "XIAOMI ROBOTICS": "\\bXIAOMI\\b"
+  "XPENG ROBOTICS": "\\bXPENG\\b"
+  "HITACHI": "\\bHITACHI\\b"
+  "AGIBOT (ZHIYUAN ROBOTICS)": "\\bZHIYUAN XINCHUANG\\b|\\bAGIBOT\\b"
+  "YASKAWA ELECTRIC": "\\bYASKAWA\\b"
+  "APPTRONIK": "\\bAPPTRONIK\\b"
