@@ -1,5 +1,5 @@
 # config/pipeline_config.yaml
-# Shared tunable configuration for Steps 1 -> 4 of the Humanoid Robotics Patent Landscaping
+# Shared tunable configuration for Steps 1 -> 5 of the Humanoid Robotics Patent Landscaping
 # & Valuation pipeline (Electrolux AB Strategic Mandate).
 # Note: Quote two-letter strings like "NO" (Norway) or "no" to prevent YAML 1.1 boolean parsing.
 
@@ -92,7 +92,7 @@ step2:
     distance_band_labels: ["same NUTS 3", "< 100 km", "100-300 km", "300-600 km", "> 600 km"]
 
 # ---------------------------------------------------------------------------
-# Step 3: Portfolio Valuation, Clarivate 4D Present Score & Magic Quadrant
+# Step 3: Present Portfolio Valuation & Mature 22-Indicator Profiles (T40, L22-23)
 # ---------------------------------------------------------------------------
 step3:
   # Calibrate empirically in Step 3 Run 01 from the EP grant-rate curve before running Run 02!
@@ -111,9 +111,13 @@ step3:
     volume: 0.15
   primary_aggregation_method: "rrf"  # Both "mean" (Ratio-to-Mean) and "rrf" (Reciprocal Rank Fusion) computed
 
-  # Ex-ante Rule-Based Future Score (Lecture 29: Completeness of Vision, X-axis)
+# ---------------------------------------------------------------------------
+# Step 4: Ex-Ante Future Scoring (Econometric + Predictive ML) & Magic Quadrant (L29)
+# ---------------------------------------------------------------------------
+step4:
   future_window: [2020, 2025]
   future_prior_window: [2015, 2019]
+  econometric_mature_window: [2005, 2019]
   min_recent_families: 5             # Minimum recent families gate for company-level Future Score
   recomb_burn_in_year: 2005          # Historical burn-in cutoff for Novelty in Recombination (NR)
   future_weights:
@@ -123,13 +127,30 @@ step3:
     hot_subfield_growth: 0.25
     claim1_breadth_and_legal: 0.15
 
-  # Magic Quadrant split thresholds ("median" or numeric score cutoffs)
+  # Family B: Supervised Predictive ML & Nascent-Sector Transfer (Lecture 29 Part V-VI)
+  predictive_ml:
+    train_window: [2000, 2016]
+    test_window: [2017, 2019]
+    predict_window: [2020, 2025]
+    target_citation_horizon_years: 3
+    target_top_quantile: 0.80        # Top 20% breakthrough hit (Han et al. 2022; 0.90 also audited)
+    cpc_neighbor_prefixes: ["B25J", "B62D57"]  # Lesson 29 Humanoid Robotics Q&A Remedy #2
+    max_transfer_families: 6000
+    embedding_pca_components: 16     # Scaled text subspace concatenated with standardized tabular X_t0
+    precision_at_k: [10, 25, 50]
+    random_state: 42
+    primary_firm_aggregation: "top_decile_share"  # Compared vs. "mean", "sum", "max_top3"
+
+  # Cross-family Future Score synthesis & Gartner 2D Magic Quadrant (X: Vision, Y: Execution)
+  consensus_future_blend:
+    econometric_rule_based: 0.50
+    predictive_ml: 0.50
   quadrant_threshold_mode: "median"
 
 # ---------------------------------------------------------------------------
-# Step 4: Strategic Frameworks, PEST Analysis & Electrolux Board Mandate
+# Step 5: Strategic Frameworks, PEST Analysis & Electrolux Board Mandate
 # ---------------------------------------------------------------------------
-step4:
+step5:
   shortlist_top_k: 8
   e3value_scenarios:
     h1_smart_factory_raas:

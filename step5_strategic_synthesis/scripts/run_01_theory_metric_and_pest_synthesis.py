@@ -1,13 +1,13 @@
-"""Step 4 — Run 01: Theory-to-Metric Master Synthesis & PEST Assessment (`TH-A`..`TH-D`, `L01-L31`).
+"""Step 5 — Run 01: Theory-to-Metric Master Synthesis & PEST Assessment (`TH-A`..`TH-D`, `L01-L31`).
 
-Reads verified empirical metrics from Steps 0-3 (`run_manifest.json` & output CSVs) to:
+Reads verified empirical metrics from Steps 0-4 (`run_manifest.json` & output CSVs) to:
 1. Diagnose the Abernathy-Utterback (1978) & Klepper (1996) lifecycle phase empirically (`HH`,
    `CR4`, recent entrant family share, WIPO Relative Recency $R$).
 2. Build the 8-framework **Empirical-to-Theory Master Synthesis Table** (`4.0/15` Rubric Points).
 3. Construct the quantified **PEST & Regulatory Assessment Matrix** (`ISO 13482`, EU AI Act,
    Machinery Regulation `2023/1230`, `EPC Art. 52`, `UP/UPC`).
 
-Outputs (`step4_strategic_synthesis/outputs/run_01_theory_pest/<env>/`):
+Outputs (`step5_strategic_synthesis/outputs/run_01_theory_pest/<env>/`):
     - collected_empirical_metrics.json
     - theory_to_metric_synthesis.csv
     - pest_regulatory_matrix.csv
@@ -35,11 +35,12 @@ from src.common.io_helpers import (
     STEP2_DIR,
     STEP3_DIR,
     STEP4_DIR,
+    STEP5_DIR,
     ensure_step_run_dir,
     load_pipeline_config,
     write_step_feedback_packet,
 )
-from src.step4.strategy_synthesis import (
+from src.step5.strategy_synthesis import (
     build_empirical_theory_synthesis_table,
     build_pest_matrix,
     diagnose_lifecycle_phase,
@@ -48,7 +49,7 @@ from src.step4.strategy_synthesis import (
 
 
 def harvest_upstream_metrics(env: str) -> dict[str, Any]:
-    """Gather live metrics from Step 0-3 `run_manifest.json` and summary CSVs."""
+    """Gather live metrics from Step 0-4 `run_manifest.json` and summary CSVs."""
     e = env.lower()
     m0 = load_json_if_exists(STEP0_DIR / "outputs" / "run_04_freeze" / e / "run_manifest.json").get("metrics", {})
     m1_1 = load_json_if_exists(STEP1_DIR / "outputs" / "run_01_temporal_baseline" / e / "run_manifest.json").get("metrics", {})
@@ -62,8 +63,11 @@ def harvest_upstream_metrics(env: str) -> dict[str, Any]:
 
     m3_1 = load_json_if_exists(STEP3_DIR / "outputs" / "run_01_calibration" / e / "run_manifest.json").get("metrics", {})
     m3_2 = load_json_if_exists(STEP3_DIR / "outputs" / "run_02_present_score" / e / "run_manifest.json").get("metrics", {})
-    m3_3 = load_json_if_exists(STEP3_DIR / "outputs" / "run_03_future_score" / e / "run_manifest.json").get("metrics", {})
-    m3_4 = load_json_if_exists(STEP3_DIR / "outputs" / "run_04_magic_quadrant" / e / "run_manifest.json").get("metrics", {})
+    m3_3 = load_json_if_exists(STEP3_DIR / "outputs" / "run_03_mature_profiles" / e / "run_manifest.json").get("metrics", {})
+
+    m4_2 = load_json_if_exists(STEP4_DIR / "outputs" / "run_02_econometric_future" / e / "run_manifest.json").get("metrics", {})
+    m4_3 = load_json_if_exists(STEP4_DIR / "outputs" / "run_03_predictive_ml" / e / "run_manifest.json").get("metrics", {})
+    m4_4 = load_json_if_exists(STEP4_DIR / "outputs" / "run_04_magic_quadrant" / e / "run_manifest.json").get("metrics", {})
 
     ee_csv = STEP2_DIR / "outputs" / "run_02_concentration_entry" / e / "yearly_entry_and_exit_series.csv"
     rec_ent_share = None
@@ -94,18 +98,22 @@ def harvest_upstream_metrics(env: str) -> dict[str, Any]:
         "mean_vs_rrf_spearman_r": m3_2.get("mean_vs_rrf_spearman_r"),
         "blocking_families": m3_2.get("sector_blocking_families_flagged"),
         "median_claim_1_words": m3_3.get("median_claim_1_words"),
-        "vision_execution_spearman_r": m3_4.get("vision_execution_spearman_r"),
+        "boutique_startups_watchlist": m4_2.get("boutique_startups_watchlist"),
+        "best_ml_test_pr_auc": m4_3.get("best_test_pr_auc"),
+        "best_ml_pr_auc_lift": m4_3.get("best_pr_auc_lift_vs_random"),
+        "future_paradigm_concordance_r": m4_4.get("concordance_spearman_r"),
+        "vision_execution_spearman_r": m4_4.get("vision_execution_spearman_r"),
     }
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Step 4 Run 01: Theory-to-metric synthesis & PEST assessment.")
+    parser = argparse.ArgumentParser(description="Step 5 Run 01: Theory-to-metric synthesis & PEST assessment.")
     parser.add_argument("--env", default="PROD", choices=["TEST", "PROD"], help="Upstream environment subfolder.")
     parser.add_argument("--pipeline-config", default=str(DEFAULT_PIPELINE_CONFIG), help="Path to config/pipeline_config.yaml.")
     parser.add_argument(
         "--allow-partial",
         action="store_true",
-        help="Allow building draft synthesis table with PENDING_EXECUTION markers before all Step 1-3 runs finish.",
+        help="Allow building draft synthesis table with PENDING_EXECUTION markers before all Step 1-4 runs finish.",
     )
     args = parser.parse_args()
 
@@ -116,11 +124,11 @@ def main() -> int:
     populated_count = sum(1 for v in upstream.values() if v is not None)
     if not args.allow_partial and upstream.get("firm_HH") is None:
         raise FileNotFoundError(
-            f"Step 1-3 empirical metrics not yet found for env={env} (only {populated_count} fields populated). "
-            f"Execute Steps 1-3 on {env} first (Greenfield Contract), or pass --allow-partial to preview structure."
+            f"Step 1-4 empirical metrics not yet found for env={env} (only {populated_count} fields populated). "
+            f"Execute Steps 1-4 on {env} first (Greenfield Contract), or pass --allow-partial to preview structure."
         )
 
-    out_dir = ensure_step_run_dir(STEP4_DIR, "run_01_theory_pest", env=env)
+    out_dir = ensure_step_run_dir(STEP5_DIR, "run_01_theory_pest", env=env)
     phase_diag = diagnose_lifecycle_phase(
         upstream.get("firm_HH"),
         upstream.get("recent_entrant_share_pct"),
@@ -138,10 +146,10 @@ def main() -> int:
     pest_df.to_csv(pest_out, index=False)
 
     write_step_feedback_packet(
-        STEP4_DIR,
+        STEP5_DIR,
         out_dir,
-        run_id=f"STEP4-RUN01-{env}",
-        script="step4_strategic_synthesis/scripts/run_01_theory_metric_and_pest_synthesis.py",
+        run_id=f"STEP5-RUN01-{env}",
+        script="step5_strategic_synthesis/scripts/run_01_theory_metric_and_pest_synthesis.py",
         env=env,
         parameters={"allow_partial": bool(args.allow_partial)},
         metrics={
@@ -158,9 +166,9 @@ def main() -> int:
             ("Quantified PEST & Legal/Regulatory Assessment", pest_df, 10),
         ],
         decision_questions=[
-            "Verify every row in `theory_to_metric_synthesis.csv` cites live Step 1-3 empirical numbers (`0` PENDING markers).",
+            "Verify every row in `theory_to_metric_synthesis.csv` cites live Step 1-4 empirical numbers (`0` PENDING markers).",
             "Confirm lifecycle phase diagnosis aligns with observed `BERTopic` and CPC subfield trajectories.",
-            "Proceed to Step 4 Run 02 (`make step4-run02 ENV=PROD`) for Electrolux Target Shortlist & e3value Reciprocity.",
+            "Proceed to Step 5 Run 02 (`make step5-run02 ENV=PROD`) for Electrolux Target Shortlist & e3value Reciprocity.",
         ],
         report_filename=f"run_01_{env.lower()}_report.md",
     )

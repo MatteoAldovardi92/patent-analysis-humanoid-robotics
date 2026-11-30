@@ -11,9 +11,10 @@ GOLD_CSV ?= step0_sector_delimitation/outputs/run_02_gold_labels/validation_samp
 	step0-run03-offline step0-run03 step0-run04-freeze \
 	step1-run01 step1-run02 step1-run03 step1-run04 step1-run05 \
 	step2-run01-gold step2-run01 step2-run02 step2-run03 step2-run04 \
-	step3-run01 step3-run02 step3-run03 step3-run04 \
-	step4-run01 step4-run02 step4-run03 \
-	commit-step0 commit-step1 commit-step2 commit-step3 commit-step4 commit-all
+	step3-run01 step3-run02 step3-run03 \
+	step4-run01 step4-run02 step4-run03 step4-run04 \
+	step5-run01 step5-run02 step5-run03 \
+	commit-step0 commit-step1 commit-step2 commit-step3 commit-step4 commit-step5 commit-all
 
 help:
 	@echo "Available targets:"
@@ -49,16 +50,21 @@ help:
 	@echo "  make step2-run03 ENV=TEST|PROD    Step 2 Run 03: EP citation network, Tchibo screen & TLS214 NPL"
 	@echo "  make step2-run04 ENV=TEST|PROD    Step 2 Run 04: JTH (1993) NUTS-3 spatial spillovers (EPSG:3035)"
 	@echo ""
-	@echo "  --- Step 3: Portfolio Valuation & Magic Quadrant ---"
+	@echo "  --- Step 3: Present Portfolio Valuation (Y-axis: Ability to Execute) ---"
 	@echo "  make step3-run01 ENV=TEST|PROD    Step 3 Run 01: Empirical EP grant-lag WINDOW & MIN_FAMILIES gate"
 	@echo "  make step3-run02 ENV=TEST|PROD    Step 3 Run 02: Clarivate 4D Present Score (mean & rrf) + LOO"
-	@echo "  make step3-run03 ENV=TEST|PROD    Step 3 Run 03: Claim-1 breadth, 22 indicators & Future Score"
-	@echo "  make step3-run04 ENV=TEST|PROD    Step 3 Run 04: 2D Magic Quadrant & sub-dimension heatmaps"
+	@echo "  make step3-run03 ENV=TEST|PROD    Step 3 Run 03: Mature 22 indicators, Claim-1 breadth & PoliTo profiles"
 	@echo ""
-	@echo "  --- Step 4: Strategic Synthesis & Electrolux Mandate ---"
-	@echo "  make step4-run01 ENV=TEST|PROD    Step 4 Run 01: Theory-to-metric synthesis & PEST matrix"
-	@echo "  make step4-run02 ENV=TEST|PROD    Step 4 Run 02: Electrolux H1/H2 shortlist & e3value reciprocity"
-	@echo "  make step4-run03 ENV=TEST|PROD    Step 4 Run 03: Consistency audit & Report/Deck scaffolds"
+	@echo "  --- Step 4: Ex-Ante Future Scoring & Magic Quadrant (X-axis: Completeness of Vision) ---"
+	@echo "  make step4-run01 ENV=TEST|PROD    Step 4 Run 01: Zero-leakage t0 ex-ante feature store (NR, semantic novelty)"
+	@echo "  make step4-run02 ENV=TEST|PROD    Step 4 Run 02: Family A - Econometric (OLS/Logit) & rule-based Future Score"
+	@echo "  make step4-run03 ENV=TEST|PROD    Step 4 Run 03: Family B - Predictive ML, CPC transfer & PR-AUC/Lift@K"
+	@echo "  make step4-run04 ENV=TEST|PROD    Step 4 Run 04: Future synthesis & 2D Magic Quadrant (Gate 4)"
+	@echo ""
+	@echo "  --- Step 5: Strategic Synthesis & Electrolux Mandate ---"
+	@echo "  make step5-run01 ENV=TEST|PROD    Step 5 Run 01: Theory-to-metric synthesis & PEST matrix"
+	@echo "  make step5-run02 ENV=TEST|PROD    Step 5 Run 02: Electrolux H1/H2 shortlist & e3value reciprocity"
+	@echo "  make step5-run03 ENV=TEST|PROD    Step 5 Run 03: Consistency audit & Report/Deck scaffolds"
 
 check-syntax:
 	$(PYTHON) scripts/check_syntax.py
@@ -147,28 +153,38 @@ step2-run03:
 step2-run04:
 	$(PYTHON) step2_competitive_landscape/scripts/run_04_jth_spatial_spillovers.py --env "$(ENV)" $(if $(CACHE),--from-cache,)
 
-# Step 3
+# Step 3 (Present Valuation)
 step3-run01:
-	$(PYTHON) step3_valuation_and_quadrant/scripts/run_01_grant_lag_and_panel_calibration.py --env "$(ENV)" $(if $(CACHE),--from-cache,)
+	$(PYTHON) step3_present_valuation/scripts/run_01_grant_lag_and_panel_calibration.py --env "$(ENV)" $(if $(CACHE),--from-cache,)
 
 step3-run02:
-	$(PYTHON) step3_valuation_and_quadrant/scripts/run_02_clarivate_4d_present_score.py --env "$(ENV)" $(if $(CACHE),--from-cache,)
+	$(PYTHON) step3_present_valuation/scripts/run_02_clarivate_4d_present_score.py --env "$(ENV)" $(if $(CACHE),--from-cache,)
 
 step3-run03:
-	$(PYTHON) step3_valuation_and_quadrant/scripts/run_03_quality_indicators_and_future_score.py --env "$(ENV)" $(if $(CACHE),--from-cache,)
+	$(PYTHON) step3_present_valuation/scripts/run_03_mature_22_indicators_and_polito_profiles.py --env "$(ENV)" $(if $(CACHE),--from-cache,)
 
-step3-run04:
-	$(PYTHON) step3_valuation_and_quadrant/scripts/run_04_magic_quadrant_and_profiles.py --env "$(ENV)"
-
-# Step 4
+# Step 4 (Future Scoring & Magic Quadrant)
 step4-run01:
-	$(PYTHON) step4_strategic_synthesis/scripts/run_01_theory_metric_and_pest_synthesis.py --env "$(ENV)" $(if $(ALLOW_PARTIAL),--allow-partial,)
+	$(PYTHON) step4_future_scoring/scripts/run_01_ex_ante_feature_store.py --env "$(ENV)" $(if $(CACHE),--from-cache,)
 
 step4-run02:
-	$(PYTHON) step4_strategic_synthesis/scripts/run_02_electrolux_shortlist_and_e3value.py --env "$(ENV)" $(if $(ALLOW_EMPTY),--allow-empty-quadrant,)
+	$(PYTHON) step4_future_scoring/scripts/run_02_econometric_and_rule_based_future.py --env "$(ENV)" $(if $(CACHE),--from-cache,)
 
 step4-run03:
-	$(PYTHON) step4_strategic_synthesis/scripts/run_03_compile_report_and_deck_scaffold.py --env "$(ENV)"
+	$(PYTHON) step4_future_scoring/scripts/run_03_predictive_ml_and_multimodal.py --env "$(ENV)" $(if $(CACHE),--from-cache,) $(if $(SKIP_TRANSFER),--skip-transfer,)
+
+step4-run04:
+	$(PYTHON) step4_future_scoring/scripts/run_04_future_synthesis_and_magic_quadrant.py --env "$(ENV)"
+
+# Step 5 (Strategic Synthesis)
+step5-run01:
+	$(PYTHON) step5_strategic_synthesis/scripts/run_01_theory_metric_and_pest_synthesis.py --env "$(ENV)" $(if $(ALLOW_PARTIAL),--allow-partial,)
+
+step5-run02:
+	$(PYTHON) step5_strategic_synthesis/scripts/run_02_electrolux_shortlist_and_e3value.py --env "$(ENV)" $(if $(ALLOW_EMPTY),--allow-empty-quadrant,)
+
+step5-run03:
+	$(PYTHON) step5_strategic_synthesis/scripts/run_03_compile_report_and_deck_scaffold.py --env "$(ENV)"
 
 # Commit results locally (never pushes; respects .gitignore)
 commit-step0:
@@ -185,6 +201,9 @@ commit-step3:
 
 commit-step4:
 	bash scripts/commit_results.sh step4 "$(MSG)"
+
+commit-step5:
+	bash scripts/commit_results.sh step5 "$(MSG)"
 
 commit-all:
 	bash scripts/commit_results.sh all "$(MSG)"

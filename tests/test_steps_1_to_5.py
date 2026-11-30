@@ -1,9 +1,11 @@
-"""Comprehensive offline unit tests for Steps 1, 2, 3, and 4 modules and scripts."""
+"""Comprehensive offline unit tests for Steps 1-5 modules and scripts."""
 
 from __future__ import annotations
 
 import importlib
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import numpy as np
 import pandas as pd
@@ -35,22 +37,27 @@ from src.step2.competitive_metrics import (
     six_measures,
 )
 from src.step3.valuation_metrics import (
-    build_magic_quadrant_table,
     combine_scores,
     compute_bias_corrected_herfindahl_diversity,
-    compute_company_future_scorecard,
     compute_legal_claim_indicators,
     compute_national_family_metrics,
     compute_polito_leonardo_subscores,
-    extract_family_cpc_main_group_pairs,
-    flag_novel_recombinations,
     flag_xi_blocking_families,
     forward_citations_with_completeness,
     normalise_by_cohort,
     parse_tls231_validated_ep_states,
     run_present_score_sensitivity_suite,
 )
-from src.step4.strategy_synthesis import (
+from src.step4.future_scoring import (
+    FORBIDDEN_EX_POST_COLUMNS,
+    assert_zero_leakage,
+    build_magic_quadrant_table,
+    compute_company_future_scorecard,
+    extract_family_cpc_main_group_pairs,
+    flag_novel_recombinations,
+    synthesize_econometric_and_predictive_future,
+)
+from src.step5.strategy_synthesis import (
     build_empirical_theory_synthesis_table,
     diagnose_lifecycle_phase,
     evaluate_e3value_ecosystem_reciprocity,
@@ -58,8 +65,8 @@ from src.step4.strategy_synthesis import (
 )
 
 
-class TestSteps1To4Pipeline(unittest.TestCase):
-    """Verify mathematical accuracy, hygiene guards, and clean importability across Steps 1-4."""
+class TestSteps1To5Pipeline(unittest.TestCase):
+    """Verify mathematical accuracy, hygiene guards, and clean importability across Steps 1-5."""
 
     def test_all_step_run_scripts_import_cleanly_offline(self) -> None:
         modules = [
@@ -71,13 +78,16 @@ class TestSteps1To4Pipeline(unittest.TestCase):
             "step2_competitive_landscape.scripts.run_02_concentration_and_entry_exit",
             "step2_competitive_landscape.scripts.run_03_ep_citations_and_npl_science",
             "step2_competitive_landscape.scripts.run_04_jth_spatial_spillovers",
-            "step3_valuation_and_quadrant.scripts.run_01_grant_lag_and_panel_calibration",
-            "step3_valuation_and_quadrant.scripts.run_02_clarivate_4d_present_score",
-            "step3_valuation_and_quadrant.scripts.run_03_quality_indicators_and_future_score",
-            "step3_valuation_and_quadrant.scripts.run_04_magic_quadrant_and_profiles",
-            "step4_strategic_synthesis.scripts.run_01_theory_metric_and_pest_synthesis",
-            "step4_strategic_synthesis.scripts.run_02_electrolux_shortlist_and_e3value",
-            "step4_strategic_synthesis.scripts.run_03_compile_report_and_deck_scaffold",
+            "step3_present_valuation.scripts.run_01_grant_lag_and_panel_calibration",
+            "step3_present_valuation.scripts.run_02_clarivate_4d_present_score",
+            "step3_present_valuation.scripts.run_03_mature_22_indicators_and_polito_profiles",
+            "step4_future_scoring.scripts.run_01_ex_ante_feature_store",
+            "step4_future_scoring.scripts.run_02_econometric_and_rule_based_future",
+            "step4_future_scoring.scripts.run_03_predictive_ml_and_multimodal",
+            "step4_future_scoring.scripts.run_04_future_synthesis_and_magic_quadrant",
+            "step5_strategic_synthesis.scripts.run_01_theory_metric_and_pest_synthesis",
+            "step5_strategic_synthesis.scripts.run_02_electrolux_shortlist_and_e3value",
+            "step5_strategic_synthesis.scripts.run_03_compile_report_and_deck_scaffold",
         ]
         for mod_name in modules:
             mod = importlib.import_module(mod_name)
@@ -86,7 +96,10 @@ class TestSteps1To4Pipeline(unittest.TestCase):
     def test_configs_and_epab_xml_claim_parsers(self) -> None:
         cfg = load_pipeline_config()
         self.assertEqual(cfg["step1"]["last_complete_year"], 2022)
-        self.assertEqual(load_groups_map(), {})
+        with TemporaryDirectory() as tmp:
+            groups_path = Path(tmp) / "groups.yaml"
+            groups_path.write_text("groups: {}\n", encoding="utf-8")
+            self.assertEqual(load_groups_map(groups_path), {})
 
         self.assertEqual(strip_tags("<p num='0001'>0&le;x&lt;1</p>"), "0≤x<1")
         self.assertEqual(text_in({"en": "<b>Biped</b>", "de": "Zweibeiner"}, "EN"), "Biped")
@@ -296,7 +309,7 @@ class TestSteps1To4Pipeline(unittest.TestCase):
         self.assertEqual(d_stats["median_distance_km"], 0.0)
         self.assertEqual(len(decay_df), 5)
 
-    def test_step3_clarivate_4d_rrf_loo_future_and_magic_quadrant(self) -> None:
+    def test_step3_clarivate_4d_rrf_loo_and_mature_profiles(self) -> None:
         fams = pd.DataFrame(
             {
                 "docdb_family_id": [1, 2, 3],
@@ -371,11 +384,20 @@ class TestSteps1To4Pipeline(unittest.TestCase):
         sens = run_present_score_sensitivity_suite(firms_4d, extras, w, method="rrf")
         self.assertGreaterEqual(len(sens), 8)
 
-        # HJT Originality, Global Recombination Novelty & Future Score -> Magic Quadrant
+        # HJT bias-corrected Originality (shared by Step 3 mature profiles & Step 4 ex-ante features)
         orig_in = pd.DataFrame({"docdb_family_id": [1, 1, 1, 1], "cpc4": ["B25J", "B62D", "G06N", "G05D"]})
         orig = compute_bias_corrected_herfindahl_diversity(orig_in)
         self.assertAlmostEqual(float(orig.loc[1]), 1.0, places=4)  # (4/3) * (1 - 0.25) = 1.0!
 
+    def test_step4_zero_leakage_future_score_and_magic_quadrant(self) -> None:
+        # Zero-Leakage Rule: any ex-post column in the t0 feature set must raise
+        if FORBIDDEN_EX_POST_COLUMNS:
+            leaky_col = sorted(FORBIDDEN_EX_POST_COLUMNS)[0]
+            with self.assertRaises(Exception):
+                assert_zero_leakage(pd.DataFrame({leaky_col: [1.0]}), [leaky_col])
+        assert_zero_leakage(pd.DataFrame({"early_family_size_t0": [1.0]}), ["early_family_size_t0"])
+
+        # Global Recombination Novelty (NR)
         fam_cpc = pd.DataFrame(
             {
                 "docdb_family_id": [1, 1],
@@ -411,7 +433,7 @@ class TestSteps1To4Pipeline(unittest.TestCase):
             )
         )
         ff_all = pd.DataFrame({"docdb_family_id": [1, 2], "firm": ["STARTUP_VIS", "LOCAL"]})
-        fut_sc = compute_company_future_scorecard(
+        econ_scores, _ = compute_company_future_scorecard(
             pat_df,
             ff_all,
             future_window=(2020, 2025),
@@ -420,12 +442,24 @@ class TestSteps1To4Pipeline(unittest.TestCase):
             future_weights={"novelty_recomb": 0.25, "originality_top10": 0.20, "science_closeness": 0.15, "hot_subfield_growth": 0.25, "claim1_breadth_and_legal": 0.15},
             min_recent_families=1,
         )
+        firms_4d = pd.DataFrame(
+            {
+                "volume": [0.55, 0.03, 0.02, 0.02, 0.02],
+                "influence": [1.05, 1.45, 0.90, 0.80, 0.70],
+                "success": [0.72, 0.95, 0.70, 0.65, 0.55],
+                "globalization": [9.5, 12.0, 8.0, 6.0, 4.0],
+            },
+            index=["GIANT", "SPECIALIST", "MID_A", "MID_B", "LOCAL"],
+        )
+        w = {"influence": 0.40, "globalization": 0.25, "success": 0.20, "volume": 0.15}
+        sc_rrf = combine_scores(firms_4d, w, method="rrf")
         pres_df = firms_4d.reset_index().rename(columns={"index": "firm"}).assign(present_score_primary=sc_rrf.values)
-        mq_df, _ = build_magic_quadrant_table(pres_df, fut_sc)
+        future_scores, _ = synthesize_econometric_and_predictive_future(econ_scores, pd.DataFrame())
+        mq_df, _ = build_magic_quadrant_table(pres_df, future_scores)
         q_map = dict(zip(mq_df["firm"], mq_df["quadrant"]))
         self.assertEqual(q_map["STARTUP_VIS"], "Emerging Visionaries (Startup Watchlist)")
 
-    def test_step4_lifecycle_targets_and_e3value_reciprocity(self) -> None:
+    def test_step5_lifecycle_targets_and_e3value_reciprocity(self) -> None:
         diag = diagnose_lifecycle_phase(hh_firm=0.018, entrant_family_share_recent=42.0, sector_recency_r=0.71)
         self.assertIn("Fluid Phase", diag["diagnosed_phase"])
 
@@ -448,7 +482,7 @@ class TestSteps1To4Pipeline(unittest.TestCase):
         self.assertIn("RaaS Pilot", mode_map["BOT_LEADER"])
 
         cfg = load_pipeline_config()
-        e3_df = evaluate_e3value_ecosystem_reciprocity(cfg["step4"]["e3value_scenarios"])
+        e3_df = evaluate_e3value_ecosystem_reciprocity(cfg["step5"]["e3value_scenarios"])
         rec_rows = e3_df[~e3_df["scenario"].str.contains("Counterfactual")]
         trap_rows = e3_df[e3_df["scenario"].str.contains("Counterfactual")]
         self.assertTrue(rec_rows["viable_positive_pi"].all())

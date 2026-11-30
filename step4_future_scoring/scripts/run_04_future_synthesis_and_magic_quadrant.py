@@ -1,13 +1,19 @@
-"""Step 3 — Run 04: 2D Magic Quadrant & Multi-Dimensional Sub-Score Profiles (`T40`, `Lecture 29`).
+"""Step 4 — Run 04: Econometric vs. Predictive Future Synthesis & Gartner 2D Magic Quadrant (`Gate 4`).
 
 Combines:
-- **Horizontal $X$-Axis (*Completeness of Vision*)**: Step 3 Run 03 *ex ante* Future Score.
-- **Vertical $Y$-Axis (*Ability to Execute*)**: Step 3 Run 02 Clarivate 4D Present Value Score.
-- Overlays Step 2's **"Tchibo Anomaly"** upstream component specialists and young robotics startups
-  (`Emerging Visionaries (Startup Watchlist)`), tests Pearson $r$ & Spearman $r_s$ correlation between
-  Vision and Execution (explicitly required by Lecture 29!), and plots sub-dimension heatmaps.
+1. **Horizontal $X$-Axis (*Completeness of Vision — Future Score*, Step 4)**:
+   - Synthesizes **Family A (`Run 02` Econometric & Rule-Based)** and **Family B (`Run 03` Supervised
+     Predictive ML)** company scores, auditing cross-paradigm Spearman concordance $r_s$ and rank gaps.
+2. **Vertical $Y$-Axis (*Ability to Execute — Present Score*, Step 3 `Run 02`)**:
+   - Merges Clarivate 4D Present Value Scores (`present_score_primary` + refinement columns `blocking_share`,
+     `quadrilateral_share`, `ep_states`), Step 2's **"Tchibo Anomaly"** upstream component specialists, and
+     `Emerging Visionaries (Startup Watchlist)`.
+3. **Vision–Execution Correlation & Sub-Dimension Profiles (`Lecture 29` Mandatory Check)**:
+   - Computes Pearson $r$ and Spearman $r_s$ between Present Execution and Future Vision and generates
+     multi-dimensional percentile heatmaps (**Gate 4 Closed**).
 
-Outputs (`step3_valuation_and_quadrant/outputs/run_04_magic_quadrant/<env>/`):
+Outputs (`step4_future_scoring/outputs/run_04_magic_quadrant/<env>/`):
+    - future_paradigm_concordance_table.csv
     - magic_quadrant_master_table.csv
     - fig_04_magic_quadrant_2d.png
     - fig_05_subdimension_profile_heatmap.png
@@ -36,17 +42,21 @@ from src.common.io_helpers import (
     POLITO_COLORS,
     STEP2_DIR,
     STEP3_DIR,
+    STEP4_DIR,
     ensure_step_run_dir,
     load_pipeline_config,
     save_matplotlib_figure,
     write_step_feedback_packet,
 )
-from src.step3.valuation_metrics import build_magic_quadrant_table
+from src.step4.future_scoring import (
+    build_magic_quadrant_table,
+    synthesize_econometric_and_predictive_future,
+)
 
 
 def plot_magic_quadrant(mq_df: pd.DataFrame, mq_stats: dict, out_path: Path) -> str:
     """Plot the official Gartner-oriented 2D Magic Quadrant (`Future` on X, `Present` on Y, `Lecture 29`)."""
-    fig, ax = plt.subplots(figsize=(9.5, 7.0))
+    fig, ax = plt.subplots(figsize=(9.8, 7.0))
     both = mq_df.dropna(subset=["future_score_primary", "present_score_primary"]).copy()
 
     palette = {
@@ -85,8 +95,8 @@ def plot_magic_quadrant(mq_df: pd.DataFrame, mq_stats: dict, out_path: Path) -> 
         if ty is not None:
             ax.axhline(ty, color=POLITO_COLORS["grey"], ls="--", lw=1.1)
 
-    ax.set_xlabel("Completeness of Vision · Future Score (Step 3 Run 03)", fontweight="bold")
-    ax.set_ylabel("Ability to Execute · Present Value Score (Step 3 Run 02)", fontweight="bold")
+    ax.set_xlabel("Completeness of Vision · Future Score (Step 4: Econometric + Predictive ML)", fontweight="bold")
+    ax.set_ylabel("Ability to Execute · Present Value Score (Step 3: Clarivate 4D)", fontweight="bold")
     ax.set_title("Humanoid Robotics — Strategic Magic Quadrant (Electrolux Mandate)", fontsize=12, fontweight="bold")
     ax.grid(alpha=0.25)
     ax.legend(frameon=False, fontsize=8.5, loc="best")
@@ -95,7 +105,7 @@ def plot_magic_quadrant(mq_df: pd.DataFrame, mq_stats: dict, out_path: Path) -> 
 
 
 def plot_subscore_heatmap(mq_df: pd.DataFrame, out_path: Path) -> str:
-    """Plot standardized firm sub-dimension profiles preserving `(Volume, Influence, Success, Glob, Vision)`."""
+    """Plot standardized firm sub-dimension profiles preserving Execution, Econometric Vision & ML Vision."""
     cols = [
         "volume",
         "influence",
@@ -105,118 +115,136 @@ def plot_subscore_heatmap(mq_df: pd.DataFrame, out_path: Path) -> str:
         "novelty_recomb",
         "originality_top10",
         "hot_subfield_growth",
+        "future_score_econometric_primary",
+        "future_score_predictive_primary",
     ]
     both = mq_df.dropna(subset=["present_score_primary"]).copy()
     avail = [c for c in cols if c in both.columns and both[c].notna().any()]
 
-    fig, ax = plt.subplots(figsize=(10.5, max(4.8, 0.35 * max(len(both), 5))))
+    fig, ax = plt.subplots(figsize=(11.2, max(4.8, 0.35 * max(len(both), 5))))
     if not both.empty and avail:
         mat = both.set_index("firm")[avail].astype(float)
-        # Percentile-rank each column across the scored panel for visual comparability `[0, 1]`
         norm_mat = mat.rank(pct=True)
         norm_mat.index = [str(i)[:26] for i in norm_mat.index]
         sns.heatmap(norm_mat, cmap="YlGnBu", annot=True, fmt=".2f", linewidths=0.4, cbar_kws={"label": "Panel Percentile"}, ax=ax)
-        ax.set_title("Firm Multi-Dimensional Sub-Score Profiles (Preserving Fortresses vs. Pioneers)", fontweight="bold")
+        ax.set_title("Firm Sub-Dimension Profiles (Execution + Econometric & Predictive Vision)", fontweight="bold")
     fig.tight_layout()
     return save_matplotlib_figure(fig, out_path)
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Step 3 Run 04: 2D Magic Quadrant & sub-score profiles.")
-    parser.add_argument("--env", default="PROD", choices=["TEST", "PROD"], help="Environment subfolder to read/write.")
+    parser = argparse.ArgumentParser(description="Step 4 Run 04: Future Score synthesis & 2D Magic Quadrant.")
+    parser.add_argument("--env", default="PROD", choices=["TEST", "PROD"], help="Environment subfolder.")
     parser.add_argument("--pipeline-config", default=str(DEFAULT_PIPELINE_CONFIG), help="Path to config/pipeline_config.yaml.")
     args = parser.parse_args()
 
     env = args.env.upper()
     pipe_cfg = load_pipeline_config(args.pipeline_config)
-    thresh_mode = str(pipe_cfg["step3"].get("quadrant_threshold_mode", "median"))
+    s4 = pipe_cfg["step4"]
+    thresh_mode = str(s4.get("quadrant_threshold_mode", "median"))
+    blend_cfg = {str(k): float(v) for k, v in s4.get("consensus_future_blend", {}).items()}
 
-    run02_dir = ensure_step_run_dir(STEP3_DIR, "run_02_present_score", env=env)
-    run03_dir = ensure_step_run_dir(STEP3_DIR, "run_03_future_score", env=env)
-    out_dir = ensure_step_run_dir(STEP3_DIR, "run_04_magic_quadrant", env=env)
+    s3_r2_dir = ensure_step_run_dir(STEP3_DIR, "run_02_present_score", env=env)
+    s4_r2_dir = ensure_step_run_dir(STEP4_DIR, "run_02_econometric_future", env=env)
+    s4_r3_dir = ensure_step_run_dir(STEP4_DIR, "run_03_predictive_ml", env=env)
+    out_dir = ensure_step_run_dir(STEP4_DIR, "run_04_magic_quadrant", env=env)
 
-    pres_path = run02_dir / "clarivate_4d_present_scores.csv"
-    ext_path = run02_dir / "present_score_refinements_extras.csv"
-    fut_path = run03_dir / "company_future_scorecard.csv"
+    pres_path = s3_r2_dir / "clarivate_4d_present_scores.csv"
+    ext_path = s3_r2_dir / "present_score_refinements_extras.csv"
+    econ_path = s4_r2_dir / "company_econometric_and_rule_future_scorecard.csv"
+    pred_path = s4_r3_dir / "company_predictive_future_scorecard.csv"
 
-    if not pres_path.exists() or not fut_path.exists():
+    if not pres_path.is_file() or not econ_path.is_file():
         raise FileNotFoundError(
-            f"Missing {pres_path} or {fut_path}. Run `make step3-run02 ENV={env}` and `make step3-run03 ENV={env}` first."
+            f"Missing upstream Present Score ({pres_path}) or Family A Future Score ({econ_path}). "
+            f"Run Step 3 Run 02 and Step 4 Run 02-03 first!"
         )
 
     pres_df = pd.read_csv(pres_path)
-    if ext_path.exists():
+    if ext_path.is_file():
         ext_df = pd.read_csv(ext_path)
         pres_df = pres_df.merge(ext_df, on="firm", how="left")
-    fut_df = pd.read_csv(fut_path)
+
+    econ_df = pd.read_csv(econ_path)
+    try:
+        pred_df = pd.read_csv(pred_path)
+    except (FileNotFoundError, pd.errors.EmptyDataError):
+        pred_df = pd.DataFrame()
+
+    fut_synth_df, conc_stats = synthesize_econometric_and_predictive_future(
+        econ_df, pred_df, blend_weights=blend_cfg
+    )
 
     mq_df, mq_stats = build_magic_quadrant_table(
         pres_df,
-        fut_df,
+        fut_synth_df,
         present_col="present_score_primary",
         future_col="future_score_primary",
         threshold_mode=thresh_mode,
     )
 
-    # Overlay Step 2 "Tchibo Anomaly" specialist flags if Step 2 Run 03 was executed!
+    # Overlay Step 2 Run 03 "Tchibo Anomaly" upstream component specialists if available
     tch_path = ensure_step_run_dir(STEP2_DIR, "run_03_citations_npl", env=env) / "tchibo_anomaly_upstream_specialists.csv"
-    if tch_path.exists():
+    if tch_path.is_file():
         tch_df = pd.read_csv(tch_path)
-        tch_set = set(tch_df["firm"].astype(str)) if "firm" in tch_df.columns else set()
-        mq_df["is_tchibo_specialist"] = mq_df["firm"].astype(str).isin(tch_set)
+        tch_firms = set(tch_df["firm"].astype(str)) if "firm" in tch_df.columns else set()
+        mq_df["is_tchibo_specialist"] = mq_df["firm"].astype(str).isin(tch_firms)
     else:
         mq_df["is_tchibo_specialist"] = False
 
+    conc_out = out_dir / "future_paradigm_concordance_table.csv"
     mq_out = out_dir / "magic_quadrant_master_table.csv"
+    fut_synth_df.to_csv(conc_out, index=False)
     mq_df.to_csv(mq_out, index=False)
 
     fig4_rel = plot_magic_quadrant(mq_df, mq_stats, out_dir / "fig_04_magic_quadrant_2d.png")
     fig5_rel = plot_subscore_heatmap(mq_df, out_dir / "fig_05_subdimension_profile_heatmap.png")
 
-    quad_summary = mq_df["quadrant"].value_counts().reset_index()
-    quad_summary.columns = ["quadrant", "firms"]
-
-    display_cols = [
+    q_counts = mq_df["quadrant"].value_counts().to_dict()
+    summary_cols = [
         c
-        for c in [
+        for c in (
             "firm",
             "quadrant",
             "present_score_primary",
+            "future_score_econometric_primary",
+            "future_score_predictive_primary",
             "future_score_primary",
-            "blocking_share",
-            "hot_subfield_growth",
             "is_tchibo_specialist",
-        ]
+            "blocking_share",
+            "quadrilateral_share",
+        )
         if c in mq_df.columns
     ]
 
     write_step_feedback_packet(
-        STEP3_DIR,
+        STEP4_DIR,
         out_dir,
-        run_id=f"STEP3-RUN04-{env}",
-        script="step3_valuation_and_quadrant/scripts/run_04_magic_quadrant_and_profiles.py",
+        run_id=f"STEP4-RUN04-{env}",
+        script="step4_future_scoring/scripts/run_04_future_synthesis_and_magic_quadrant.py",
         env=env,
-        parameters={"threshold_mode": thresh_mode},
+        parameters={
+            "threshold_mode": thresh_mode,
+            "consensus_future_blend": blend_cfg,
+        },
         metrics={
+            **conc_stats,
             **mq_stats,
-            "total_firms_mapped": len(mq_df),
-            "visionaries_and_emerging_startups": int(
-                mq_df["quadrant"].isin(["Visionaries", "Emerging Visionaries (Startup Watchlist)"]).sum()
-            ),
+            "quadrant_counts": q_counts,
         },
         artifacts=[
+            str(conc_out.relative_to(PROJECT_ROOT)),
             str(mq_out.relative_to(PROJECT_ROOT)),
             fig4_rel,
             fig5_rel,
         ],
         tables=[
-            ("Magic Quadrant Distribution", quad_summary, 10),
-            ("Magic Quadrant Master Leaderboard & Sub-Scores", mq_df[display_cols], 30),
+            ("Humanoid Robotics Strategic Magic Quadrant Master Table", mq_df[summary_cols], 35),
         ],
         decision_questions=[
-            "Examine `vision_execution_spearman_r`: explain in managerial terms why Present and Future Scores correlate or diverge (`Lecture 29` deck rule).",
-            "Review `Visionaries` and `Emerging Visionaries (Startup Watchlist)` alongside `is_tchibo_specialist` firms for Electrolux H1/H2 targeting.",
-            "Sign off Gate 3 in `PROGRESS_BOARD.md` and proceed to Step 4 (`make step4-run01 ENV=PROD`).",
+            "Inspect `concordance_spearman_r`: where do Econometric/Rule-Based and Supervised ML Future Scores agree vs. diverge?",
+            "Examine `vision_execution_spearman_r`: explain managerially why legacy Challengers lag on Vision while agile Visionaries lead.",
+            "Sign off Gate 4 and proceed to Step 5 (`make step5-run01 ENV=PROD`) for Strategic Synthesis & Electrolux AB Mandate.",
         ],
         report_filename=f"run_04_{env.lower()}_report.md",
     )

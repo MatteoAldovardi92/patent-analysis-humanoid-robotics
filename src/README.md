@@ -1,6 +1,6 @@
 # Source Modules (`src/`)
 
-This package starts clean for the greenfield **Step 0 $\to$ Step 4** rebuild on the **EPO Technology Intelligence Platform (TIP)**.
+This package starts clean for the greenfield **Step 0 $\to$ Step 5** rebuild (`step3/` Present Valuation, `step4/` Future Scoring & Magic Quadrant, `step5/` Strategic Synthesis) on the **EPO Technology Intelligence Platform (TIP)**.
 
 ## Implementation Rules
 

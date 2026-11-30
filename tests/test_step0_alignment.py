@@ -42,10 +42,13 @@ class TestStep0Alignment(unittest.TestCase):
             "step0_sector_delimitation",
             "step1_macro_landscape",
             "step2_competitive_landscape",
-            "step3_valuation_and_quadrant",
-            "step4_strategic_synthesis",
+            "step3_present_valuation",
+            "step4_future_scoring",
+            "step5_strategic_synthesis",
         ):
             self.assertTrue((root / step_dir / "README.md").is_file(), f"Missing README in {step_dir}")
+        for legacy_dir in ("step3_valuation_and_quadrant", "step4_strategic_synthesis"):
+            self.assertFalse((root / legacy_dir).exists(), f"Legacy pre-split folder still present: {legacy_dir}")
         self.assertFalse((root / "exploration").exists())
         self.assertFalse((root / "outputs").exists())
 

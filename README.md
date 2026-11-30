@@ -7,7 +7,7 @@
 
 Empirical patent landscaping, competitive network intelligence, and strategic IP portfolio valuation in **Humanoid Robotics, Bipedal Locomotion & Dexterous Manipulation**, developed for **Electrolux AB** (*Innovation Management & Patent Intelligence*, M.Sc. in Data Science & Engineering, Politecnico di Torino, A.Y. 2026/27).
 
-> **Project Status (`2026-11-16`):** Clean greenfield restart from **Step 0**. All analysis pipelines are built directly on the **EPO Technology Intelligence Platform (TIP)** (`PatstatClient` SQLAlchemy ORM + `EPABClient`) following the course tutorial workflow (`Step 0` through `Step 4`).
+> **Project Status:** Steps 0–2 are complete. Steps 3–5 are implemented and pending empirical execution on the EPO Technology Intelligence Platform (TIP) and local Python.
 
 ---
 
@@ -27,15 +27,16 @@ Empirical patent landscaping, competitive network intelligence, and strategic IP
 
 ---
 
-## 2. Five-Step Course Methodology (EPO TIP `PATSTAT` & `EPAB`)
+## 2. Project Pipeline (EPO TIP `PATSTAT` & `EPAB`)
 
 | Step | Core Analytical Scope | Key Methods & Data Sources |
 | :--- | :--- | :--- |
 | **Step 0: Sector Delimitation** | Programmatic CPC verification (`CPCTitleListYYYYMM.zip`) + two-pronged retrieval (`Query A` tiered CPC/keywords with `.outerjoin` family propagation vs. `Query B` `BM25Okapi` & `graziasveva93/sbert-adapt-ub` `384`-dim similarity + Semantic Residual) + `100`-DOCDB-family manual P/R/$F_1$ audit. | `PatstatClient` (`TEST` $\to$ `PROD`), `TLS201`, `TLS202`, `TLS203`, `TLS224`. |
 | **Step 1: Macro Landscape & NLP** | Dual-unit (`docdb_family_id` & `appln_id`) growth vs. PATSTAT baseline (`ipr_type = 'PI'`, `LAST_COMPLETE_YEAR = YEAR_MAX - 3`), WIPO Innovation Maturity Matrix ($R$ vs. $\log_{10} \sum w_i$), fractional CPC & WIPO-35/5 mixes, IP5 vs. R&D geography, `EPABClient` full text, and `BERTopic` (`UMAP(..., random_state=42)` + `c-TF-IDF` without `min_df`). | `TLS201`, `TLS224`, `TLS230`, `TLS901`, `TLS206`, `TLS207`, `EPABClient`. |
 | **Step 2: Competitive Landscape & Spillovers** | Corporate applicant harmonization (`psn_name`, `cleanco`, regex `GROUPS`), 6 concentration metrics ($CR_4$, $HH$, $1/HH$, $CV$, Gini, Lotka $L$), *de alio* vs. *de novo* entry/exit, `EP`-only `APP` vs. `SEA` citation graph (`TLS215` $X/Y/A/I$), `TLS214` NPL science lag, and JTH (1993) NUTS-3 spatial spillovers (`EPSG:3035`, `.representative_point()`, 5 distance bands). | `TLS206`, `TLS207`, `TLS211`, `TLS212`, `TLS214`, `TLS215`, Eurostat `NUTS 2021`. |
-| **Step 3: Valuation & Magic Quadrant** | Empirical grant-lag `WINDOW`, Clarivate 4D Present Value Score (**Volume**, 5-yr `TLS228` + `X\|I` **Influence**, non-`WO`/non-`T` **Success**, `TLS231` `PGFP`/`PG25` `NON-PAYMENT` **Globalization**) under Ratio-to-Mean and Reciprocal Rank Fusion (`RRF`) + Leave-One-Out (`LOO`) Spearman $r_s$ audit, 22 Quality Indicators (incl. Claim 1 breadth & SMOG/CLI), Future Score, and 2D Magic Quadrant. | `TLS201`, `TLS215`, `TLS228`, `TLS231`, `EPAB.claims`. |
-| **Step 4: Strategic Synthesis** | Synthesize empirical metrics via Abernathy–Utterback, Henderson–Clark, Teece (PFI), Rogers / Moore's Chasm, March Ambidexterity, PEST, and $e^3\text{value}$ into Electrolux H1/H2 M&A, CVC, JV, and FTO recommendations. | Step 1–3 empirical outputs & course theory frameworks. |
+| **Step 3: Present Valuation** | Empirical grant-lag window, Clarivate 4D Present Value Score with Ratio-to-Mean, Reciprocal Rank Fusion and Leave-One-Out sensitivity, plus mature patent quality profiles. | `TLS201`, `TLS215`, `TLS228`, `TLS231`, `EPAB.claims`. |
+| **Step 4: Future Scoring & Magic Quadrant** | Build ex-ante features, compare econometric and predictive Future Scores, then combine Future Score (vision) with Step 3's Present Score (execution) in Run 04. | PATSTAT, Step 1 text artifacts and Step 3 Present Scores. |
+| **Step 5: Strategic Synthesis** | Use Step 4's Magic Quadrant and upstream evidence for the Electrolux H1/H2 shortlist, PEST assessment, $e^3\text{value}$ analysis and report and deck scaffolds. | Steps 0–4 empirical outputs and course theory frameworks. |
 
 ---
 
@@ -47,10 +48,11 @@ Empirical patent landscaping, competitive network intelligence, and strategic IP
 | Path | Role |
 | :--- | :--- |
 | `step0_sector_delimitation/` | **Step 0** (`5` sequential runs): CPC verification, PATSTAT scoping, Query A, Query B (`sbert-adapt-ub`) & semantic residual, 100-family audit & freeze (`scripts/`, `outputs/`, `reports/`). |
-| `step1_macro_landscape/` | **Step 1** (`4` sequential runs): Temporal baseline, technology mix / Maturity Matrix, IP5 vs. R&D geography, `EPABClient` + `BERTopic`. |
+| `step1_macro_landscape/` | **Step 1** (`5` sequential runs): Temporal baseline, technology mix / Maturity Matrix, IP5 vs. R&D geography, `EPABClient` + `BERTopic`, visual atlas. |
 | `step2_competitive_landscape/` | **Step 2** (`4` sequential runs): Entity harmonization (`GROUPS`), concentration & entry/exit, `EP` citation graph & `TLS214` NPL, JTH (1993) NUTS-3 spillovers. |
-| `step3_valuation_and_quadrant/` | **Step 3** (`4` sequential runs): Grant-lag `WINDOW`, Clarivate 4D (`mean` & `rrf` + LOO), 22 indicators / Claim-1 breadth & Future Score, 2D Magic Quadrant. |
-| `step4_strategic_synthesis/` | **Step 4** (`3` sequential runs): Theory-to-metric synthesis & PEST, Electrolux H1/H2 target shortlist & $e^3\text{value}$, Executive Report & Slides. |
+| [`step3_present_valuation/`](step3_present_valuation/) | **Step 3** (`3` runs): Grant-lag calibration, Clarivate 4D and mature patent profiles. |
+| [`step4_future_scoring/`](step4_future_scoring/) | **Step 4** (`4` runs): Ex-ante feature store, econometric and predictive scores, and Magic Quadrant. |
+| [`step5_strategic_synthesis/`](step5_strategic_synthesis/) | **Step 5** (`3` runs): Theory-to-metric synthesis and PEST, Electrolux shortlist and $e^3\text{value}$, executive report and deck scaffolds. |
 | `config/` | Shared verified configs (`sector_config.yaml`, `focal_patents.yaml`, `cpc_taxonomy_verified.yaml`). |
 | `src/` | Shared Python library modules (`src/step0/`, etc.) aligned with EPO TIP (`PatstatClient`, `EPABClient`). |
 | `tests/` | Automated unit tests (`unittest` / `pytest`). |

@@ -5,7 +5,7 @@ set -euo pipefail
 # Respects .gitignore (never force-adds bulk PATSTAT CSV/Parquet/NPY extracts).
 #
 # Usage:
-#   ./scripts/commit_results.sh <step0|step1|step2|step3|step4|all> [commit message]
+#   ./scripts/commit_results.sh <step0|step1|step2|step3|step4|step5|all> [commit message]
 
 usage() {
   cat <<'EOF'
@@ -15,9 +15,10 @@ Targets:
   step0   Stage & commit step0_sector_delimitation/{outputs,reports}
   step1   Stage & commit step1_macro_landscape/{outputs,reports}
   step2   Stage & commit step2_competitive_landscape/{outputs,reports}
-  step3   Stage & commit step3_valuation_and_quadrant/{outputs,reports}
-  step4   Stage & commit step4_strategic_synthesis/{outputs,reports}
-  all     Stage & commit outputs & reports across steps 0-4
+  step3   Stage & commit step3_present_valuation/{outputs,reports}
+  step4   Stage & commit step4_future_scoring/{outputs,reports}
+  step5   Stage & commit step5_strategic_synthesis/{outputs,reports}
+  all     Stage & commit outputs & reports across steps 0-5
 
 Note: This script NEVER runs `git push`. Use your Git GUI to push when ready.
 EOF
@@ -51,22 +52,27 @@ case "$TARGET" in
     DEFAULT_MSG="chore(step2): commit competitive landscape results, figures, and reports"
     ;;
   step3)
-    PATHS=("step3_valuation_and_quadrant/outputs" "step3_valuation_and_quadrant/reports")
-    DEFAULT_MSG="chore(step3): commit valuation and magic quadrant results, figures, and reports"
+    PATHS=("step3_present_valuation/outputs" "step3_present_valuation/reports")
+    DEFAULT_MSG="chore(step3): commit present valuation results, figures, and reports"
     ;;
   step4)
-    PATHS=("step4_strategic_synthesis/outputs" "step4_strategic_synthesis/reports")
-    DEFAULT_MSG="chore(step4): commit strategic synthesis results, figures, and reports"
+    PATHS=("step4_future_scoring/outputs" "step4_future_scoring/reports")
+    DEFAULT_MSG="chore(step4): commit future scoring and magic quadrant results, figures, and reports"
+    ;;
+  step5)
+    PATHS=("step5_strategic_synthesis/outputs" "step5_strategic_synthesis/reports")
+    DEFAULT_MSG="chore(step5): commit strategic synthesis results, figures, and reports"
     ;;
   all)
     PATHS=(
       "step0_sector_delimitation/outputs" "step0_sector_delimitation/reports"
       "step1_macro_landscape/outputs" "step1_macro_landscape/reports"
       "step2_competitive_landscape/outputs" "step2_competitive_landscape/reports"
-      "step3_valuation_and_quadrant/outputs" "step3_valuation_and_quadrant/reports"
-      "step4_strategic_synthesis/outputs" "step4_strategic_synthesis/reports"
+      "step3_present_valuation/outputs" "step3_present_valuation/reports"
+      "step4_future_scoring/outputs" "step4_future_scoring/reports"
+      "step5_strategic_synthesis/outputs" "step5_strategic_synthesis/reports"
     )
-    DEFAULT_MSG="chore(pipeline): commit updated results, figures, and reports across steps 0-4"
+    DEFAULT_MSG="chore(pipeline): commit updated results, figures, and reports across steps 0-5"
     ;;
   *)
     echo "Error: unknown target '$TARGET'." >&2

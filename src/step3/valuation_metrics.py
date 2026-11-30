@@ -1,24 +1,20 @@
-"""Pure analytical & PATSTAT/EPAB functions for Step 3 (Portfolio Valuation & Magic Quadrant).
+"""Pure analytical & PATSTAT/EPAB functions for Step 3 (Present Portfolio Valuation & Mature 22 Indicators).
 
 Grounded in:
-- Official Tutorial 4 (`40_present_value_score.ipynb` / `T40`): Clarivate 4D Present Value Score
+- Official Tutorial 4 (`40_present_value_score.ipynb` / `T40` / Lecture 23): Clarivate 4D Present Value Score
   (`Volume`, `Influence`, `Success`, `Globalization`), Ratio-to-Mean vs. Reciprocal Rank Fusion (`RRF`),
   `TLS228` 5-year cohort-normalized citations, `TLS215` top-10% `X|I` blocking patents, `TLS231` `PGFP`/`VSFP`/`PG25`
   `NON-PAYMENT` validations, and Leave-One-Out (`LOO`) Spearman $r_s$ robustness auditing.
-- Lecture 22 (`TH-B` / `IM_Theory_5_Patent_valuation.pdf`): 22 Patent Quality Indicators, Claim 1 word-length
+- Lecture 22 (`TH-B` / `IM_Theory_5_Patent_valuation.pdf`): Mature 22 Patent Quality Indicators, Claim 1 word-length
   breadth (shorter = broader under All-Elements Rule), SMOG & Coleman-Liau readability, and PoliTo-Leonardo
-  $(S_{\\text{Tech}}, S_{\\text{Legal}}, S_{\\text{Econ}})$ sub-score preservation.
-- Lecture 29 (`29-2026-11-23-predicting-future-value.qmd`): Rule-based *ex ante* Future Score (*Completeness of Vision*
-  $X$-axis: Recombination Novelty `NR`, OECD Bias-Corrected Originality, Closeness to Science, Hot Subfield Growth)
-  tailored to nascent Humanoid Robotics, plus 2D Magic Quadrant construction.
+  $(S_{\\text{Tech}}, S_{\\text{Legal}}, S_{\\text{Econ}})$ sub-score preservation (*Legal Fortresses* vs. *R&D Pioneers*).
 """
 
 from __future__ import annotations
 
-from itertools import combinations
 import math
 import re
-from typing import Any, Iterable, Sequence
+from typing import Any, Sequence
 
 import numpy as np
 import pandas as pd
@@ -78,7 +74,6 @@ def compute_grant_lag_and_completeness_curve(
         )
     curve_df = pd.DataFrame(rows).sort_values("priority_year").reset_index(drop=True)
 
-    # Suggest empirical `y_end`: latest year >= 2015 with `fwd5_complete_pct >= 75%` (and before steep EP grant drop)
     mature = curve_df[(curve_df["priority_year"].between(2008, 2016)) & curve_df["ep_grant_rate_pct"].notna()]
     plateau = float(mature["ep_grant_rate_pct"].median()) if not mature.empty else 60.0
     eligible = curve_df[
@@ -127,7 +122,7 @@ def evaluate_panel_gates(
 
     top_firms = win_counts[win_counts >= chosen_min_families].head(max_scored_firms).index.tolist()
 
-    # Young Startup / Emerging Challenger Watchlist: < chosen_min_families in Present Window, but >= min_recent_families in Future Window!
+    # Young Startup / Emerging Challenger Watchlist: < chosen_min_families in Present Window, >= min_recent_families in Future Window
     in_fut = ff[ff["priority_year"].between(future_window[0], future_window[1])]
     fut_counts = in_fut.groupby("firm")["docdb_family_id"].nunique().sort_values(ascending=False)
     first_yr = ff.groupby("firm")["priority_year"].min()
@@ -356,7 +351,7 @@ def run_present_score_sensitivity_suite(
 
 
 # ---------------------------------------------------------------------------
-# 3. Step 3 Run 03: 22 Quality Indicators, Claim 1 Breadth & Future Score
+# 3. Step 3 Run 03: Mature 22 Patent Quality Indicators & PoliTo-Leonardo Profiles
 # ---------------------------------------------------------------------------
 
 
@@ -405,7 +400,7 @@ def compute_legal_claim_indicators(raw_claims: Any, language: str = "EN") -> dic
     return {
         "n_claims": int(n_claims),
         "claim_1_words": int(c1_words),
-        "claim_1_breadth_inv": round(100.0 / max(int(c1_words), 15), 4),  # Shorter Claim 1 => higher breadth!
+        "claim_1_breadth_inv": round(100.0 / max(int(c1_words), 15), 4),  # Shorter Claim 1 => broader scope!
         "smog_index": round(float(smog), 3),
         "coleman_liau_index": round(float(cli), 3),
     }
@@ -417,7 +412,7 @@ def compute_bias_corrected_herfindahl_diversity(
     id_col: str = "docdb_family_id",
     class_col: str = "cpc4",
 ) -> pd.Series:
-    """OECD / Hall-Jaffe-Trajtenberg bias-corrected Originality or Generality (`Lecture 22 & 29`):
+    """OECD / Hall-Jaffe-Trajtenberg bias-corrected Originality ($T_8$) or Generality ($T_7$, Lecture 22 & 29):
 
     $$D_i^{\\text{corr}} = \\frac{N_i}{N_i - 1}\\left(1 - \\sum_j s_{ij}^2\\right)$$
     """
@@ -438,45 +433,12 @@ def compute_bias_corrected_herfindahl_diversity(
     return pd.Series(np.clip(corr, 0.0, 1.0), index=agg.index).round(4)
 
 
-def extract_family_cpc_main_group_pairs(fam_cpc_df: pd.DataFrame) -> pd.DataFrame:
-    """Generate unordered pairs `(cpc_a, cpc_b)` of distinct CPC main groups per family (`Lecture 29`)."""
-    if fam_cpc_df.empty:
-        return pd.DataFrame(columns=["docdb_family_id", "priority_year", "cpc_a", "cpc_b"])
-
-    df = fam_cpc_df.copy()
-    df["mg"] = df["cpc_class_symbol"].astype(str).str.replace(" ", "", regex=False).str.split("/").str[0]
-    pair_rows: list[dict[str, Any]] = []
-
-    for (fid, yr), grp in df.groupby(["docdb_family_id", "priority_year"]):
-        mgs = sorted(set(m for m in grp["mg"] if m))
-        if len(mgs) < 2:
-            continue
-        for a, b in combinations(mgs, 2):
-            pair_rows.append({"docdb_family_id": int(fid), "priority_year": int(yr), "cpc_a": a, "cpc_b": b})
-    return pd.DataFrame(pair_rows)
-
-
-def flag_novel_recombinations(
-    family_pairs_df: pd.DataFrame,
-    global_first_year_df: pd.DataFrame,
-    *,
-    burn_in_year: int = 2005,
-) -> pd.Series:
-    """Flag families introducing a CPC main-group pair in its **global PATSTAT first year** (`NR`, Lecture 29)."""
-    if family_pairs_df.empty or global_first_year_df.empty:
-        return pd.Series(dtype=int)
-
-    merged = family_pairs_df.merge(global_first_year_df, on=["cpc_a", "cpc_b"], how="left")
-    merged["is_novel_pair"] = (
-        merged["global_first_year"].notna()
-        & (merged["priority_year"] >= burn_in_year)
-        & (merged["priority_year"] <= merged["global_first_year"])
-    ).astype(int)
-    return merged.groupby("docdb_family_id")["is_novel_pair"].max()
-
-
 def compute_polito_leonardo_subscores(patent_df: pd.DataFrame) -> pd.DataFrame:
-    """Compute PoliTo-Leonardo $(S_{\\text{Tech}}, S_{\\text{Legal}}, S_{\\text{Econ}})$ `[0, 100]` profiles (`Lecture 22`)."""
+    """Compute Mature PoliTo-Leonardo $(S_{\\text{Tech}}, S_{\\text{Legal}}, S_{\\text{Econ}})$ `[0, 100]` profiles (`Lecture 22`).
+
+    Also assigns each patent's strategic profile (`Legal Fortress`, `R&D Pioneer`, `Commercial Blockbuster`,
+    or `Balanced Core`) so equal composite totals with opposite value mechanisms are never conflated!
+    """
     df = patent_df.copy()
 
     def _pct_rank_cols(cols: list[str]) -> pd.Series:
@@ -486,161 +448,26 @@ def compute_polito_leonardo_subscores(patent_df: pd.DataFrame) -> pd.DataFrame:
         pcts = pd.DataFrame({c: df[c].rank(pct=True) * 100.0 for c in avail})
         return pcts.mean(axis=1).fillna(50.0).round(2)
 
-    df["S_Tech"] = _pct_rank_cols(["n_inventors", "n_cpc4", "originality", "novel_recomb", "n_npl_cites", "fwd5_norm"])
-    df["S_Legal"] = _pct_rank_cols(["is_granted", "claim_1_breadth_inv", "n_claims", "no_xy_vulnerability"])
-    df["S_Econ"] = _pct_rank_cols(["docdb_family_size", "is_pct", "n_co_applicants"])
+    df["S_Tech"] = _pct_rank_cols(
+        ["n_inventors", "n_cpc4", "originality", "generality", "n_npl_cites", "fwd5_norm", "top1pct_breakthrough", "novel_recomb"]
+    )
+    df["S_Legal"] = _pct_rank_cols(
+        ["is_granted", "family_success", "claim_1_breadth_inv", "n_claims", "no_xy_vulnerability", "blocking"]
+    )
+    df["S_Econ"] = _pct_rank_cols(
+        ["docdb_family_size", "national_offices", "ep_states", "max_renewal_year", "quadrilateral", "is_pct", "n_co_applicants"]
+    )
     df["PoliTo_Composite"] = ((df["S_Tech"] + df["S_Legal"] + df["S_Econ"]) / 3.0).round(2)
+
+    def _classify_archetype(row: pd.Series) -> str:
+        t, leg, ec = float(row["S_Tech"]), float(row["S_Legal"]), float(row["S_Econ"])
+        if leg >= 65.0 and (leg - t) >= 12.0:
+            return "Legal Fortress"
+        if t >= 65.0 and (t - leg) >= 12.0:
+            return "R&D Pioneer"
+        if ec >= 75.0 and leg >= 60.0 and t >= 60.0:
+            return "Commercial Blockbuster"
+        return "Balanced Core"
+
+    df["patent_archetype"] = df.apply(_classify_archetype, axis=1)
     return df
-
-
-def compute_company_future_scorecard(
-    patent_ex_ante_df: pd.DataFrame,
-    fam_firm_all_df: pd.DataFrame,
-    *,
-    future_window: tuple[int, int],
-    prior_window: tuple[int, int],
-    hot_subfields: Sequence[str],
-    future_weights: dict[str, float],
-    min_recent_families: int = 5,
-    method: str = "rrf",
-) -> pd.DataFrame:
-    """Build Lecture 29's *ex ante* Rule-Based Company Future Scorecard (*Completeness of Vision*, $X$-axis).
-
-    Strictly uses ONLY *ex ante* observables available at filing/publication (`Zero-Leakage Rule`!).
-    """
-    merged = fam_firm_all_df.merge(patent_ex_ante_df, on="docdb_family_id", how="inner")
-    rec = merged[merged["priority_year"].between(future_window[0], future_window[1])].copy()
-    pri = merged[merged["priority_year"].between(prior_window[0], prior_window[1])].copy()
-
-    if rec.empty:
-        return pd.DataFrame()
-
-    # Cohort top-10% originality flag inside recent window (`Lecture 29`)
-    orig_q90 = rec.groupby("priority_year")["originality"].transform(lambda s: s.quantile(0.90))
-    rec["very_original"] = ((rec["originality"] >= orig_q90) & (rec["originality"] > 0)).astype(float)
-    rec["close_to_science"] = (rec["n_npl_cites"].fillna(0) > 0).astype(float)
-
-    # Hot subfield growth (`Families_{recent, hot} / max(Families_{prior, hot}, 1)`)
-    hot_set = set(hot_subfields)
-    if hot_set and "cpc4" in rec.columns:
-        rec_hot = rec[rec["cpc4"].isin(hot_set)].groupby("firm")["docdb_family_id"].nunique()
-        pri_hot = pri[pri["cpc4"].isin(hot_set)].groupby("firm")["docdb_family_id"].nunique()
-    else:
-        rec_hot = rec.groupby("firm")["docdb_family_id"].nunique()
-        pri_hot = pri.groupby("firm")["docdb_family_id"].nunique()
-
-    firm_rec_n = rec.groupby("firm")["docdb_family_id"].nunique()
-    eligible_firms = firm_rec_n[firm_rec_n >= min_recent_families].index.tolist()
-    if not eligible_firms:
-        eligible_firms = firm_rec_n.head(15).index.tolist()
-
-    agg = (
-        rec[rec["firm"].isin(eligible_firms)]
-        .groupby("firm")
-        .agg(
-            recent_families=("docdb_family_id", "nunique"),
-            novelty_share=("novel_recomb", "mean"),
-            originality_top10_share=("very_original", "mean"),
-            science_share=("close_to_science", "mean"),
-            claim1_breadth_mean=("claim_1_breadth_inv", "mean"),
-            xy_search_share=("has_xy_search", "mean"),
-            S_Tech_mean=("S_Tech", "mean"),
-            S_Legal_mean=("S_Legal", "mean"),
-            S_Econ_mean=("S_Econ", "mean"),
-        )
-    )
-
-    # Ratio-to-Mean normalization (`Lecture 29`: Ratio = share(f) / avg_share; inverted for negative X/Y!)
-    def _ratio_to_mean(s: pd.Series) -> pd.Series:
-        s_fill = s.fillna(s.mean() if s.notna().any() else 0.0)
-        m = float(s_fill.mean())
-        return (s_fill / m) if m > 0 else pd.Series(1.0, index=s.index)
-
-    scorecard = pd.DataFrame(index=agg.index)
-    scorecard["recent_families"] = agg["recent_families"].astype(int)
-    scorecard["novelty_recomb"] = _ratio_to_mean(agg["novelty_share"]).round(3)
-    scorecard["originality_top10"] = _ratio_to_mean(agg["originality_top10_share"]).round(3)
-    scorecard["science_closeness"] = _ratio_to_mean(agg["science_share"]).round(3)
-
-    r_h = rec_hot.reindex(agg.index).fillna(0.0)
-    p_h = pri_hot.reindex(agg.index).fillna(0.0)
-    # Smoothed growth ratio `(recent + 1) / (prior + 1)` so 0-prior startups do not divide by zero!
-    scorecard["hot_subfield_growth"] = ((r_h + 1.0) / (p_h + 1.0)).round(3)
-
-    breadth_ratio = _ratio_to_mean(agg["claim1_breadth_mean"])
-    xy_s = agg["xy_search_share"].fillna(agg["xy_search_share"].mean() if agg["xy_search_share"].notna().any() else 0.0)
-    xy_mean = float(xy_s.mean())
-    few_xy_inv = (xy_mean / xy_s.clip(lower=0.05)) if xy_mean > 0 else pd.Series(1.0, index=agg.index)
-    scorecard["claim1_breadth_and_legal"] = (0.5 * breadth_ratio + 0.5 * _ratio_to_mean(few_xy_inv)).round(3)
-
-    scorecard["S_Tech_mean"] = agg["S_Tech_mean"].round(2)
-    scorecard["S_Legal_mean"] = agg["S_Legal_mean"].round(2)
-    scorecard["S_Econ_mean"] = agg["S_Econ_mean"].round(2)
-
-    scorecard["future_score_mean"] = combine_scores(scorecard, future_weights, method="mean")
-    scorecard["future_score_rrf"] = combine_scores(scorecard, future_weights, method="rrf")
-    scorecard["future_score_primary"] = (
-        scorecard["future_score_rrf"] if method == "rrf" else scorecard["future_score_mean"]
-    )
-    return scorecard.sort_values("future_score_primary", ascending=False).reset_index()
-
-
-# ---------------------------------------------------------------------------
-# 4. Step 3 Run 04: 2D Magic Quadrant Construction (`Lecture 29`)
-# ---------------------------------------------------------------------------
-
-
-def build_magic_quadrant_table(
-    present_df: pd.DataFrame,
-    future_df: pd.DataFrame,
-    *,
-    present_col: str = "present_score_primary",
-    future_col: str = "future_score_primary",
-    threshold_mode: str = "median",
-) -> tuple[pd.DataFrame, dict[str, float | None]]:
-    """Combine Future Score ($X$-axis: Vision) & Present Score ($Y$-axis: Execution) into the Magic Quadrant.
-
-    Also retains high-vision young startups lacking mature `present_window` portfolios as
-    `Emerging Visionaries (Startup Watchlist)`!
-    """
-    merged = pd.merge(present_df, future_df, on="firm", how="outer")
-    both = merged.dropna(subset=[present_col, future_col]).copy()
-
-    if not both.empty:
-        tau_x = float(both[future_col].median()) if threshold_mode == "median" else 70.0
-        tau_y = float(both[present_col].median()) if threshold_mode == "median" else 70.0
-        if len(both) >= 3:
-            r_p, _ = stats.pearsonr(both[future_col], both[present_col])
-            r_s, p_s = stats.spearmanr(both[future_col], both[present_col])
-        else:
-            r_p, r_s, p_s = np.nan, np.nan, np.nan
-    else:
-        tau_x = float(future_df[future_col].median()) if not future_df.empty else 70.0
-        tau_y = float(present_df[present_col].median()) if not present_df.empty else 70.0
-        r_p, r_s, p_s = np.nan, np.nan, np.nan
-
-    def _assign_quadrant(row: pd.Series) -> str:
-        x = row.get(future_col)
-        y = row.get(present_col)
-        if pd.notna(x) and pd.notna(y):
-            if x >= tau_x and y >= tau_y:
-                return "Leaders"
-            if x >= tau_x and y < tau_y:
-                return "Visionaries"
-            if x < tau_x and y >= tau_y:
-                return "Challengers"
-            return "Niche Players"
-        if pd.notna(x) and pd.isna(y):
-            return "Emerging Visionaries (Startup Watchlist)" if x >= tau_x else "Early Entrants (Watchlist)"
-        return "Challengers (Legacy Only)"
-
-    merged["quadrant"] = merged.apply(_assign_quadrant, axis=1)
-    stats_out = {
-        "scored_on_both_axes": int(len(both)),
-        "tau_future_x": round(tau_x, 2),
-        "tau_present_y": round(tau_y, 2),
-        "vision_execution_pearson_r": round(float(r_p), 4) if pd.notna(r_p) else None,
-        "vision_execution_spearman_r": round(float(r_s), 4) if pd.notna(r_s) else None,
-        "vision_execution_spearman_p": round(float(p_s), 4) if pd.notna(p_s) else None,
-    }
-    return merged.sort_values([present_col, future_col], ascending=[False, False]).reset_index(drop=True), stats_out

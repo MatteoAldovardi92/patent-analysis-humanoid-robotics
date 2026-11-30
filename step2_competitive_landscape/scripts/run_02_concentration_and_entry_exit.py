@@ -329,7 +329,7 @@ def main() -> int:
         ],
         decision_questions=[
             "Assess whether `HH`, `1/HH`, and entry rates indicate a Fluid or Transitional Abernathy-Utterback phase.",
-            "Note any Political/Economic/Technological entry shocks in `yearly_entry_and_exit_series.csv` for Step 4 PEST.",
+            "Note any Political/Economic/Technological entry shocks in `yearly_entry_and_exit_series.csv` for Step 5 PEST.",
             "Proceed to Step 2 Run 03 (`make step2-run03 ENV=PROD`) for EP Citation Networks, Tchibo Screen & NPL Science.",
         ],
         report_filename=f"run_02_{env.lower()}_report.md",

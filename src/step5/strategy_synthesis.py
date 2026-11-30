@@ -1,9 +1,9 @@
-"""Pure data-driven synthesis functions for Step 4 (Strategic Frameworks & Electrolux Mandate).
+"""Pure data-driven synthesis functions for Step 5 (Strategic Frameworks & Electrolux Mandate).
 
 Enforces **The Empirical Thread Rule**:
 - Zero hardcoded empirical conclusions: every lifecycle diagnosis, concentration assessment,
   appropriability regime check, and M&A/CVC/JV/FTO target recommendation is derived directly from
-  computed Step 0-3 artifacts (`run_manifest.json` & CSV tables).
+  computed Step 0-4 artifacts (`run_manifest.json` & CSV tables).
 - Integrates Course Lectures 01-31 (`TH-A`..`TH-D`, plus Nov 24-25 Lectures 30-31 on VRIO,
   Corning-NASA Make-Buy-Ally, Winner's Curse, Integration Paradox 2x2, and 5-category Alliance IP).
 """
@@ -74,7 +74,7 @@ def diagnose_lifecycle_phase(
 
 
 def build_empirical_theory_synthesis_table(step_metrics: dict[str, Any]) -> pd.DataFrame:
-    """Bind observed Step 0-3 metrics to the 9 core course theoretical pillars (`4.0/15` Rubric Points)."""
+    """Bind observed Step 0-4 metrics to the 8 core course theoretical pillars (`4.0/15` Rubric Points)."""
     phase_info = diagnose_lifecycle_phase(
         step_metrics.get("firm_HH"),
         step_metrics.get("recent_entrant_share_pct"),
@@ -100,7 +100,8 @@ def build_empirical_theory_synthesis_table(step_metrics: dict[str, Any]) -> pd.D
             "theoretical_framework": "Schumpeter Mark I vs. Mark II & Entrant Archetypes (L01-02, L16)",
             "observed_empirical_signal": (
                 f"Corporate firms={_fmt('corporate_firms')}, recent entrant family share={_fmt('recent_entrant_share_pct', '%')}, "
-                f"Startup Watchlist={_fmt('startup_watchlist_count')} firms"
+                f"Startup Watchlist={_fmt('startup_watchlist_count')} firms (Step 3), "
+                f"Boutique Future Watchlist={_fmt('boutique_startups_watchlist')} firms (Step 4)"
             ),
             "electrolux_strategic_rule": (
                 "Separate de novo AI/robotics startups (CVC minority stakes) from de alio automotive/tech giants "
@@ -155,7 +156,8 @@ def build_empirical_theory_synthesis_table(step_metrics: dict[str, Any]) -> pd.D
             "theoretical_framework": "March (1991) Ambidexterity & Post-M&A Integration Paradox 2x2 (L18, L31)",
             "observed_empirical_signal": (
                 f"Present-Future Spearman r_s={_fmt('vision_execution_spearman_r')}; "
-                f"Mean-vs-RRF r_s={_fmt('mean_vs_rrf_spearman_r')}"
+                f"Mean-vs-RRF r_s={_fmt('mean_vs_rrf_spearman_r')}; "
+                f"Econometric-vs-ML Future r_s={_fmt('future_paradigm_concordance_r')}"
             ),
             "electrolux_strategic_rule": (
                 "House H2 exploration in a ring-fenced CVC/robotics unit ('puppy in the dog's bowl' guard); "
@@ -177,7 +179,7 @@ def build_empirical_theory_synthesis_table(step_metrics: dict[str, Any]) -> pd.D
 
 
 def build_pest_matrix(step_metrics: dict[str, Any]) -> pd.DataFrame:
-    """Construct the Step 4 PEST & Legal/Regulatory Assessment Matrix grounded in Step 1-3 metrics."""
+    """Construct the Step 5 PEST & Legal/Regulatory Assessment Matrix grounded in Steps 1–4 metrics."""
     ip5_val = step_metrics.get("ip5_share_pct", "PENDING")
     blk_val = step_metrics.get("blocking_families", "PENDING")
     return pd.DataFrame(
@@ -216,7 +218,7 @@ def recommend_electrolux_targets(
     *,
     top_k: int = 8,
 ) -> pd.DataFrame:
-    """Map Step 3 Magic Quadrant firms & Step 2 Tchibo specialists into governance & IP modes (`L23, L29, L31`)."""
+    """Map Step 4 Magic Quadrant firms & Step 2 Tchibo specialists into governance & IP modes (`L23, L29, L31`)."""
     if mq_df.empty:
         return pd.DataFrame(
             columns=[

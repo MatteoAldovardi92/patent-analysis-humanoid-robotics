@@ -1,7 +1,8 @@
 # Step 0: Technological Domain Delimitation (Query v1.2 + Gold Set + Semantic Residual)
 
 **Status:** Aligned with team Query v1.2 (`B25J` / `B62D57/032` across CPC $\cup$ IPC) + Gold-Set Manual Labelling + `Patent SBERT-adapt-ub` Semantic Residual  
-**Domain Rule:** Step 0 delimits the **pure Humanoid Robotics sector neutrally**—no downstream Electrolux H1/H2 strategic filtering is applied in Step 0 (that belongs in Step 4).  
+**Domain Rule:** Step 0 delimits the **pure Humanoid Robotics sector**. Step 5 applies the Electrolux H1/H2 strategic criteria.
+
 **Primary Grounding:** [`config/sector.yaml`](../config/sector.yaml) & [`step0_sector_delimitation_and_cpc_taxonomy.md`](../knowledge_lake_matteo_aldovardi/03_step_guides/step0_sector_delimitation_and_cpc_taxonomy.md)
 
 ---

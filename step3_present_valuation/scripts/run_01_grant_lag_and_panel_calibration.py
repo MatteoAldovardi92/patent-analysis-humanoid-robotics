@@ -6,9 +6,9 @@ Implements (`40_present_value_score.ipynb [cell 5-13]`):
    right-truncation-free Present Score `WINDOW` (never hardcoding coffee-capsule bounds!).
 2. Evaluates candidate `MIN_FAMILIES` noise gates across harmonized corporate assignees (`COMPANY` +
    `config/groups_map.yaml`), separating the scored `TOP` corporate panel from the `< MIN_FAMILIES`
-   **Young Startup Watchlist** (evaluated via patent-level & Future Score indicators in Run 03).
+   **Young Startup Watchlist** (evaluated via *ex ante* Future Score indicators in Step 4).
 
-Outputs (`step3_valuation_and_quadrant/outputs/run_01_calibration/<env>/`):
+Outputs (`step3_present_valuation/outputs/run_01_calibration/<env>/`):
     - priority_year_grant_and_citation_curve.csv
     - min_families_gate_sensitivity.csv
     - selected_corporate_panel.csv
@@ -86,15 +86,15 @@ def main() -> int:
     pipe_cfg = load_pipeline_config(args.pipeline_config)
     groups_map = load_groups_map(args.groups_map)
 
-    s1, s2, s3 = pipe_cfg["step1"], pipe_cfg["step2"], pipe_cfg["step3"]
+    s1, s2, s3, s4 = pipe_cfg["step1"], pipe_cfg["step2"], pipe_cfg["step3"], pipe_cfg["step4"]
     year_min, year_max = int(s1["year_min"]), int(s1["year_max"])
     method = str(s2.get("name_cleaning_method", "cleanco"))
     cfg_win = tuple(int(x) for x in s3["present_window"])
-    fut_win = tuple(int(x) for x in s3["future_window"])
+    fut_win = tuple(int(x) for x in s4["future_window"])
     last_cit_yr = int(s3.get("last_citation_year", 2025))
     min_fams = 2 if env == "TEST" else int(s3.get("min_families", 10))
     max_firms = int(s3.get("max_scored_firms", 25))
-    min_rec = 1 if env == "TEST" else int(s3.get("min_recent_families", 5))
+    min_rec = 1 if env == "TEST" else int(s4.get("min_recent_families", 5))
     strict_pi = bool(sec_cfg.get("strict_pi", True))
 
     out_dir = ensure_step_run_dir(STEP3_DIR, "run_01_calibration", env=env)
@@ -221,7 +221,7 @@ def main() -> int:
         STEP3_DIR,
         out_dir,
         run_id=f"STEP3-RUN01-{env}",
-        script="step3_valuation_and_quadrant/scripts/run_01_grant_lag_and_panel_calibration.py",
+        script="step3_present_valuation/scripts/run_01_grant_lag_and_panel_calibration.py",
         env=env,
         parameters={
             "configured_present_window": list(cfg_win),

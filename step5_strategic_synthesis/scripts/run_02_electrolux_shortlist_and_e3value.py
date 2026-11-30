@@ -1,7 +1,7 @@
-"""Step 4 — Run 02: Electrolux Target Shortlist, Make-Buy-Ally & $e^3\\text{value}$ Architecture.
+"""Step 5 — Run 02: Electrolux Target Shortlist, Make-Buy-Ally & $e^3\\text{value}$ Architecture.
 
 Implements:
-1. Maps Step 3 Magic Quadrant firms, Startup Watchlist, and Step 2 "Tchibo Anomaly" specialists
+1. Maps Step 4 Magic Quadrant firms, Startup Watchlist, and Step 2 "Tchibo Anomaly" specialists
    into concrete entry modes for **Electrolux AB** across Horizon 1 (`Smart Factory RaaS`, 1-3 yrs)
    and Horizon 2 (`Domestic Modular Subsystems`, 3-8 yrs), specifying post-deal governance
    (*Preservation / Symbiosis* vs. *Absorption*, `Lecture 31`) and 5-category IP clauses.
@@ -10,7 +10,7 @@ Implements:
    `Lecture 15 Part II`, `Ex 11-14`), proving why Electrolux must retain the household appliance
    **Data Flywheel** rather than falling into the *Connected Car Dashboard Trap*!
 
-Outputs (`step4_strategic_synthesis/outputs/run_02_targets_e3value/<env>/`):
+Outputs (`step5_strategic_synthesis/outputs/run_02_targets_e3value/<env>/`):
     - electrolux_h1_h2_target_shortlist.csv
     - electrolux_make_buy_ally_matrix.csv
     - e3value_actor_profitability.csv
@@ -38,14 +38,14 @@ from src.common.io_helpers import (
     DEFAULT_PIPELINE_CONFIG,
     POLITO_COLORS,
     STEP2_DIR,
-    STEP3_DIR,
     STEP4_DIR,
+    STEP5_DIR,
     ensure_step_run_dir,
     load_pipeline_config,
     save_matplotlib_figure,
     write_step_feedback_packet,
 )
-from src.step4.strategy_synthesis import (
+from src.step5.strategy_synthesis import (
     evaluate_e3value_ecosystem_reciprocity,
     recommend_electrolux_targets,
 )
@@ -111,18 +111,18 @@ def plot_e3value_surplus(e3_df: pd.DataFrame, out_path: Path) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Step 4 Run 02: Electrolux shortlist & e3value reciprocity.")
+    parser = argparse.ArgumentParser(description="Step 5 Run 02: Electrolux shortlist & e3value reciprocity.")
     parser.add_argument("--env", default="PROD", choices=["TEST", "PROD"], help="Upstream environment subfolder.")
     parser.add_argument("--pipeline-config", default=str(DEFAULT_PIPELINE_CONFIG), help="Path to config/pipeline_config.yaml.")
-    parser.add_argument("--allow-empty-quadrant", action="store_true", help="Run Make-Buy-Ally & e3value even if Step 3 Magic Quadrant is not yet generated.")
+    parser.add_argument("--allow-empty-quadrant", action="store_true", help="Run Make-Buy-Ally & e3value even if Step 4 Magic Quadrant is not yet generated.")
     args = parser.parse_args()
 
     env = args.env.upper()
     pipe_cfg = load_pipeline_config(args.pipeline_config)
-    s4 = pipe_cfg["step4"]
-    top_k = int(s4.get("shortlist_top_k", 8))
+    s5 = pipe_cfg["step5"]
+    top_k = int(s5.get("shortlist_top_k", 8))
 
-    mq_path = ensure_step_run_dir(STEP3_DIR, "run_04_magic_quadrant", env=env) / "magic_quadrant_master_table.csv"
+    mq_path = ensure_step_run_dir(STEP4_DIR, "run_04_magic_quadrant", env=env) / "magic_quadrant_master_table.csv"
     tch_path = ensure_step_run_dir(STEP2_DIR, "run_03_citations_npl", env=env) / "tchibo_anomaly_upstream_specialists.csv"
 
     if mq_path.is_file():
@@ -131,15 +131,15 @@ def main() -> int:
         mq_df = pd.DataFrame()
     else:
         raise FileNotFoundError(
-            f"Missing {mq_path}. Execute `make step3-run04 ENV={env}` first, or pass --allow-empty-quadrant."
+            f"Missing {mq_path}. Execute `make step4-run04 ENV={env}` first, or pass --allow-empty-quadrant."
         )
 
     tch_df = pd.read_csv(tch_path) if tch_path.is_file() else None
 
-    out_dir = ensure_step_run_dir(STEP4_DIR, "run_02_targets_e3value", env=env)
+    out_dir = ensure_step_run_dir(STEP5_DIR, "run_02_targets_e3value", env=env)
     shortlist_df = recommend_electrolux_targets(mq_df, tch_df, top_k=top_k)
     mba_df = build_make_buy_ally_table()
-    e3_df = evaluate_e3value_ecosystem_reciprocity(s4.get("e3value_scenarios", {}))
+    e3_df = evaluate_e3value_ecosystem_reciprocity(s5.get("e3value_scenarios", {}))
 
     sh_out = out_dir / "electrolux_h1_h2_target_shortlist.csv"
     mba_out = out_dir / "electrolux_make_buy_ally_matrix.csv"
@@ -155,10 +155,10 @@ def main() -> int:
     all_rec_positive = bool(rec_e3["viable_positive_pi"].all()) if not rec_e3.empty else False
 
     write_step_feedback_packet(
-        STEP4_DIR,
+        STEP5_DIR,
         out_dir,
-        run_id=f"STEP4-RUN02-{env}",
-        script="step4_strategic_synthesis/scripts/run_02_electrolux_shortlist_and_e3value.py",
+        run_id=f"STEP5-RUN02-{env}",
+        script="step5_strategic_synthesis/scripts/run_02_electrolux_shortlist_and_e3value.py",
         env=env,
         parameters={"shortlist_top_k": top_k},
         metrics={
@@ -179,7 +179,7 @@ def main() -> int:
         decision_questions=[
             "Review each shortlisted target in `electrolux_h1_h2_target_shortlist.csv` and verify product/robotics fit.",
             "Confirm $e^3\\text{value}$ unit-economics assumptions in `config/pipeline_config.yaml` satisfy $\\Pi_i > 0$ for all partners.",
-            "Proceed to Step 4 Run 03 (`make step4-run03 ENV=PROD`) to audit end-to-end consistency & assemble report/deck scaffolds.",
+            "Proceed to Step 5 Run 03 (`make step5-run03 ENV=PROD`) to audit end-to-end consistency & assemble report/deck scaffolds.",
         ],
         report_filename=f"run_02_{env.lower()}_report.md",
     )

@@ -4,14 +4,14 @@
 
 ---
 
-## 1. Current State: Steps 0–4 Pipelines Implemented (`Steps 0 & 1 = DONE`, Ready for `Step 2` Execution)
+## 1. Current State: Steps 0–5 Pipelines Implemented (Steps 0–2 Complete, Ready for Step 3)
 
 - **Check Live Progress First:** [`knowledge_lake_matteo_aldovardi/07_project_progress/PROGRESS_BOARD.md`](knowledge_lake_matteo_aldovardi/07_project_progress/PROGRESS_BOARD.md) and [`RUN_LOG.md`](knowledge_lake_matteo_aldovardi/07_project_progress/RUN_LOG.md).
 - **Current Repository Layout:**
-  - `config/`: [`sector.yaml`](config/sector.yaml), [`cpc_taxonomy_verified.yaml`](config/cpc_taxonomy_verified.yaml), [`pipeline_config.yaml`](config/pipeline_config.yaml), and [`groups_map.yaml`](config/groups_map.yaml) (starts empty until Step 2 Run 01 empirical review).
-  - `src/`: modular libraries (`src/common/`, `src/step0/`, `src/step1/`, `src/step2/`, `src/step3/`, `src/step4/`).
-  - `step0_sector_delimitation/` through `step4_strategic_synthesis/`: full 5-step sequential run pipelines (`scripts/run_01..run_04`), each generating CSV/PNG artifacts, `run_manifest.json`, `feedback_packet.md`, and `reports/run_0X_<env>_report.md` drafts for collaborative evaluation.
-  - `tests/`: automated unit tests (`test_smoke.py`, `test_step0_alignment.py`, `test_steps_1_to_4.py`).
+  - `config/`: [`sector.yaml`](config/sector.yaml), [`cpc_taxonomy_verified.yaml`](config/cpc_taxonomy_verified.yaml), [`pipeline_config.yaml`](config/pipeline_config.yaml), and [`groups_map.yaml`](config/groups_map.yaml) (verified in Step 2).
+  - `src/`: modular libraries (`src/common/`, `src/step0/`, `src/step1/`, `src/step2/`, `src/step3/`, `src/step4/`, `src/step5/`).
+  - `step0_sector_delimitation/` through `step5_strategic_synthesis/`: sequential run pipelines, each generating CSV/PNG artifacts, `run_manifest.json`, `feedback_packet.md`, and `reports/run_0X_<env>_report.md` drafts for collaborative evaluation.
+  - `tests/`: automated unit tests (`test_smoke.py`, `test_step0_alignment.py`, `test_steps_1_to_5.py`).
 - **Purged Pre-Reset Legacy Files (Removed `2026-11-16`):** Legacy `config/cpc_taxonomy.yaml`, `outputs/cleaned_families.csv`, `src/sql/*.sql.j2`, `docs/MASTERPLAN.md`, `exploration/past_attempts/`, and `exploration/Unusable_Archive_files/` were removed; do not recreate or cite them from Git history.
 - **Remaining Local Trashcan to Ignore:** `knowledge_lake_matteo_aldovardi/archive_past_attempts/`.
 
@@ -19,14 +19,15 @@
 
 ## 2. Reproducible Verification & Step Launcher Commands (`Makefile`)
 
-Prefer these clean `make` targets over inline shell heredocs or ad-hoc regex one-liners (append `CACHE=1` on Steps 1–3 to re-evaluate parameter tweaks offline from cached CSVs):
+Prefer these clean `make` targets over inline shell heredocs or ad-hoc regex one-liners (append `CACHE=1` on supported runs to re-evaluate parameter tweaks offline from cached CSVs):
 
 - `make help` — List all repo automation and step-run targets.
 - `make check-all` — Run syntax + Markdown box-drawing checks (`scripts/check_syntax.py`) + Knowledge Lake link & `INDEX.yaml` checks (`scripts/verify_knowledge_lake.py`).
-- `make test` — Run unit tests across Steps 0–4 (`pytest` if installed, else `unittest discover -s tests`).
+- `make test` — Run unit tests across Steps 0–5 (`pytest` if installed, else `unittest discover -s tests`).
 - `make cpc-lookup CODES="B62D57/032 B25J9/0003 G05D1/246"` / `make cpc-search Q="..."` / `make audit-cpc YAML=config/cpc_taxonomy_verified.yaml STRICT=1`.
 - **Step 0 (`DONE` — `3,801` families frozen):** `make step0-run00`, `make step0-run01 ENV=TEST|PROD`, `make step0-label`, `make step0-eval-labels`, `make step0-run03-offline`, `make step0-run03 ENV=PROD`, `make step0-run04-freeze ENV=PROD`.
 - **Step 1 (`DONE` — `Runs 01–05 PROD`, Gate 1 Closed):** `make step1-run01 ENV=TEST|PROD` $\to$ `make step1-run02 ENV=TEST|PROD` $\to$ `make step1-run03 ENV=TEST|PROD` $\to$ `make step1-run04 ENV=PROD INCLUDE_PATSTAT=1` $\to$ `make step1-run05 ENV=PROD`.
-- **Step 2 (`Competitive Landscape, Citations & Spillovers`):** `make step2-run01-gold` / `make step2-run01 ENV=PROD` $\to$ `make step2-run02 ENV=PROD` $\to$ `make step2-run03 ENV=PROD` $\to$ `make step2-run04 ENV=PROD`.
-- **Step 3 (`Valuation & Magic Quadrant`):** `make step3-run01 ENV=PROD` $\to$ `make step3-run02 ENV=PROD` $\to$ `make step3-run03 ENV=PROD` $\to$ `make step3-run04 ENV=PROD`.
-- **Step 4 (`Strategic Synthesis & Electrolux Mandate`):** `make step4-run01 ENV=PROD` $\to$ `make step4-run02 ENV=PROD` $\to$ `make step4-run03 ENV=PROD`.
+- **Step 2 (`DONE` — `Competitive Landscape, Citations & Spillovers`):** `make step2-run01-gold` / `make step2-run01 ENV=PROD` $\to$ `make step2-run02 ENV=PROD` $\to$ `make step2-run03 ENV=PROD` $\to$ `make step2-run04 ENV=PROD`.
+- **Step 3 (Present Valuation):** `make step3-run01 ENV=PROD` → `make step3-run02 ENV=PROD` → `make step3-run03 ENV=PROD`.
+- **Step 4 (Future Scoring & Magic Quadrant):** `make step4-run01 ENV=PROD` → `make step4-run02 ENV=PROD` → `make step4-run03 ENV=PROD` → `make step4-run04 ENV=PROD`.
+- **Step 5 (Strategic Synthesis & Electrolux Mandate):** `make step5-run01 ENV=PROD` → `make step5-run02 ENV=PROD` → `make step5-run03 ENV=PROD`.

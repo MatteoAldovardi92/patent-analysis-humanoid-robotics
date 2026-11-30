@@ -15,7 +15,7 @@ Implements Tutorial 4 (`40_present_value_score.ipynb [cell 15-74]`):
 5. **Dual Aggregation & LOO Robustness**: Scores firms via both Compensatory Ratio-to-Mean (`mean`)
    and Reciprocal Rank Fusion (`rrf`), and runs the full Leave-One-Out (`LOO`) Spearman $r_s$ suite.
 
-Outputs (`step3_valuation_and_quadrant/outputs/run_02_present_score/<env>/`):
+Outputs (`step3_present_valuation/outputs/run_02_present_score/<env>/`):
     - clarivate_4d_present_scores.csv
     - present_score_refinements_extras.csv
     - loo_and_weight_sensitivity_spearman.csv
@@ -463,10 +463,12 @@ def main() -> int:
     scores_out = out_dir / "clarivate_4d_present_scores.csv"
     extras_out = out_dir / "present_score_refinements_extras.csv"
     sens_out = out_dir / "loo_and_weight_sensitivity_spearman.csv"
+    fam_metrics_out = out_dir / "mature_window_family_metrics.csv"
 
     scores_reset.to_csv(scores_out, index=False)
     extras_reset.to_csv(extras_out, index=False)
     sens_df.to_csv(sens_out, index=False)
+    fams_enriched.to_csv(fam_metrics_out, index=False)
 
     fig2_rel = plot_mean_vs_rrf(scores_reset, out_dir / "fig_02_present_score_mean_vs_rrf.png")
 
@@ -481,7 +483,7 @@ def main() -> int:
         STEP3_DIR,
         out_dir,
         run_id=f"STEP3-RUN02-{env}",
-        script="step3_valuation_and_quadrant/scripts/run_02_clarivate_4d_present_score.py",
+        script="step3_present_valuation/scripts/run_02_clarivate_4d_present_score.py",
         env=env,
         parameters={
             "present_window": list(win),
@@ -499,6 +501,7 @@ def main() -> int:
             str(scores_out.relative_to(PROJECT_ROOT)),
             str(extras_out.relative_to(PROJECT_ROOT)),
             str(sens_out.relative_to(PROJECT_ROOT)),
+            str(fam_metrics_out.relative_to(PROJECT_ROOT)),
             fig2_rel,
         ],
         tables=[
@@ -509,7 +512,7 @@ def main() -> int:
         decision_questions=[
             "Inspect divergences between `rank_mean` (rewards massive volume) and `rank_rrf` (rewards well-rounded quality).",
             "Verify LOO rank stability (`min_sensitivity_spearman_r`) and check high `blocking_share` firms for FTO threats.",
-            "Proceed to Step 3 Run 03 (`make step3-run03 ENV=PROD`) for Claim-1 Breadth, 22 Indicators & *Ex Ante* Future Score.",
+            "Proceed to Step 3 Run 03 (`make step3-run03 ENV=PROD`) for Mature 22 Patent Quality Indicators & PoliTo-Leonardo Profiles.",
         ],
         report_filename=f"run_02_{env.lower()}_report.md",
     )

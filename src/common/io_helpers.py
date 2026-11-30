@@ -1,4 +1,4 @@
-"""Shared configuration loading, cohort resolution, figure saving & manifest helpers for Steps 1-4."""
+"""Shared configuration loading, cohort resolution, figure saving & manifest helpers for Steps 1-5."""
 
 from __future__ import annotations
 
@@ -24,8 +24,9 @@ DEFAULT_GROUPS_MAP = PROJECT_ROOT / "config" / "groups_map.yaml"
 STEP0_DIR = PROJECT_ROOT / "step0_sector_delimitation"
 STEP1_DIR = PROJECT_ROOT / "step1_macro_landscape"
 STEP2_DIR = PROJECT_ROOT / "step2_competitive_landscape"
-STEP3_DIR = PROJECT_ROOT / "step3_valuation_and_quadrant"
-STEP4_DIR = PROJECT_ROOT / "step4_strategic_synthesis"
+STEP3_DIR = PROJECT_ROOT / "step3_present_valuation"
+STEP4_DIR = PROJECT_ROOT / "step4_future_scoring"
+STEP5_DIR = PROJECT_ROOT / "step5_strategic_synthesis"
 
 POLITO_COLORS = {
     "navy": "#0B2545",
@@ -41,7 +42,7 @@ POLITO_COLORS = {
 def load_pipeline_config(path: str | Path = DEFAULT_PIPELINE_CONFIG) -> dict[str, Any]:
     """Load and validate ``config/pipeline_config.yaml``."""
     cfg = load_yaml(path)
-    for key in ("project", "step1", "step2", "step3", "step4"):
+    for key in ("project", "step1", "step2", "step3", "step4", "step5"):
         if key not in cfg:
             raise KeyError(f"Missing required top-level section '{key}' in {path}")
     return cfg
@@ -174,6 +175,7 @@ __all__ = [
     "STEP2_DIR",
     "STEP3_DIR",
     "STEP4_DIR",
+    "STEP5_DIR",
     "df_to_markdown_table",
     "ensure_step_run_dir",
     "load_groups_map",
