@@ -1,0 +1,33 @@
+{
+  "artifacts": [
+    "step1_macro_landscape/outputs/run_01_temporal_baseline/test/annual_volume_and_growth.csv",
+    "step1_macro_landscape/outputs/run_01_temporal_baseline/test/growth_summary_vs_patstat.csv",
+    "step1_macro_landscape/outputs/run_01_temporal_baseline/test/scope_profile_comparison.csv",
+    "step1_macro_landscape/outputs/run_01_temporal_baseline/test/family_citation_skewness_by_year.csv",
+    "step1_macro_landscape/outputs/run_01_temporal_baseline/test/fig_01_volume_and_pct_dual.png",
+    "step1_macro_landscape/outputs/run_01_temporal_baseline/test/fig_02_cumulative_growth_vs_patstat.png"
+  ],
+  "env": "TEST",
+  "metrics": {
+    "cohort_source": "/home/jovyan/lost+found/patent-analysis-humanoid-robotics/step0_sector_delimitation/outputs/run_01_query_v12/test/v12_families.csv",
+    "complete_window": "2000-2022",
+    "patstat_family_cum_growth_pct": 421.13,
+    "sector_families_complete": 13,
+    "sector_family_cagr_pct": NaN,
+    "sector_family_cum_growth_pct": -100.0,
+    "sector_pct_route_share_pct": 0.0
+  },
+  "parameters": {
+    "lagged_grant_window": [
+      2010,
+      2017
+    ],
+    "last_complete_year": 2022,
+    "strict_pi": true,
+    "year_max": 2025,
+    "year_min": 2000
+  },
+  "run_id": "STEP1-RUN01-TEST",
+  "script": "step1_macro_landscape/scripts/run_01_temporal_dynamics_and_baseline.py",
+  "timestamp_utc": "2026-11-29T15:16:42.012748+00:00"
+}
