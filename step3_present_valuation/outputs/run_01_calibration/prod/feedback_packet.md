@@ -1,0 +1,96 @@
+# Feedback Packet — `STEP3-RUN01-PROD`
+
+- **Date (UTC):** `2026-11-30 20:48 UTC`
+- **Environment:** `PROD`
+- **Script:** `step3_present_valuation/scripts/run_01_grant_lag_and_panel_calibration.py`
+
+## 1. Parameters & Observed Metrics
+
+| Key | Value |
+| :--- | :--- |
+| `param.configured_present_window` | `[2010, 2019]` |
+| `param.max_scored_firms` | `25` |
+| `param.min_families_gate` | `10` |
+| `param.suggested_empirical_window` | `[2010, 2018]` |
+| `metric.scored_corporate_panel_firms` | `8` |
+| `metric.total_families_in_configured_window` | `1084` |
+| `metric.young_startup_watchlist_firms` | `14` |
+
+## 2. Generated Artifacts
+
+- `step3_present_valuation/outputs/run_01_calibration/prod/priority_year_grant_and_citation_curve.csv`
+- `step3_present_valuation/outputs/run_01_calibration/prod/min_families_gate_sensitivity.csv`
+- `step3_present_valuation/outputs/run_01_calibration/prod/selected_corporate_panel.csv`
+- `step3_present_valuation/outputs/run_01_calibration/prod/young_startup_watchlist.csv`
+- `step3_present_valuation/outputs/run_01_calibration/prod/fig_01_ep_grant_lag_and_window.png`
+
+## 3. Empirical Tables & Samples for Review
+
+### EP Grant-Rate & Citation Completeness Curve by Priority Year
+
+| priority_year | docdb_families | ep_applications | ep_grant_rate_pct | fwd3_complete_pct | fwd5_complete_pct | fwd7_complete_pct |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 2010.0 | 77.0 | 8.0 | 75.0 | 100.0 | 100.0 | 100.0 |
+| 2011.0 | 55.0 | 1.0 | 100.0 | 100.0 | 100.0 | 100.0 |
+| 2012.0 | 65.0 | 3.0 | 33.33 | 100.0 | 100.0 | 100.0 |
+| 2013.0 | 52.0 | 4.0 | 75.0 | 100.0 | 100.0 | 100.0 |
+| 2014.0 | 99.0 | 29.0 | 75.86 | 100.0 | 100.0 | 100.0 |
+| 2015.0 | 91.0 | 7.0 | 42.86 | 100.0 | 100.0 | 98.9 |
+| 2016.0 | 154.0 | 7.0 | 71.43 | 100.0 | 98.7 | 98.7 |
+| 2017.0 | 153.0 | 2.0 | 50.0 | 100.0 | 100.0 | 84.3 |
+| 2018.0 | 140.0 | 5.0 | 80.0 | 100.0 | 100.0 | 47.1 |
+| 2019.0 | 198.0 | 6.0 | 16.67 | 100.0 | 87.9 | 0.0 |
+| 2020.0 | 180.0 | 8.0 | 62.5 | 100.0 | 53.3 | 0.0 |
+| 2021.0 | 176.0 | 5.0 | 20.0 | 91.5 | 0.0 | 0.0 |
+| 2022.0 | 167.0 | 18.0 | 27.78 | 50.3 | 0.0 | 0.0 |
+| 2023.0 | 230.0 | 11.0 | 18.18 | 0.0 | 0.0 | 0.0 |
+| 2024.0 | 520.0 | 2.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| 2025.0 | 951.0 | 1.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+### `MIN_FAMILIES` Portfolio Noise-Gate Sensitivity
+
+| min_families_gate | firms_passing | window_families_covered | sector_window_coverage_pct |
+| :--- | :--- | :--- | :--- |
+| 5.0 | 13.0 | 156.0 | 14.39 |
+| 8.0 | 8.0 | 129.0 | 11.9 |
+| 10.0 | 8.0 | 129.0 | 11.9 |
+| 15.0 | 2.0 | 71.0 | 6.55 |
+| 20.0 | 2.0 | 71.0 | 6.55 |
+
+### Selected `TOP` Corporate Panel (`>= MIN_FAMILIES` in Window)
+
+| rank_by_volume | firm | window_families |
+| :--- | :--- | :--- |
+| 1 | UBTECH ROBOTICS | 40 |
+| 2 | SOFTBANK / ALDEBARAN | 31 |
+| 3 | DISNEY | 12 |
+| 4 | KAWASAKI HEAVY INDUSTRIES | 12 |
+| 5 | TOYOTA | 12 |
+| 6 | HONDA | 11 |
+| 7 | CHENGDU VONXAN AUTOMATION SCIENCE TECHNOLOGY | 10 |
+| 8 | UNION BROTHER MACHINERY | 10 |
+
+### Young Startup / Emerging Entrant Watchlist (`< MIN_FAMILIES` in Window, Active Recently)
+
+| firm | first_sector_year | families_present_window | families_future_window |
+| :--- | :--- | :--- | :--- |
+| FOURIER INTELLIGENCE | 2023 | 0 | 75 |
+| GUANGZHOU LIGONG INDUSTRIAL | 2024 | 0 | 55 |
+| NANJING TETRA ELECTRONIC TECHNOLOGY | 2024 | 0 | 14 |
+| LEJU ROBOTICS | 2020 | 0 | 12 |
+| XPENG ROBOTICS | 2024 | 0 | 9 |
+| SHENZHEN SANKATEC TECHNOLOGY | 2024 | 0 | 8 |
+| APPTRONIK | 2021 | 0 | 7 |
+| NANJING BIO INSPIRED INTELLIGENT TECHNOLOGY | 2025 | 0 | 6 |
+| RENZULLI EDUTAINMENT | 2023 | 0 | 5 |
+| BEIJING INSPIRE ROBOTS TECHNOLOGY | 2018 | 1 | 5 |
+| BEIJING ZHONGLIAN GUOCHENG TECHNOLOGY | 2024 | 0 | 5 |
+| SHENZHEN EVERWIN PRECISION TECHNOLOGY | 2025 | 0 | 5 |
+| QINGDAO CHOHO INDUSTRIAL | 2024 | 0 | 5 |
+| WANDERCRAFT | 2020 | 0 | 5 |
+
+## 4. Decision Checklist Before Next Run
+
+- [ ] Compare `configured_present_window=[2010, 2019]` against `suggested_empirical_window=[2010, 2018]` in `fig_01_ep_grant_lag_and_window.png`.
+- [ ] Confirm `min_families` in `config/pipeline_config.yaml` balances statistical stability against panel breadth.
+- [ ] Proceed to Step 3 Run 02 (`make step3-run02 ENV=PROD`) to compute the Clarivate 4D Present Value Score & LOO audit.

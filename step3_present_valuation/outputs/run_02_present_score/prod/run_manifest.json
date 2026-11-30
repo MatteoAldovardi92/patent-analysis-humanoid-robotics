@@ -1,0 +1,33 @@
+{
+  "artifacts": [
+    "step3_present_valuation/outputs/run_02_present_score/prod/clarivate_4d_present_scores.csv",
+    "step3_present_valuation/outputs/run_02_present_score/prod/present_score_refinements_extras.csv",
+    "step3_present_valuation/outputs/run_02_present_score/prod/loo_and_weight_sensitivity_spearman.csv",
+    "step3_present_valuation/outputs/run_02_present_score/prod/mature_window_family_metrics.csv",
+    "step3_present_valuation/outputs/run_02_present_score/prod/fig_02_present_score_mean_vs_rrf.png"
+  ],
+  "env": "PROD",
+  "metrics": {
+    "mean_vs_rrf_spearman_r": 0.9524,
+    "min_sensitivity_spearman_r": 0.8095,
+    "scored_firms": 8,
+    "sector_blocking_families_flagged": 213
+  },
+  "parameters": {
+    "min_families": 10,
+    "present_window": [
+      2010,
+      2019
+    ],
+    "primary_method": "rrf",
+    "weights": {
+      "globalization": 0.25,
+      "influence": 0.4,
+      "success": 0.2,
+      "volume": 0.15
+    }
+  },
+  "run_id": "STEP3-RUN02-PROD",
+  "script": "step3_present_valuation/scripts/run_02_clarivate_4d_present_score.py",
+  "timestamp_utc": "2026-11-30T20:51:28.427866+00:00"
+}
