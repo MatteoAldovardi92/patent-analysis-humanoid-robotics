@@ -79,8 +79,8 @@ def plot_future_and_claims(future_df: pd.DataFrame, patent_df: pd.DataFrame, out
     if not future_df.empty:
         sub = future_df.head(20).iloc[::-1]
         axes[0].barh(sub["firm"].astype(str).str[:28], sub["future_score_primary"], color=POLITO_COLORS["teal"])
-        axes[0].set_xlabel("Rule-Based Future Score (*Completeness of Vision*)")
-        axes[0].set_title("Top 20 Firms on *Ex Ante* Future Score", fontweight="bold")
+        axes[0].set_xlabel("Rule-Based Future Score (Completeness of Vision)")
+        axes[0].set_title("Top 20 Firms on Ex Ante Future Score", fontweight="bold")
         axes[0].grid(axis="x", alpha=0.25)
 
     c1 = patent_df["claim_1_words"].dropna() if "claim_1_words" in patent_df.columns else pd.Series(dtype=float)
@@ -89,7 +89,7 @@ def plot_future_and_claims(future_df: pd.DataFrame, patent_df: pd.DataFrame, out
         axes[1].axvline(c1.median(), color=POLITO_COLORS["orange"], ls="--", lw=1.8, label=f"Median = {c1.median():.0f} words")
         axes[1].set_xlabel("Independent Claim 1 Word Length (Shorter = Broader Scope)")
         axes[1].set_ylabel("EP Patent Families")
-        axes[1].set_title("Legal Breadth: Claim 1 Word Length (`EPAB.claims`)", fontweight="bold")
+        axes[1].set_title("Legal Breadth: Claim 1 Word Length (EPAB Claims)", fontweight="bold")
         axes[1].legend(frameon=False, fontsize=8.5)
         axes[1].grid(alpha=0.25)
 

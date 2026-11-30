@@ -172,7 +172,7 @@ def plot_geography_summary(office_df: pd.DataFrame, ctry_df: pd.DataFrame, out_p
         c_sub = ctry_df.head(10).iloc[::-1]
         y = np.arange(len(c_sub))
         h = 0.38
-        axes[1].barh(y - h / 2, c_sub["inventor_raw_share_pct"], height=h, color=POLITO_COLORS["grey"], label="Raw `person_ctry_code`")
+        axes[1].barh(y - h / 2, c_sub["inventor_raw_share_pct"], height=h, color=POLITO_COLORS["grey"], label="Raw inventor country code")
         axes[1].barh(y + h / 2, c_sub["inventor_borrowed_share_pct"], height=h, color=POLITO_COLORS["orange"], label="With DOCDB Family Borrowing")
         axes[1].set_yticks(y)
         axes[1].set_yticklabels(c_sub["ctry"])

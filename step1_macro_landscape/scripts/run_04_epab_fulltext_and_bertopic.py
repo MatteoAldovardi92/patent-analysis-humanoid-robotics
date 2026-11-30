@@ -60,6 +60,8 @@ from src.step1.macro_metrics import (
 
 def plot_topic_evolution(shares_df: pd.DataFrame, topic_info: pd.DataFrame, out_path: Path) -> str:
     """Plot 100% stacked area chart of `BERTopic` annual topic shares (`T21 [cell 66]`)."""
+    from matplotlib.ticker import MaxNLocator
+
     fig, ax = plt.subplots(figsize=(11.5, 5.5))
     if not shares_df.empty:
         name_map = dict(zip(topic_info["Topic"], topic_info["Name"]))
@@ -69,11 +71,13 @@ def plot_topic_evolution(shares_df: pd.DataFrame, topic_info: pd.DataFrame, out_
             plot_df["Other topics"] = 100.0 - plot_df.sum(axis=1)
         plot_df = plot_df.rename(columns=lambda c: str(name_map.get(c, c))[:42])
         plot_df.plot.area(ax=ax, alpha=0.85, linewidth=0.6, cmap="tab20")
+        ax.set_xlim(plot_df.index.min(), plot_df.index.max())
         ax.set_ylim(0, 100)
+        ax.xaxis.set_major_locator(MaxNLocator(integer=True))
         ax.set_xlabel("Priority Year (Complete Window)")
         ax.set_ylabel("Share of Clustered Families (%)")
         ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), frameon=False, fontsize=8)
-    ax.set_title("Humanoid Robotics — Dynamic `BERTopic` Subfield Share Evolution (`Topic -1` Excluded)", fontweight="bold")
+    ax.set_title("Humanoid Robotics — Dynamic BERTopic Subfield Share Evolution (Outliers Excluded)", fontweight="bold")
     ax.grid(alpha=0.2)
     fig.tight_layout()
     return save_matplotlib_figure(fig, out_path)

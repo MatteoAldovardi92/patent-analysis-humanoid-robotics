@@ -145,15 +145,15 @@ def plot_world_choropleth(
         panels = [
             (
                 "market_share_pct",
-                "Target Filing Markets (`appln_auth`, Complete Window %)",
+                "Target Filing Markets (Complete Window %)",
                 "YlGnBu",
                 f"Supranational filings not mapped to single country:\nEP = {supranational.get('EP', 0.0):.2f}%  |  WO (PCT) = {supranational.get('WO', 0.0):.2f}%",
             ),
             (
                 "inventor_borrowed_share_pct",
-                "Internationally Visible R&D Origin (Inventor `person_ctry_code` %)",
+                "Internationally Visible R&D Origin (Inventor Country %)",
                 "OrRd",
-                "Note: Domestic CN (98.7%) & JP (100%) lack `person_ctry_code`;\nmap reflects internationally visible families (22.2% located).",
+                "Note: Domestic CN (98.7%) & JP (100%) lack country codes;\nmap reflects internationally visible families (22.2% located).",
             ),
         ]
 
@@ -174,6 +174,8 @@ def plot_world_choropleth(
             ax.set_ylim(-56, 80)
             ax.set_xticks([])
             ax.set_yticks([])
+            ax.set_xlabel("")
+            ax.set_ylabel("")
             ax.set_title(title, fontsize=10.5, fontweight="bold", pad=8)
             ax.text(
                 0.02,
@@ -184,8 +186,8 @@ def plot_world_choropleth(
                 bbox={"boxstyle": "round,pad=0.35", "facecolor": "white", "edgecolor": "#CFD8DC", "alpha": 0.9},
             )
 
-        fig.suptitle("Humanoid Robotics — Global Geographic Heatmaps: Protection Markets vs. R&D Origin", fontsize=12.5, fontweight="bold", y=0.98)
-        fig.tight_layout()
+        fig.suptitle("Humanoid Robotics — Global Geographic Heatmaps: Protection Markets vs. R&D Origin", fontsize=12.5, fontweight="bold", y=0.96)
+        fig.tight_layout(rect=[0, 0, 1, 0.93])
         return save_matplotlib_figure(fig, out_path), True
 
     # Graceful offline fallback if geopandas or Natural Earth GeoJSON is unavailable
@@ -248,6 +250,8 @@ def plot_temporal_stacked_panels(
     out_path: Path,
 ) -> str:
     """Plot 3-panel T02 / Lecture 12 100% stacked temporal trajectories (CPC4, IP5, Origin Countries)."""
+    from matplotlib.ticker import MaxNLocator
+
     fig, axes = plt.subplots(1, 3, figsize=(17, 4.8))
     cmap = plt.get_cmap("tab10")
 
@@ -274,13 +278,14 @@ def plot_temporal_stacked_panels(
         )
         ax.set_xlim(piv.index.min(), piv.index.max())
         ax.set_ylim(0, 100)
+        ax.xaxis.set_major_locator(MaxNLocator(integer=True))
         ax.set_xlabel("Year")
         ax.set_ylabel("Annual Share (%)")
         ax.set_title(title, fontsize=10, fontweight="bold")
         ax.grid(axis="y", alpha=0.25)
         ax.legend(loc="upper left", bbox_to_anchor=(0.0, -0.18), ncol=4, frameon=False, fontsize=7.8)
 
-    fig.suptitle("Humanoid Robotics — Longitudinal Technology & Geographic Mix (`T02` / Lecture 12)", fontsize=12, fontweight="bold", y=1.02)
+    fig.suptitle("Humanoid Robotics — Longitudinal Technology & Geographic Mix", fontsize=12, fontweight="bold", y=1.02)
     fig.tight_layout()
     return save_matplotlib_figure(fig, out_path)
 
@@ -301,7 +306,7 @@ def project_embeddings_2d(X: np.ndarray, *, random_state: int = 42) -> tuple[np.
             metric="cosine",
             random_state=random_state,
         )
-        return reducer.fit_transform(X), "UMAP(cosine)"
+        return reducer.fit_transform(X), "UMAP, cosine"
     except ImportError:
         from sklearn.decomposition import TruncatedSVD
 
@@ -321,21 +326,27 @@ def plot_umap_density_and_clusters(
     x = coords_df["x"].values
     y = coords_df["y"].values
 
+    pad_x = max((x.max() - x.min()) * 0.08, 0.5) if len(coords_df) else 0.5
+    pad_y = max((y.max() - y.min()) * 0.08, 0.5) if len(coords_df) else 0.5
+    xlim = (float(x.min() - pad_x), float(x.max() + pad_x)) if len(coords_df) else (-1.0, 1.0)
+    ylim = (float(y.min() - pad_y), float(y.max() + pad_y)) if len(coords_df) else (-1.0, 1.0)
+
     # Left: 2D KDE Density Heatmap (technological concentration vs. white spaces)
     ax0 = axes[0]
     if len(coords_df) >= 10:
         try:
             kde = gaussian_kde(np.vstack([x, y]))
-            pad_x = max((x.max() - x.min()) * 0.08, 0.5)
-            pad_y = max((y.max() - y.min()) * 0.08, 0.5)
-            gx, gy = np.mgrid[x.min() - pad_x : x.max() + pad_x : 140j, y.min() - pad_y : y.max() + pad_y : 140j]
+            gx, gy = np.mgrid[xlim[0] : xlim[1] : 140j, ylim[0] : ylim[1] : 140j]
             z = kde(np.vstack([gx.ravel(), gy.ravel()])).reshape(gx.shape)
             cf = ax0.contourf(gx, gy, z, levels=14, cmap="YlOrRd", alpha=0.9)
             fig.colorbar(cf, ax=ax0, shrink=0.78, label="Patent Embedding Density (KDE)")
         except Exception:
             pass
     ax0.scatter(x, y, s=6, color=POLITO_COLORS["navy"], alpha=0.22, linewidths=0)
-    ax0.set_title(f"A. Semantic Density Heatmap ({method_label})", fontsize=10.5, fontweight="bold")
+    ax0.set_xlim(*xlim)
+    ax0.set_ylim(*ylim)
+    clean_method = method_label.replace("UMAP(cosine)", "UMAP, cosine")
+    ax0.set_title(f"A. Semantic Density Heatmap ({clean_method})", fontsize=10.5, fontweight="bold")
     ax0.set_xlabel("Dimension 1")
     ax0.set_ylabel("Dimension 2")
     ax0.grid(alpha=0.2)
@@ -344,7 +355,7 @@ def plot_umap_density_and_clusters(
     ax1 = axes[1]
     noise = coords_df[coords_df["topic"] == -1]
     if not noise.empty:
-        ax1.scatter(noise["x"], noise["y"], s=7, color="#CFD8DC", alpha=0.45, label="Outliers (-1)", linewidths=0)
+        ax1.scatter(noise["x"], noise["y"], s=8, color="#B0BEC5", alpha=0.55, label="Outliers (-1)", linewidths=0)
 
     non_noise = coords_df[coords_df["topic"] != -1]
     top_topics = non_noise["topic"].value_counts().head(10).index.tolist()
@@ -364,11 +375,13 @@ def plot_umap_density_and_clusters(
             bbox={"boxstyle": "round,pad=0.2", "facecolor": "white", "edgecolor": cmap(idx % 10), "alpha": 0.85},
         )
 
+    ax1.set_xlim(*xlim)
+    ax1.set_ylim(*ylim)
     ax1.set_title("B. Top 10 BERTopic Clusters in 2D Semantic Space", fontsize=10.5, fontweight="bold")
     ax1.set_xlabel("Dimension 1")
     ax1.set_ylabel("Dimension 2")
     ax1.grid(alpha=0.2)
-    ax1.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), frameon=False, fontsize=7.8)
+    ax1.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), frameon=False, fontsize=7.8, markerscale=2.0)
 
     fig.suptitle("Humanoid Robotics — 2D Semantic Patent Landscape & White-Space Heatmap", fontsize=12.5, fontweight="bold", y=1.01)
     fig.tight_layout()

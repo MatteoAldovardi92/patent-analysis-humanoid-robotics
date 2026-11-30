@@ -78,7 +78,7 @@ def plot_cpc_and_wipo_mix(
     if not w_sub.empty:
         axes[1].barh(w_sub["techn_sector"], w_sub["share_pct"], color=POLITO_COLORS["blue"])
         axes[1].set_xlabel("Rescaled Fractional Family Share (%)")
-        axes[1].set_title("WIPO 5 Macro Technology Sectors (`TLS230`/`TLS901`)", fontweight="bold")
+        axes[1].set_title("WIPO 5 Macro Technology Sectors (TLS230 / TLS901)", fontweight="bold")
         axes[1].grid(axis="x", alpha=0.25)
 
     fig.suptitle("Humanoid Robotics — Fractional Technology Composition", fontsize=12, fontweight="bold", y=1.02)
@@ -88,13 +88,20 @@ def plot_cpc_and_wipo_mix(
 
 def plot_maturity_matrix(mat_df: pd.DataFrame, mat_meta: dict[str, float], out_path: Path) -> str:
     """Plot the WIPO/IPOS Innovation Maturity Matrix ($R$ vs. $\\log_{10}\\sum w_i$)."""
-    fig, ax = plt.subplots(figsize=(8.8, 6.2))
+    fig, ax = plt.subplots(figsize=(9.2, 6.2))
     if not mat_df.empty:
         palette = {
             "1. Current Hot Topics": POLITO_COLORS["orange"],
             "2. Emerging Interest": POLITO_COLORS["teal"],
             "3. Mature Sectors": POLITO_COLORS["navy"],
             "4. Modest / Legacy": POLITO_COLORS["grey"],
+        }
+        custom_offsets = {
+            "B25J": (-6, 8),
+            "B62D": (5, -11),
+            "G06V": (6, 5),
+            "A63H": (6, -9),
+            "G06F": (6, -10),
         }
         for quad, grp in mat_df.groupby("quadrant"):
             ax.scatter(
@@ -106,24 +113,41 @@ def plot_maturity_matrix(mat_df: pd.DataFrame, mat_meta: dict[str, float], out_p
                 label=quad,
             )
             for _, row in grp.iterrows():
+                code = str(row["cpc4"])
+                dx, dy = custom_offsets.get(code, (5, 4))
+                ha = "right" if code == "B25J" else "left"
                 ax.annotate(
-                    str(row["cpc4"]),
+                    code,
                     (row["log10_volume"], row["relative_recency_R"]),
-                    xytext=(4, 4),
+                    xytext=(dx, dy),
                     textcoords="offset points",
+                    ha=ha,
                     fontsize=8.5,
                     fontweight="bold",
                 )
         if pd.notna(mat_meta.get("sector_R")):
-            ax.axhline(mat_meta["sector_R"], color=POLITO_COLORS["grey"], ls="--", lw=1.1, label=f"Sector R = {mat_meta['sector_R']:.3f}")
+            ax.axhline(
+                mat_meta["sector_R"],
+                color=POLITO_COLORS["grey"],
+                ls="--",
+                lw=1.1,
+                label=f"Sector R = {mat_meta['sector_R']:.3f}",
+            )
         if pd.notna(mat_meta.get("median_log10_scale")):
-            ax.axvline(mat_meta["median_log10_scale"], color=POLITO_COLORS["grey"], ls=":", lw=1.1)
+            ax.axvline(
+                mat_meta["median_log10_scale"],
+                color=POLITO_COLORS["grey"],
+                ls=":",
+                lw=1.2,
+                label=f"Median log10(Vol) = {mat_meta['median_log10_scale']:.2f}",
+            )
+        ax.margins(x=0.10, y=0.08)
 
     ax.set_xlabel(r"Cumulative Scale $\log_{10}(\sum w_i)$")
     ax.set_ylabel(r"Relative Recency $R = \sum (w_i \cdot i) / (n \sum w_i)$")
     ax.set_title("WIPO / IPOS Innovation Maturity Matrix (CPC Subclasses)", fontweight="bold")
     ax.grid(alpha=0.25)
-    ax.legend(frameon=False, fontsize=8.5)
+    ax.legend(frameon=False, fontsize=8.5, loc="upper right")
     fig.tight_layout()
     return save_matplotlib_figure(fig, out_path)
 

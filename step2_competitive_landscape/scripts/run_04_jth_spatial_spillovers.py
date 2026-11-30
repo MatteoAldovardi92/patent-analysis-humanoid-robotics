@@ -98,8 +98,8 @@ def plot_jth_and_decay(jth_df: pd.DataFrame, decay_df: pd.DataFrame, out_path: P
     if not base_jth.empty:
         x = np.arange(len(base_jth))
         w = 0.26
-        axes[0].bar(x - w, base_jth["applicant_obs_pct"], width=w, color=POLITO_COLORS["orange"], label="Applicant (`APP`)")
-        axes[0].bar(x, base_jth["examiner_obs_pct"], width=w, color=POLITO_COLORS["blue"], label="Examiner (`SEA`/`ISR`)")
+        axes[0].bar(x - w, base_jth["applicant_obs_pct"], width=w, color=POLITO_COLORS["orange"], label="Applicant (APP)")
+        axes[0].bar(x, base_jth["examiner_obs_pct"], width=w, color=POLITO_COLORS["blue"], label="Examiner (SEA/ISR)")
         axes[0].bar(x + w, base_jth["applicant_chance_pct"], width=w, color=POLITO_COLORS["grey"], label="By chance (Same-Yr Cohort)")
         axes[0].set_xticks(x)
         axes[0].set_xticklabels(base_jth["level"].str.upper())
@@ -111,12 +111,12 @@ def plot_jth_and_decay(jth_df: pd.DataFrame, decay_df: pd.DataFrame, out_path: P
     if not decay_df.empty:
         x2 = np.arange(len(decay_df))
         w2 = 0.36
-        axes[1].bar(x2 - w2 / 2, decay_df["applicant_obs_pct"], width=w2, color=POLITO_COLORS["navy"], label="Observed (`APP`)")
+        axes[1].bar(x2 - w2 / 2, decay_df["applicant_obs_pct"], width=w2, color=POLITO_COLORS["navy"], label="Observed (APP)")
         axes[1].bar(x2 + w2 / 2, decay_df["by_chance_pct"], width=w2, color=POLITO_COLORS["grey"], label="By chance (Cohort)")
         axes[1].set_xticks(x2)
         axes[1].set_xticklabels(decay_df["distance_band"], rotation=18, ha="right", fontsize=8.5)
         axes[1].set_ylabel("Share of Located European Citations (%)")
-        axes[1].set_title("Distance Decay Across 5 Bands (`EPSG:3035`)", fontweight="bold")
+        axes[1].set_title("Distance Decay Across 5 Bands (EPSG:3035)", fontweight="bold")
         axes[1].legend(frameon=False, fontsize=8.5)
         axes[1].grid(axis="y", alpha=0.25)
 

@@ -80,23 +80,29 @@ def plot_dual_volume(annual_df: pd.DataFrame, last_complete: int, year_max: int,
 
 def plot_cumulative_growth(enriched_df: pd.DataFrame, last_complete: int, out_path: Path) -> str:
     """Plot cumulative % growth over complete years: Humanoid Robotics vs. All PATSTAT Patents."""
+    from matplotlib.ticker import MaxNLocator
+
     fig, axes = plt.subplots(1, 2, figsize=(13, 4.8), sharex=True)
     for ax, (level, title) in zip(
         axes,
         [("family", "Family Level (Complete Priority Years)"), ("application", "Application Level (Complete Filing Years)")],
     ):
         sub = enriched_df[(enriched_df["level"] == level) & (enriched_df["year"] <= last_complete)].sort_values("year")
-        for scope, color, ls in [("Humanoid robotics", POLITO_COLORS["orange"], "-"), ("all patents", POLITO_COLORS["navy"], "--")]:
+        for scope, label, color, ls in [
+            ("Humanoid robotics", "Humanoid robotics", POLITO_COLORS["orange"], "-"),
+            ("all patents", "All PATSTAT patents", POLITO_COLORS["navy"], "--"),
+        ]:
             s_df = sub[sub["scope"] == scope]
             if not s_df.empty:
-                ax.plot(s_df["year"], s_df["cum_growth_pct"], color=color, ls=ls, lw=2.2, label=scope)
+                ax.plot(s_df["year"], s_df["cum_growth_pct"], color=color, ls=ls, lw=2.2, label=label)
         ax.axhline(0, color=POLITO_COLORS["grey"], lw=0.8)
+        ax.xaxis.set_major_locator(MaxNLocator(integer=True))
         ax.set_title(title, fontsize=10.5, fontweight="bold")
         ax.set_xlabel("Year")
         ax.set_ylabel("Cumulative Growth Since Start (%)")
         ax.grid(alpha=0.25)
         ax.legend(frameon=False, fontsize=8.5)
-    fig.suptitle("Sector Cumulative Growth (%) vs. Global PATSTAT Baseline (`ipr_type = 'PI'`)", fontsize=12, fontweight="bold", y=1.02)
+    fig.suptitle("Sector Cumulative Growth (%) vs. Global PATSTAT Baseline (Patents of Invention)", fontsize=12, fontweight="bold", y=1.02)
     fig.tight_layout()
     return save_matplotlib_figure(fig, out_path)
 
