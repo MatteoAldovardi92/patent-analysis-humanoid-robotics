@@ -12,7 +12,8 @@ GOLD_CSV ?= step0_sector_delimitation/outputs/run_02_gold_labels/validation_samp
 	step1-run01 step1-run02 step1-run03 step1-run04 step1-run05 \
 	step2-run01-gold step2-run01 step2-run02 step2-run03 step2-run04 \
 	step3-run01 step3-run02 step3-run03 step3-run04 \
-	step4-run01 step4-run02 step4-run03
+	step4-run01 step4-run02 step4-run03 \
+	commit-step0 commit-step1 commit-step2 commit-step3 commit-step4 commit-all
 
 help:
 	@echo "Available targets:"
@@ -168,3 +169,22 @@ step4-run02:
 
 step4-run03:
 	$(PYTHON) step4_strategic_synthesis/scripts/run_03_compile_report_and_deck_scaffold.py --env "$(ENV)"
+
+# Commit results locally (never pushes; respects .gitignore)
+commit-step0:
+	bash scripts/commit_results.sh step0 "$(MSG)"
+
+commit-step1:
+	bash scripts/commit_results.sh step1 "$(MSG)"
+
+commit-step2:
+	bash scripts/commit_results.sh step2 "$(MSG)"
+
+commit-step3:
+	bash scripts/commit_results.sh step3 "$(MSG)"
+
+commit-step4:
+	bash scripts/commit_results.sh step4 "$(MSG)"
+
+commit-all:
+	bash scripts/commit_results.sh all "$(MSG)"
