@@ -65,19 +65,31 @@ from src.step2.competitive_metrics import (
 
 def plot_firm_citation_balance(balance_df: pd.DataFrame, out_path: Path) -> str:
     """Horizontal stacked/grouped bar chart of Top-Firm `APP` Citation Balance (`T30 [cell 31]`)."""
-    fig, ax = plt.subplots(figsize=(10.5, 5.5))
-    if not balance_df.empty:
-        sub = balance_df.iloc[::-1]
+    from matplotlib.ticker import MaxNLocator
+
+    sub = balance_df.copy()
+    if not sub.empty:
+        nonzero = sub[
+            (sub["is_cited_by_the_others"] + sub["cites_the_others"] + sub["self_citations"]) > 0
+        ]
+        if not nonzero.empty:
+            sub = nonzero
+        sub = sub.iloc[::-1]
+
+    fig_h = max(3.6, min(6.0, 0.55 * max(len(sub), 1) + 1.8))
+    fig, ax = plt.subplots(figsize=(10.2, fig_h))
+    if not sub.empty:
         y = np.arange(len(sub))
         h = 0.27
         ax.barh(y + h, sub["is_cited_by_the_others"], height=h, color=POLITO_COLORS["orange"], label="Is cited by others (Knowledge Source)")
         ax.barh(y, sub["cites_the_others"], height=h, color=POLITO_COLORS["blue"], label="Cites others (Follower / Integrator)")
         ax.barh(y - h, sub["self_citations"], height=h, color=POLITO_COLORS["navy"], label="Self-citations (Internal Accumulation)")
         ax.set_yticks(y)
-        ax.set_yticklabels([str(f)[:32] for f in sub["firm"]], fontsize=8.5)
+        ax.set_yticklabels([str(f)[:32] for f in sub["firm"]], fontsize=9.0)
+        ax.xaxis.set_major_locator(MaxNLocator(integer=True))
         ax.set_xlabel("Applicant-Given (APP) Citations Among Top Sector Firms")
-        ax.set_title("Inter-Firm Knowledge Flow Balance (EP Citing Applications)", fontweight="bold")
-        ax.legend(frameon=False, fontsize=8.5)
+        ax.set_title("Inter-Firm Knowledge Flow Balance (EP Citing Applications — Active Firms)", fontweight="bold")
+        ax.legend(frameon=False, fontsize=8.5, loc="lower right")
         ax.grid(axis="x", alpha=0.25)
     fig.tight_layout()
     return save_matplotlib_figure(fig, out_path)

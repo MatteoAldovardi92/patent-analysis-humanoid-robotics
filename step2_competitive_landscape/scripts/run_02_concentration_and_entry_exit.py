@@ -75,6 +75,8 @@ def plot_lorenz_and_rolling(
     out_path: Path,
 ) -> str:
     """Plot Lorenz inequality curve & rolling `WINDOW`-year `CR4` / `1/HH` trajectory."""
+    from matplotlib.ticker import MaxNLocator
+
     fig, axes = plt.subplots(1, 2, figsize=(13.2, 4.8))
 
     u, v = lorenz_curve(firm_counts)
@@ -89,14 +91,17 @@ def plot_lorenz_and_rolling(
 
     if not rolling_df.empty:
         ax_r = axes[1]
-        ax_r.plot(rolling_df["window_end"], rolling_df["CR4_pct"], color=POLITO_COLORS["orange"], marker="o", lw=2.0, label="CR4 (%)")
+        l1 = ax_r.plot(rolling_df["window_end"], rolling_df["CR4_pct"], color=POLITO_COLORS["orange"], marker="o", lw=2.0, label="CR4 (%)")
         ax_r.set_xlabel("End Year of Rolling Window")
         ax_r.set_ylabel("CR4 (%)", color=POLITO_COLORS["orange"])
+        ax_r.xaxis.set_major_locator(MaxNLocator(integer=True))
         ax_r2 = ax_r.twinx()
-        ax_r2.plot(rolling_df["window_end"], rolling_df["numbers_equivalent_1_HH"], color=POLITO_COLORS["navy"], ls="--", marker="s", lw=1.8, label="1 / HH (Numbers-Equivalent)")
+        l2 = ax_r2.plot(rolling_df["window_end"], rolling_df["numbers_equivalent_1_HH"], color=POLITO_COLORS["navy"], ls="--", marker="s", lw=1.8, label="1 / HH (Numbers-Equivalent)")
         ax_r2.set_ylabel("Numbers-Equivalent Firms (1 / HH)", color=POLITO_COLORS["navy"])
         ax_r.set_title("Consolidation Trajectory Over Rolling Windows", fontweight="bold")
         ax_r.grid(alpha=0.25)
+        lines = l1 + l2
+        ax_r.legend(lines, [ln.get_label() for ln in lines], loc="upper left", frameon=False, fontsize=8.2)
 
     fig.tight_layout()
     return save_matplotlib_figure(fig, out_path)
@@ -104,7 +109,9 @@ def plot_lorenz_and_rolling(
 
 def plot_entry_exit_and_subfields(ee_df: pd.DataFrame, sub_df: pd.DataFrame, out_path: Path) -> str:
     """Plot *de alio* vs. *de novo* entry + disappearance rate, and 5-year subfield growth."""
-    fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.0))
+    from matplotlib.ticker import MaxNLocator
+
+    fig, axes = plt.subplots(1, 2, figsize=(13.8, 5.0))
 
     if not ee_df.empty:
         post_burn = ee_df.iloc[2:] if len(ee_df) > 3 else ee_df
@@ -116,6 +123,7 @@ def plot_entry_exit_and_subfields(ee_df: pd.DataFrame, sub_df: pd.DataFrame, out
             color=POLITO_COLORS["blue"],
             label="De alio (diversifying incumbents)",
         )
+        axes[0].xaxis.set_major_locator(MaxNLocator(integer=True))
         axes[0].set_xlabel("Priority Year (Post Burn-In)")
         axes[0].set_ylabel("Entering Applicants")
         axes[0].set_title("Annual Entry: De Novo Startups vs. De Alio Incumbents", fontweight="bold")
@@ -124,13 +132,41 @@ def plot_entry_exit_and_subfields(ee_df: pd.DataFrame, sub_df: pd.DataFrame, out
 
     if not sub_df.empty and len(sub_df.columns) >= 4:
         col_r = sub_df.columns[2]
+        pretty_win = col_r.replace("families_", "").replace("_", "–")
         valid = sub_df.dropna(subset=["growth_pct"]).head(15)
         if not valid.empty:
-            axes[1].scatter(valid[col_r], valid["growth_pct"], s=75, color=POLITO_COLORS["orange"], alpha=0.85)
-            for _, r in valid.head(10).iterrows():
-                axes[1].annotate(str(r["subfield"]), (r[col_r], r["growth_pct"]), xytext=(4, 3), textcoords="offset points", fontsize=8)
+            axes[1].scatter(valid[col_r], valid["growth_pct"], s=75, color=POLITO_COLORS["orange"], alpha=0.88, zorder=3)
+            # Label top-volume + top-growth subfields with non-overlapping offsets
+            to_label = pd.concat([valid.head(10), valid.nlargest(3, "growth_pct")]).drop_duplicates(subset=["subfield"])
+            custom_offsets = {
+                "B25J9/16": (-6, 7),
+                "B62D57/032": (-6, 8),
+                "B25J11/00": (6, 6),
+                "B25J19/00": (6, 6),
+                "B25J9/10": (6, 4),
+                "B25J15/0009": (6, -10),
+                "B25J17/02": (-6, 8),
+                "B25J13/08": (-6, 7),
+                "B25J19/02": (6, 5),
+                "B25J17/00": (6, -9),
+                "B25J18/00": (7, -3),
+            }
+            for _, r in to_label.iterrows():
+                code = str(r["subfield"])
+                dx, dy = custom_offsets.get(code, (5, 4))
+                ha = "right" if dx < 0 else "left"
+                axes[1].annotate(
+                    code,
+                    (r[col_r], r["growth_pct"]),
+                    xytext=(dx, dy),
+                    textcoords="offset points",
+                    ha=ha,
+                    fontsize=8.0,
+                    fontweight="bold" if code in {"B25J9/16", "B62D57/032", "B25J18/00"} else "normal",
+                )
             axes[1].axhline(0, color=POLITO_COLORS["grey"], ls="--", lw=1.0)
-            axes[1].set_xlabel(f"Families in Recent 5-Year Window ({col_r})")
+            axes[1].margins(x=0.12, y=0.08)
+            axes[1].set_xlabel(f"Families in Recent 5-Year Window ({pretty_win})")
             axes[1].set_ylabel("5-Year Growth vs. Prior Period (%)")
             axes[1].set_title("Fastest-Growing Robotics CPC Subfields", fontweight="bold")
             axes[1].grid(alpha=0.25)
