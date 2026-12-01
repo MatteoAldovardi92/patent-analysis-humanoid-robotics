@@ -11,11 +11,11 @@
 
 ## 2. Collaborative Review & Empirical Findings
 
-- **Signal Quality & Precision:** _Pending post-run review._
-- **Boundary / Anomaly Diagnostics:** _Pending post-run review._
+- **Signal Quality & Precision:** `configured_present_window=[2010, 2018]` matches `suggested_empirical_window=[2010, 2018]` with `100.0%` 5-year citation completeness (`886` mature families vs. `87.9%` in `2019`).
+- **Boundary / Anomaly Diagnostics:** Tightening from `2010–2019` to `2010–2018` shrunk the `min_families=10` panel to `6` firms and excluded Honda (`9` families) by 1 family; lowering `min_families` to `8` restores Honda (`7` scored firms, `10.5%` window coverage) while preserving `14` young startups on the watchlist for Step 4.
 
 ## 3. Decisions Locked for Next Run
 
-- **Config / Parameter Updates:** _Pending post-run decision._
-- **Rationale:** _Pending post-run decision._
-- **Next Run Gate:** `[ ] Approved to launch next run`
+- **Config / Parameter Updates:** Locked `present_window: [2010, 2018]` and `min_families: 8` in `config/pipeline_config.yaml`.
+- **Rationale:** Eliminates right-truncation bias on 5-year forward citations while capturing Honda as a core mature incumbent without admitting noisy `<8`-family portfolios.
+- **Next Run Gate:** `[x] Approved to launch next run`

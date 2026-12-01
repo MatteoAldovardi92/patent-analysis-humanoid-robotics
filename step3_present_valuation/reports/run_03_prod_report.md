@@ -11,11 +11,11 @@
 
 ## 2. Collaborative Review & Empirical Findings
 
-- **Signal Quality & Precision:** _Pending post-run review._
-- **Boundary / Anomaly Diagnostics:** _Pending post-run review._
+- **Signal Quality & Precision:** Profiled `886` mature families (`96` R&D Pioneers, `29` Legal Fortresses, `4` Commercial Blockbusters). Hardened `parse_claims_structure()` eliminated the `790`-word full-section artifact, yielding a realistic **`median_claim_1_words = 81.0`**.
+- **Boundary / Anomaly Diagnostics:** Verified Claim 1 coverage is `0.34%` (`n = 3`) on the XML-stripped Step 1 EPAB cache (EP accounts for `4.86%` of the global cohort); unsegmented patents safely receive `NaN` for Claim 1 breadth while retaining SMOG/CLI readability.
 
 ## 3. Decisions Locked for Next Run
 
-- **Config / Parameter Updates:** _Pending post-run decision._
-- **Rationale:** _Pending post-run decision._
-- **Next Run Gate:** `[ ] Approved to launch next run`
+- **Config / Parameter Updates:** Close Gate 3 and carry validated Step 3 outputs into Step 4 (`step4_future_scoring/`), treating Claim 1 breadth as a sparse EP-only signal.
+- **Rationale:** Zero corrupted Claim 1 values leak into `S_Legal` or Step 4 Future Scoring, and coverage is transparently reported.
+- **Next Run Gate:** `[x] Approved to launch next run`

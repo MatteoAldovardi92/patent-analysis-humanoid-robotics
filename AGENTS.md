@@ -4,7 +4,7 @@
 
 ---
 
-## 1. Current State: Steps 0–5 Pipelines Implemented (Steps 0–2 Complete, Ready for Step 3)
+## 1. Current State: All 22/22 Pipeline Stages Complete (Steps 0–5 PROD Done; Ready for Final Report & Slides)
 
 - **Check Live Progress First:** [`knowledge_lake_matteo_aldovardi/07_project_progress/PROGRESS_BOARD.md`](knowledge_lake_matteo_aldovardi/07_project_progress/PROGRESS_BOARD.md) and [`RUN_LOG.md`](knowledge_lake_matteo_aldovardi/07_project_progress/RUN_LOG.md).
 - **Current Repository Layout:**
@@ -28,6 +28,6 @@ Prefer these clean `make` targets over inline shell heredocs or ad-hoc regex one
 - **Step 0 (`DONE` — `3,801` families frozen):** `make step0-run00`, `make step0-run01 ENV=TEST|PROD`, `make step0-label`, `make step0-eval-labels`, `make step0-run03-offline`, `make step0-run03 ENV=PROD`, `make step0-run04-freeze ENV=PROD`.
 - **Step 1 (`DONE` — `Runs 01–05 PROD`, Gate 1 Closed):** `make step1-run01 ENV=TEST|PROD` $\to$ `make step1-run02 ENV=TEST|PROD` $\to$ `make step1-run03 ENV=TEST|PROD` $\to$ `make step1-run04 ENV=PROD INCLUDE_PATSTAT=1` $\to$ `make step1-run05 ENV=PROD`.
 - **Step 2 (`DONE` — `Competitive Landscape, Citations & Spillovers`):** `make step2-run01-gold` / `make step2-run01 ENV=PROD` $\to$ `make step2-run02 ENV=PROD` $\to$ `make step2-run03 ENV=PROD` $\to$ `make step2-run04 ENV=PROD`.
-- **Step 3 (Present Valuation):** `make step3-run01 ENV=PROD` → `make step3-run02 ENV=PROD` → `make step3-run03 ENV=PROD`.
-- **Step 4 (Future Scoring & Magic Quadrant):** `make step4-run01 ENV=PROD` → `make step4-run02 ENV=PROD` → `make step4-run03 ENV=PROD` → `make step4-run04 ENV=PROD`.
-- **Step 5 (Strategic Synthesis & Electrolux Mandate):** `make step5-run01 ENV=PROD` → `make step5-run02 ENV=PROD` → `make step5-run03 ENV=PROD`.
+- **Step 3 (`DONE` — `2010–2018`, `min_families=8`, `7` firms, Gate 3 Closed):** `make step3-run01 ENV=PROD` → `make step3-run02 ENV=PROD` → `make step3-run03 ENV=PROD`.
+- **Step 4 (`DONE` — Multimodal RF `PR-AUC=0.3786`, `1.823x` lift, 2D Magic Quadrant, Gate 4 Closed):** `make step4-run01 ENV=PROD` → `make step4-run02 ENV=PROD` → `make step4-run03 ENV=PROD` → `make step4-run04 ENV=PROD`.
+- **Step 5 (`DONE` — `22/22` stages audited, Electrolux H1/H2 shortlist & $e^3\text{value}$, Gate 5 Closed):** `make step5-run01 ENV=PROD` → `make step5-run02 ENV=PROD` → `make step5-run03 ENV=PROD`.
