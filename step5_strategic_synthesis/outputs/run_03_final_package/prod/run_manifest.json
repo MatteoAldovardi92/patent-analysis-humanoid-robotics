@@ -1,0 +1,19 @@
+{
+  "artifacts": [
+    "step5_strategic_synthesis/outputs/run_03_final_package/prod/pipeline_manifest_audit.csv",
+    "step5_strategic_synthesis/outputs/run_03_final_package/prod/executive_report_15_20pp_blueprint.md",
+    "step5_strategic_synthesis/outputs/run_03_final_package/prod/presentation_deck_15min_and_appendix.md"
+  ],
+  "env": "PROD",
+  "metrics": {
+    "all_stages_complete": true,
+    "pipeline_stages_executed": "22/22"
+  },
+  "parameters": {
+    "target_deck_minutes": 15,
+    "target_report_pages": "15-20"
+  },
+  "run_id": "STEP5-RUN03-PROD",
+  "script": "step5_strategic_synthesis/scripts/run_03_compile_report_and_deck_scaffold.py",
+  "timestamp_utc": "2026-12-01T14:54:50.112656+00:00"
+}
