@@ -445,7 +445,9 @@ def main() -> int:
         patent_scored_df, out_dir / "fig_03_polito_subscores_and_claim1_breadth.png"
     )
 
-    c1_med = float(patent_scored_df["claim_1_words"].dropna().median()) if patent_scored_df["claim_1_words"].notna().any() else None
+    c1_valid = int(patent_scored_df["claim_1_words"].notna().sum())
+    c1_cov_pct = round(100.0 * c1_valid / max(len(patent_scored_df), 1), 2)
+    c1_med = float(patent_scored_df["claim_1_words"].dropna().median()) if c1_valid > 0 else None
     arch_counts = patent_scored_df["patent_archetype"].value_counts().to_dict()
 
     write_step_feedback_packet(
@@ -457,6 +459,8 @@ def main() -> int:
         parameters={"present_window": list(win)},
         metrics={
             "mature_patents_profiled": len(patent_scored_df),
+            "claim_1_valid_families": c1_valid,
+            "claim_1_coverage_pct": c1_cov_pct,
             "median_claim_1_words": round(c1_med, 1) if c1_med is not None else None,
             "legal_fortress_patents": int(arch_counts.get("Legal Fortress", 0)),
             "rd_pioneer_patents": int(arch_counts.get("R&D Pioneer", 0)),

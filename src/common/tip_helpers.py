@@ -162,13 +162,16 @@ def text_in(value: Any, language: str = "EN") -> str:
     return strip_tags(value) if value else ""
 
 
-_CLAIM_SPLIT_RE = re.compile(r"(?:^|\s)(\d{1,3})\s*\.\s+(?=[A-Z0-9AnThe])")
+_CLAIM_SPLIT_RE = re.compile(r"(?:^|\s)(\d{1,3})\s*\.\s+(?=[A-Z])")
 
 
 def parse_claims_structure(raw_claims: Any, language: str = "EN") -> dict[str, Any]:
     """Extract English claims text, claim count, and Independent Claim 1 text & word count.
 
     Handles both XML-tagged `<claim num="0001">...</claim>` blocks from EPAB and plain numbered text.
+    When neither `<claim>` tags nor sequential numbered claim boundaries (`1. ... 2. ...`) can be
+    reliably identified in flattened text, returns `claim_1_words=None` and `n_claims=None` rather
+    than miscounting the entire claims section as Claim 1.
     Under the All-Elements Rule (Lecture 22), shorter Independent Claim 1 word count = broader scope.
     """
     raw_en_xml = ""
@@ -193,18 +196,36 @@ def parse_claims_structure(raw_claims: Any, language: str = "EN") -> dict[str, A
         cleaned_claims = [strip_tags(c) for c in xml_claims if strip_tags(c)]
     else:
         flat = strip_tags(raw_en_xml)
-        matches = list(_CLAIM_SPLIT_RE.finditer(" " + flat))
-        if len(matches) >= 2:
+        if not flat:
+            return {"full_claims_text": "", "n_claims": 0, "claim_1_text": "", "claim_1_words": None}
+
+        padded = " " + flat
+        matches = list(_CLAIM_SPLIT_RE.finditer(padded))
+        # Build a verified sequential chain starting at claim 1 -> 2 -> ...
+        seq_matches: list[re.Match[str]] = []
+        expected = 1
+        for m in matches:
+            num = int(m.group(1))
+            if num == expected:
+                seq_matches.append(m)
+                expected += 1
+
+        if len(seq_matches) >= 2:
             cleaned_claims = []
-            padded = " " + flat
-            for idx, m in enumerate(matches):
+            for idx, m in enumerate(seq_matches):
                 start = m.end()
-                end = matches[idx + 1].start() if idx + 1 < len(matches) else len(padded)
+                end = seq_matches[idx + 1].start() if idx + 1 < len(seq_matches) else len(padded)
                 seg = padded[start:end].strip()
                 if seg:
                     cleaned_claims.append(seg)
         else:
-            cleaned_claims = [flat] if flat else []
+            # Boundary uncertain: keep full_claims_text for readability, but do not guess Claim 1.
+            return {
+                "full_claims_text": flat,
+                "n_claims": None,
+                "claim_1_text": "",
+                "claim_1_words": None,
+            }
 
     if not cleaned_claims:
         return {"full_claims_text": "", "n_claims": 0, "claim_1_text": "", "claim_1_words": None}

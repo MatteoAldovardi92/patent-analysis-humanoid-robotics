@@ -376,10 +376,10 @@ def compute_legal_claim_indicators(raw_claims: Any, language: str = "EN") -> dic
     c1_words = parsed["claim_1_words"]
     n_claims = parsed["n_claims"]
 
-    if not full_txt or not c1_words:
+    if not full_txt:
         return {
-            "n_claims": n_claims,
-            "claim_1_words": c1_words,
+            "n_claims": n_claims if n_claims is not None else np.nan,
+            "claim_1_words": None,
             "claim_1_breadth_inv": np.nan,
             "smog_index": np.nan,
             "coleman_liau_index": np.nan,
@@ -397,10 +397,11 @@ def compute_legal_claim_indicators(raw_claims: Any, language: str = "EN") -> dic
     s_per_100 = (n_sents / n_words) * 100.0
     cli = 0.0588 * l_per_100 - 0.296 * s_per_100 - 15.8
 
+    has_c1 = c1_words is not None and int(c1_words) > 0
     return {
-        "n_claims": int(n_claims),
-        "claim_1_words": int(c1_words),
-        "claim_1_breadth_inv": round(100.0 / max(int(c1_words), 15), 4),  # Shorter Claim 1 => broader scope!
+        "n_claims": int(n_claims) if n_claims is not None else np.nan,
+        "claim_1_words": int(c1_words) if has_c1 else None,
+        "claim_1_breadth_inv": round(100.0 / max(int(c1_words), 15), 4) if has_c1 else np.nan,  # Shorter Claim 1 => broader scope!
         "smog_index": round(float(smog), 3),
         "coleman_liau_index": round(float(cli), 3),
     }

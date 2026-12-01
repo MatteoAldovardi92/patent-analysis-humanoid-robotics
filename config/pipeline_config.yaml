@@ -95,10 +95,13 @@ step2:
 # Step 3: Present Portfolio Valuation & Mature 22-Indicator Profiles (T40, L22-23)
 # ---------------------------------------------------------------------------
 step3:
-  # Calibrate empirically in Step 3 Run 01 from the EP grant-rate curve before running Run 02!
+  # Calibrated empirically in Step 3 Run 01 from the EP grant-rate & 5-yr citation completeness curve:
+  # 2010-2018 achieves 100% 5-yr citation coverage (vs. 87.9% in 2019).
+  # Lowered min_families from 10 -> 8 after tightening to 2010-2018 so Honda (9 families) enters
+  # the scored corporate panel (6 -> 7 firms, 10.5% window coverage) while preserving noise gating.
   present_window: [2010, 2018]
   last_citation_year: 2025
-  min_families: 10                   # Portfolio noise gate for the scored corporate panel (TOP)
+  min_families: 8                    # Lowered 10 -> 8 on 2010-2018 window to include Honda (9 families)
   max_scored_firms: 25
   citation_window_years: 5           # Clarivate/OECD 5-year forward citation window (3yr & 7yr tested)
   blocking_top_share: 0.10           # Top 10% of cohort on Category X|I citations (TLS215)

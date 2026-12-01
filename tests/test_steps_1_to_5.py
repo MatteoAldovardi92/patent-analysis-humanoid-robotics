@@ -125,6 +125,29 @@ class TestSteps1To5Pipeline(unittest.TestCase):
         self.assertGreater(float(ind["smog_index"]), 3.0)
         self.assertIsNotNone(ind["coleman_liau_index"])
 
+        # Numbered plain-text claims (sequential 1. -> 2.) must segment cleanly
+        numbered_flat = (
+            "1. A humanoid actuator comprising a harmonic drive and torque sensor. "
+            "2. The actuator of claim 1 further comprising a tactile skin layer."
+        )
+        parsed_num = parse_claims_structure(numbered_flat, language="EN")
+        self.assertEqual(parsed_num["n_claims"], 2)
+        self.assertEqual(parsed_num["claim_1_words"], 10)
+
+        # Unsegmented flattened claims (no <claim> tags and no 1. -> 2. boundaries) must return None
+        unsegmented_flat = (
+            "A bipedal humanoid robot comprising a torso and two articulated legs. "
+            "The robot according to claim 1 wherein each leg includes a quasi-direct drive actuator."
+        )
+        parsed_uncertain = parse_claims_structure(unsegmented_flat, language="EN")
+        self.assertIsNone(parsed_uncertain["claim_1_words"])
+        self.assertIsNone(parsed_uncertain["n_claims"])
+        self.assertTrue(bool(parsed_uncertain["full_claims_text"]))
+        ind_uncertain = compute_legal_claim_indicators(unsegmented_flat, language="EN")
+        self.assertIsNone(ind_uncertain["claim_1_words"])
+        self.assertTrue(np.isnan(ind_uncertain["claim_1_breadth_inv"]))
+        self.assertGreater(float(ind_uncertain["smog_index"]), 3.0)
+
     def test_step1_growth_fractional_srta_maturity_and_borrowing(self) -> None:
         annual = pd.DataFrame(
             [
