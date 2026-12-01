@@ -1,6 +1,6 @@
 # Feedback Packet — `STEP3-RUN01-PROD`
 
-- **Date (UTC):** `2026-12-01 10:22 UTC`
+- **Date (UTC):** `2026-12-01 14:43 UTC`
 - **Environment:** `PROD`
 - **Script:** `step3_present_valuation/scripts/run_01_grant_lag_and_panel_calibration.py`
 
@@ -10,9 +10,9 @@
 | :--- | :--- |
 | `param.configured_present_window` | `[2010, 2018]` |
 | `param.max_scored_firms` | `25` |
-| `param.min_families_gate` | `10` |
+| `param.min_families_gate` | `8` |
 | `param.suggested_empirical_window` | `[2010, 2018]` |
-| `metric.scored_corporate_panel_firms` | `6` |
+| `metric.scored_corporate_panel_firms` | `7` |
 | `metric.total_families_in_configured_window` | `886` |
 | `metric.young_startup_watchlist_firms` | `14` |
 
@@ -67,6 +67,7 @@
 | 4 | DISNEY | 11 |
 | 5 | CHENGDU VONXAN AUTOMATION SCIENCE TECHNOLOGY | 10 |
 | 6 | UNION BROTHER MACHINERY | 10 |
+| 7 | HONDA | 9 |
 
 ### Young Startup / Emerging Entrant Watchlist (`< MIN_FAMILIES` in Window, Active Recently)
 

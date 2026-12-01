@@ -9,12 +9,12 @@
   "env": "PROD",
   "metrics": {
     "mean_vs_rrf_spearman_r": 1.0,
-    "min_sensitivity_spearman_r": 0.7714,
-    "scored_firms": 6,
+    "min_sensitivity_spearman_r": 0.8571,
+    "scored_firms": 7,
     "sector_blocking_families_flagged": 169
   },
   "parameters": {
-    "min_families": 10,
+    "min_families": 8,
     "present_window": [
       2010,
       2018
@@ -29,5 +29,5 @@
   },
   "run_id": "STEP3-RUN02-PROD",
   "script": "step3_present_valuation/scripts/run_02_clarivate_4d_present_score.py",
-  "timestamp_utc": "2026-12-01T10:23:13.421606+00:00"
+  "timestamp_utc": "2026-12-01T14:44:12.007917+00:00"
 }
