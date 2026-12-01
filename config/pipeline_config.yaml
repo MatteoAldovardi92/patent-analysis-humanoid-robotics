@@ -96,7 +96,7 @@ step2:
 # ---------------------------------------------------------------------------
 step3:
   # Calibrate empirically in Step 3 Run 01 from the EP grant-rate curve before running Run 02!
-  present_window: [2010, 2019]
+  present_window: [2010, 2018]
   last_citation_year: 2025
   min_families: 10                   # Portfolio noise gate for the scored corporate panel (TOP)
   max_scored_firms: 25
