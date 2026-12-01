@@ -8,14 +8,14 @@
   ],
   "env": "PROD",
   "metrics": {
-    "scored_corporate_panel_firms": 8,
-    "total_families_in_configured_window": 1084,
+    "scored_corporate_panel_firms": 6,
+    "total_families_in_configured_window": 886,
     "young_startup_watchlist_firms": 14
   },
   "parameters": {
     "configured_present_window": [
       2010,
-      2019
+      2018
     ],
     "max_scored_firms": 25,
     "min_families_gate": 10,
@@ -26,5 +26,5 @@
   },
   "run_id": "STEP3-RUN01-PROD",
   "script": "step3_present_valuation/scripts/run_01_grant_lag_and_panel_calibration.py",
-  "timestamp_utc": "2026-11-30T20:48:36.851475+00:00"
+  "timestamp_utc": "2026-12-01T10:22:18.909560+00:00"
 }

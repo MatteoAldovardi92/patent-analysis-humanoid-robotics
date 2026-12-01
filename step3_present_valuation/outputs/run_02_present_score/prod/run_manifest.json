@@ -8,16 +8,16 @@
   ],
   "env": "PROD",
   "metrics": {
-    "mean_vs_rrf_spearman_r": 0.9524,
-    "min_sensitivity_spearman_r": 0.8095,
-    "scored_firms": 8,
-    "sector_blocking_families_flagged": 213
+    "mean_vs_rrf_spearman_r": 1.0,
+    "min_sensitivity_spearman_r": 0.7714,
+    "scored_firms": 6,
+    "sector_blocking_families_flagged": 169
   },
   "parameters": {
     "min_families": 10,
     "present_window": [
       2010,
-      2019
+      2018
     ],
     "primary_method": "rrf",
     "weights": {
@@ -29,5 +29,5 @@
   },
   "run_id": "STEP3-RUN02-PROD",
   "script": "step3_present_valuation/scripts/run_02_clarivate_4d_present_score.py",
-  "timestamp_utc": "2026-11-30T20:51:28.427866+00:00"
+  "timestamp_utc": "2026-12-01T10:23:13.421606+00:00"
 }

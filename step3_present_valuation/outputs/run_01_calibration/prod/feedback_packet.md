@@ -1,6 +1,6 @@
 # Feedback Packet — `STEP3-RUN01-PROD`
 
-- **Date (UTC):** `2026-11-30 20:48 UTC`
+- **Date (UTC):** `2026-12-01 10:22 UTC`
 - **Environment:** `PROD`
 - **Script:** `step3_present_valuation/scripts/run_01_grant_lag_and_panel_calibration.py`
 
@@ -8,12 +8,12 @@
 
 | Key | Value |
 | :--- | :--- |
-| `param.configured_present_window` | `[2010, 2019]` |
+| `param.configured_present_window` | `[2010, 2018]` |
 | `param.max_scored_firms` | `25` |
 | `param.min_families_gate` | `10` |
 | `param.suggested_empirical_window` | `[2010, 2018]` |
-| `metric.scored_corporate_panel_firms` | `8` |
-| `metric.total_families_in_configured_window` | `1084` |
+| `metric.scored_corporate_panel_firms` | `6` |
+| `metric.total_families_in_configured_window` | `886` |
 | `metric.young_startup_watchlist_firms` | `14` |
 
 ## 2. Generated Artifacts
@@ -51,24 +51,22 @@
 
 | min_families_gate | firms_passing | window_families_covered | sector_window_coverage_pct |
 | :--- | :--- | :--- | :--- |
-| 5.0 | 13.0 | 156.0 | 14.39 |
-| 8.0 | 8.0 | 129.0 | 11.9 |
-| 10.0 | 8.0 | 129.0 | 11.9 |
-| 15.0 | 2.0 | 71.0 | 6.55 |
-| 20.0 | 2.0 | 71.0 | 6.55 |
+| 5.0 | 13.0 | 126.0 | 14.22 |
+| 8.0 | 7.0 | 93.0 | 10.5 |
+| 10.0 | 6.0 | 84.0 | 9.48 |
+| 15.0 | 2.0 | 50.0 | 5.64 |
+| 20.0 | 1.0 | 31.0 | 3.5 |
 
 ### Selected `TOP` Corporate Panel (`>= MIN_FAMILIES` in Window)
 
 | rank_by_volume | firm | window_families |
 | :--- | :--- | :--- |
-| 1 | UBTECH ROBOTICS | 40 |
-| 2 | SOFTBANK / ALDEBARAN | 31 |
-| 3 | DISNEY | 12 |
-| 4 | KAWASAKI HEAVY INDUSTRIES | 12 |
-| 5 | TOYOTA | 12 |
-| 6 | HONDA | 11 |
-| 7 | CHENGDU VONXAN AUTOMATION SCIENCE TECHNOLOGY | 10 |
-| 8 | UNION BROTHER MACHINERY | 10 |
+| 1 | SOFTBANK / ALDEBARAN | 31 |
+| 2 | UBTECH ROBOTICS | 19 |
+| 3 | TOYOTA | 12 |
+| 4 | DISNEY | 11 |
+| 5 | CHENGDU VONXAN AUTOMATION SCIENCE TECHNOLOGY | 10 |
+| 6 | UNION BROTHER MACHINERY | 10 |
 
 ### Young Startup / Emerging Entrant Watchlist (`< MIN_FAMILIES` in Window, Active Recently)
 
@@ -91,6 +89,6 @@
 
 ## 4. Decision Checklist Before Next Run
 
-- [ ] Compare `configured_present_window=[2010, 2019]` against `suggested_empirical_window=[2010, 2018]` in `fig_01_ep_grant_lag_and_window.png`.
+- [ ] Compare `configured_present_window=[2010, 2018]` against `suggested_empirical_window=[2010, 2018]` in `fig_01_ep_grant_lag_and_window.png`.
 - [ ] Confirm `min_families` in `config/pipeline_config.yaml` balances statistical stability against panel breadth.
 - [ ] Proceed to Step 3 Run 02 (`make step3-run02 ENV=PROD`) to compute the Clarivate 4D Present Value Score & LOO audit.
