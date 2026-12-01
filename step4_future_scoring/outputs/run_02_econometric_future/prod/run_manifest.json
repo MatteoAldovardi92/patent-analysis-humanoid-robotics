@@ -1,0 +1,41 @@
+{
+  "artifacts": [
+    "step4_future_scoring/outputs/run_02_econometric_future/prod/econometric_t0_impact_regressions.csv",
+    "step4_future_scoring/outputs/run_02_econometric_future/prod/company_econometric_and_rule_future_scorecard.csv",
+    "step4_future_scoring/outputs/run_02_econometric_future/prod/boutique_startup_future_watchlist.csv",
+    "step4_future_scoring/outputs/run_02_econometric_future/prod/fig_02_econometric_effects_and_rule_scorecard.png"
+  ],
+  "env": "PROD",
+  "metrics": {
+    "boutique_startups_watchlist": 67,
+    "expert_vs_econometric_weights_spearman_r": 0.7278,
+    "firms_scored_family_a": 16,
+    "logit_breakthrough_base_rate": 0.212,
+    "logit_mcfadden_pseudo_r2": 0.0786,
+    "n_mature_families": 1349,
+    "ols_within_r2": 0.1718
+  },
+  "parameters": {
+    "econometric_mature_window": [
+      2005,
+      2019
+    ],
+    "future_window": [
+      2020,
+      2025
+    ],
+    "hot_cpc4_subfields": [
+      "Y02P",
+      "F16H",
+      "F16F"
+    ],
+    "min_recent_families": 5,
+    "prior_window": [
+      2015,
+      2019
+    ]
+  },
+  "run_id": "STEP4-RUN02-PROD",
+  "script": "step4_future_scoring/scripts/run_02_econometric_and_rule_based_future.py",
+  "timestamp_utc": "2026-12-01T14:50:36.667234+00:00"
+}
