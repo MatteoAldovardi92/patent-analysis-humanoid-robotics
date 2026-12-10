@@ -7,6 +7,8 @@ step*/outputs/**/*.parquet
 step*/outputs/**/*.npy
 data/raw/
 secret.txt
+secrets/
+token.md
 *.key
 .env
 *.token
