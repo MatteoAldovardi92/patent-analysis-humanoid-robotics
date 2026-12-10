@@ -7,7 +7,7 @@ VALIDATION_OUT ?= step0_sector_delimitation/outputs/run_02_gold_labels/validatio
 GOLD_CSV ?= step0_sector_delimitation/outputs/run_02_gold_labels/validation_sample_matteo.csv
 
 .PHONY: help check-syntax check-lake check-all cpc-lookup cpc-search audit-cpc test \
-	step0-run00 step0-run01 step0-label step0-label-all step0-eval-labels step0-label-status \
+	step0-run00 step0-run01 step0-diagnose-v2 step0-label step0-label-all step0-eval-labels step0-label-status \
 	step0-run03-offline step0-run03 step0-run04-freeze \
 	step1-run01 step1-run02 step1-run03 step1-run04 step1-run05 \
 	step2-run01-gold step2-run01 step2-run02 step2-run03 step2-run04 \
@@ -96,6 +96,9 @@ step0-run00:
 
 step0-run01:
 	$(PYTHON) step0_sector_delimitation/scripts/run_01_query_v12_extraction.py --env "$(ENV)"
+
+step0-diagnose-v2:
+	$(PYTHON) step0_sector_delimitation/scripts/diagnose_v2_gaps.py --env "$(ENV)"
 
 step0-label:
 	$(PYTHON) step0_sector_delimitation/scripts/label_patents.py --annotator "$(ANNOTATOR)" --all --target-col final_label --input "$(VALIDATION_IN)" --output "$(VALIDATION_OUT)"
