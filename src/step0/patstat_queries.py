@@ -32,10 +32,10 @@ def _sa():
 
 
 def _sa_case():
-    """Lazy import of SQLAlchemy ``case``so existing 3-tuple ``_sa()`` unpackings stay"""
+    """Lazy import of SQLAlchemy ``case`` so existing 3-tuple ``_sa()`` unpackings stay intact."""
     from sqlalchemy import case
 
-    return case 
+    return case
 
 def connect_patstat(env: str = "TEST"):
     """Instantiate EPO TIP ``PatstatClient`` and return ``(patstat, db)``."""
@@ -252,20 +252,11 @@ def select_best_family_text(df_texts: pd.DataFrame) -> pd.DataFrame:
             )
         sub["docdb_family_id"] = sub["docdb_family_id"].astype("int64")
 
-        # === QUIZ 2/4 =========================================================
-        # Replace the 3 `raise NotImplementedError(...)` / placeholder lines below:
-        #   2A: Set `sub["_is_en"]` to True when `lg_col` (stripped, lowercased) == "en".
-        #   2B: Set `sub["_len"]` to the character length of `sub[text_col]`.
-        #   2C: Sort by `["docdb_family_id", "_is_en", "_len", text_col]` so that
-        #       English (`True`) beats non-English (`False`) and longer text wins.
-        #       (Careful: which columns should be ascending=True vs False?)
-        # ======================================================================
-        raise NotImplementedError("Complete QUIZ 2A-2C in select_best_family_text()")
-        sub["_is_en"] = True 
-        sub["_len"] = len(sub[text_col])
+        sub["_is_en"] = sub[lg_col].fillna("").astype(str).str.strip().str.lower() == "en"
+        sub["_len"] = sub[text_col].str.len()
         sub = sub.sort_values(
             ["docdb_family_id", "_is_en", "_len", text_col],
-            ascending=[True, False, False, True],  
+            ascending=[True, False, False, True],
         )
         return (
             sub.drop_duplicates(subset=["docdb_family_id"], keep="first")[["docdb_family_id", text_col]]
@@ -299,17 +290,9 @@ def select_representative_publication(df_publns: pd.DataFrame) -> pd.DataFrame:
 
     sub["docdb_family_id"] = sub["docdb_family_id"].astype("int64")
 
-    # === QUIZ 3/4 =============================================================
-    # Replace the `raise NotImplementedError(...)` and 3 placeholder lines below:
-    #   3A: Map `sub["publn_auth"].str.upper()` via `PUB_OFFICE_PRIORITY` (default 99, int).
-    #   3B: Set `sub["_grant_rank"]` to 0 if `publn_kind` starts with "B" (granted), else 1.
-    #   3C: Parse `sub["publn_date"]` with `pd.to_datetime(..., errors="coerce")` and
-    #       fill `NaT` (including PATSTAT sentinel 9999-12-31) with `pd.Timestamp.max`.
-    # ==========================================================================
-    raise NotImplementedError("Complete QUIZ 3A-3C in select_representative_publication()")
-    sub["_office_rank"] = PUB_OFFICE_PRIORITY(sub["publn_auth"].str.upper())
-    sub["_grant_rank"] = [ 0 if pbln_kind.startwith("B") else 1]
-    sub["_publn_date"] = None   # QUIZ 3C
+    sub["_office_rank"] = sub["publn_auth"].str.upper().map(PUB_OFFICE_PRIORITY).fillna(99).astype(int)
+    sub["_grant_rank"] = (~sub["publn_kind"].str.upper().str.startswith("B")).astype(int)
+    sub["_publn_date"] = pd.to_datetime(sub["publn_date"], errors="coerce").fillna(pd.Timestamp.max)
 
     sub = sub.sort_values(
         ["docdb_family_id", "_office_rank", "_grant_rank", "_publn_date", "publn_nr"],
@@ -376,16 +359,12 @@ def fetch_family_texts_for_ids(
             )
         )
 
-        # === QUIZ 4A/4 ========================================================
-        # 1. Run `patstat.df(q_texts)` through `select_best_family_text(...)`.
-        # 2. Run `patstat.df(q_publns)` through `select_representative_publication(...)`.
-        # 3. Left-merge both onto `base` on `"docdb_family_id"` and append `chunk_df[out_cols]`.
-        # ======================================================================
-        raise NotImplementedError("Complete QUIZ 4A/4 in fetch_family_texts_for_ids()")
-        best_texts = None  # QUIZ 4A step 1
-        best_publns = None  # QUIZ 4A step 2
+        best_texts = select_best_family_text(patstat.df(q_texts))
+        best_publns = select_representative_publication(patstat.df(q_publns))
         base = pd.DataFrame({"docdb_family_id": pd.Series(chunk, dtype="int64")})
-        chunk_df = base  # QUIZ 4A step 3
+        chunk_df = base.merge(best_texts, on="docdb_family_id", how="left").merge(
+            best_publns, on="docdb_family_id", how="left"
+        )
         frames.append(chunk_df[out_cols])
 
     return pd.concat(frames, ignore_index=True).drop_duplicates(subset=["docdb_family_id"]).reset_index(drop=True)
@@ -421,21 +400,19 @@ def fetch_candidate_pool_outside_v12(
     ) = _patstat_models()
 
     def _pool_query(class_tbl, sym_col):
-        # === QUIZ 4B/4 ========================================================
-        # `appln_abstract_lg == "en"` is already filtered below, but `appln_title`
-        # still uses bare `func.max(...)`, so CJK titles beat English titles!
-        # TASK:
-        #   1. Call `case = _sa_case()`
-        #   2. Build `en_title = func.max(case((TLS202_APPLN_TITLE.appln_title_lg == "en", ...), else_=None))`
-        #   3. Build `any_title = func.max(TLS202_APPLN_TITLE.appln_title)`
-        #   4. Replace `func.max(TLS202_APPLN_TITLE.appln_title).label("title")` below
-        #      with `func.coalesce(en_title, any_title).label("title")`.
-        # ======================================================================
+        case = _sa_case()
+        en_title = func.max(
+            case(
+                (TLS202_APPLN_TITLE.appln_title_lg == "en", TLS202_APPLN_TITLE.appln_title),
+                else_=None,
+            )
+        )
+        any_title = func.max(TLS202_APPLN_TITLE.appln_title)
         return (
             db.query(
                 TLS201_APPLN.docdb_family_id.label("docdb_family_id"),
                 func.min(TLS201_APPLN.earliest_filing_year).label("priority_year"),
-                func.max(TLS202_APPLN_TITLE.appln_title).label("title"),  # QUIZ 4B: replace this line!
+                func.coalesce(en_title, any_title).label("title"),
                 func.max(TLS203_APPLN_ABSTR.appln_abstract).label("abstract"),
             )
             .select_from(TLS201_APPLN)

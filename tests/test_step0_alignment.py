@@ -21,7 +21,11 @@ from src.step0.config_loader import (
     wilson_ci,
     write_run_manifest,
 )
-from src.step0.patstat_queries import normalize_symbol_prefix
+from src.step0.patstat_queries import (
+    normalize_symbol_prefix,
+    select_best_family_text,
+    select_representative_publication,
+)
 from step0_sector_delimitation.scripts.run_00_build_cpc_taxonomy import build_verified_taxonomy
 from step0_sector_delimitation.scripts.run_03_semantic_search_residual import (
     filter_residual_exclusions,
@@ -66,6 +70,73 @@ class TestStep0Alignment(unittest.TestCase):
     def test_normalize_symbol_prefix_strips_spaces_and_wildcards(self) -> None:
         self.assertEqual(normalize_symbol_prefix("B62D  57/032%"), "B62D57/032")
         self.assertEqual(normalize_symbol_prefix(" B25J "), "B25J")
+
+    def test_select_best_family_text_prefers_english_over_cjk_and_longer_text(self) -> None:
+        empty = select_best_family_text(
+            pd.DataFrame(columns=["docdb_family_id", "appln_title_lg", "appln_title", "appln_abstract_lg", "appln_abstract"])
+        )
+        self.assertEqual(list(empty.columns), ["docdb_family_id", "title", "abstract"])
+        self.assertTrue(empty.empty)
+
+        df = pd.DataFrame(
+            {
+                "docdb_family_id": [101, 101, 101, 102, 102],
+                "appln_title_lg": ["zh", "EN", "en", "ja", "ja"],
+                "appln_title": [
+                    "人形机器人双足行走控制方法及系统与装置",
+                    "Humanoid robot",
+                    "Bipedal humanoid robot locomotion controller",
+                    "二足歩行ロボット",
+                    "二足歩行ロボットの姿勢制御装置および制御方法",
+                ],
+                "appln_abstract_lg": ["zh", "en", "zh", "ja", "ja"],
+                "appln_abstract": [
+                    "一种用于人形机器人的双足动态平衡控制方法，显著提升行走稳定性。",
+                    "A bipedal humanoid robot controller maintaining dynamic balance during walking.",
+                    "",
+                    "短い要約",
+                    "より長い日本語の要約テキスト",
+                ],
+            }
+        )
+        res = select_best_family_text(df).set_index("docdb_family_id")
+        self.assertEqual(res.loc[101, "title"], "Bipedal humanoid robot locomotion controller")
+        self.assertEqual(
+            res.loc[101, "abstract"],
+            "A bipedal humanoid robot controller maintaining dynamic balance during walking.",
+        )
+        self.assertEqual(res.loc[102, "title"], "二足歩行ロボットの姿勢制御装置および制御方法")
+        self.assertEqual(res.loc[102, "abstract"], "より長い日本語の要約テキスト")
+
+    def test_select_representative_publication_keeps_coherent_row_priority(self) -> None:
+        empty = select_representative_publication(
+            pd.DataFrame(columns=["docdb_family_id", "publn_auth", "publn_nr", "publn_kind", "publn_date"])
+        )
+        self.assertEqual(list(empty.columns), ["docdb_family_id", "publn_auth", "publn_nr", "publn_kind"])
+        self.assertTrue(empty.empty)
+
+        df = pd.DataFrame(
+            {
+                "docdb_family_id": [201, 201, 201, 201, 202, 202, 203, 203],
+                "publn_auth": ["CN", "EP", "EP", "US", "DE", "FR", "US", "US"],
+                "publn_nr": ["109000001", "3500000", "3500000", "11000000", "102020001", "3090001", "", "12000000"],
+                "publn_kind": ["A", "A1", "B1", "B2", "A1", "A1", "B2", "A1"],
+                "publn_date": [
+                    "2018-01-01",
+                    "2019-06-01",
+                    "2021-03-15",
+                    "2021-01-01",
+                    "9999-12-31",
+                    "2020-05-01",
+                    "2022-01-01",
+                    None,
+                ],
+            }
+        )
+        res = select_representative_publication(df).set_index("docdb_family_id")
+        self.assertEqual(tuple(res.loc[201, ["publn_auth", "publn_nr", "publn_kind"]]), ("EP", "3500000", "B1"))
+        self.assertEqual(tuple(res.loc[202, ["publn_auth", "publn_nr", "publn_kind"]]), ("FR", "3090001", "A1"))
+        self.assertEqual(tuple(res.loc[203, ["publn_auth", "publn_nr", "publn_kind"]]), ("US", "12000000", "A1"))
 
     def test_build_verified_taxonomy_passes_strict_cpc_audit(self) -> None:
         cfg = load_sector_config()
