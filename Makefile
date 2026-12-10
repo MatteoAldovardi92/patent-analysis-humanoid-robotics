@@ -8,7 +8,7 @@ GOLD_CSV ?= step0_sector_delimitation/outputs/run_02_gold_labels/validation_samp
 
 .PHONY: help check-syntax check-lake check-all cpc-lookup cpc-search audit-cpc test \
 	step0-run00 step0-run01 step0-label step0-label-all step0-eval-labels step0-label-status \
-	step0-run03-offline step0-run03 step0-run04-freeze fix_sample \
+	step0-run03-offline step0-run03 step0-run04-freeze \
 	step1-run01 step1-run02 step1-run03 step1-run04 step1-run05 \
 	step2-run01-gold step2-run01 step2-run02 step2-run03 step2-run04 \
 	step3-run01 step3-run02 step3-run03 \
@@ -120,9 +120,6 @@ step0-run03:
 
 step0-run04-freeze:
 	$(PYTHON) step0_sector_delimitation/scripts/run_04_residual_audit_and_freeze.py --env "$(ENV)"
-
-fix_sample:
-	$(PYTHON) step0_sector_delimitation/scripts/fix_validation_sample.py --env PROD --input "$(GOLD_CSV)"
 
 # Step 1
 step1-run01:
