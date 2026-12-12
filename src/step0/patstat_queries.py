@@ -127,27 +127,83 @@ def class_keyword_family_query(
     )
 
 
-def v12_block_cpc(db, prefixes: Iterable[str], keywords: Iterable[str], strict_pi: bool = True):
-    """Query v1.2 CPC branch (TLS224_APPLN_CPC)."""
+def _union_queries(queries: list[Any]):
+    """Union one or more SQLAlchemy queries cleanly."""
+    if not queries:
+        raise ValueError("Expected at least one query to union.")
+    q = queries[0]
+    for other in queries[1:]:
+        q = q.union(other)
+    return q
+
+
+def v12_block_cpc(
+    db,
+    prefixes: Iterable[str],
+    keywords: Iterable[str],
+    strict_pi: bool = True,
+    expansion_blocks: Iterable[dict[str, Any]] | None = None,
+):
+    """CPC branch (TLS224_APPLN_CPC), optionally unioned with class-scoped v2.0 expansion blocks."""
     *_, TLS224_APPLN_CPC = _patstat_models()
-    return class_keyword_family_query(
-        db, TLS224_APPLN_CPC, TLS224_APPLN_CPC.cpc_class_symbol, prefixes, keywords, strict_pi=strict_pi
-    )
+    queries = [
+        class_keyword_family_query(
+            db, TLS224_APPLN_CPC, TLS224_APPLN_CPC.cpc_class_symbol, prefixes, keywords, strict_pi=strict_pi
+        )
+    ]
+    for block in expansion_blocks or ():
+        queries.append(
+            class_keyword_family_query(
+                db,
+                TLS224_APPLN_CPC,
+                TLS224_APPLN_CPC.cpc_class_symbol,
+                block["prefixes"],
+                block["keywords"],
+                strict_pi=strict_pi,
+            )
+        )
+    return _union_queries(queries)
 
 
-def v12_block_ipc(db, prefixes: Iterable[str], keywords: Iterable[str], strict_pi: bool = True):
-    """Query v1.2 IPC fallback branch (TLS209_APPLN_IPC) for filings missing CPC."""
+def v12_block_ipc(
+    db,
+    prefixes: Iterable[str],
+    keywords: Iterable[str],
+    strict_pi: bool = True,
+    expansion_blocks: Iterable[dict[str, Any]] | None = None,
+):
+    """IPC fallback branch (TLS209_APPLN_IPC), optionally unioned with class-scoped v2.0 expansion blocks."""
     _, _, _, _, _, TLS209_APPLN_IPC, _, _ = _patstat_models()
-    return class_keyword_family_query(
-        db, TLS209_APPLN_IPC, TLS209_APPLN_IPC.ipc_class_symbol, prefixes, keywords, strict_pi=strict_pi
-    )
+    queries = [
+        class_keyword_family_query(
+            db, TLS209_APPLN_IPC, TLS209_APPLN_IPC.ipc_class_symbol, prefixes, keywords, strict_pi=strict_pi
+        )
+    ]
+    for block in expansion_blocks or ():
+        queries.append(
+            class_keyword_family_query(
+                db,
+                TLS209_APPLN_IPC,
+                TLS209_APPLN_IPC.ipc_class_symbol,
+                block["prefixes"],
+                block["keywords"],
+                strict_pi=strict_pi,
+            )
+        )
+    return _union_queries(queries)
 
 
-def v12_sector_family_subquery(db, prefixes: Iterable[str], keywords: Iterable[str], strict_pi: bool = True):
-    """CPC branch UNION IPC branch as a subquery."""
+def v12_sector_family_subquery(
+    db,
+    prefixes: Iterable[str],
+    keywords: Iterable[str],
+    strict_pi: bool = True,
+    expansion_blocks: Iterable[dict[str, Any]] | None = None,
+):
+    """CPC branch UNION IPC branch (including optional v2.0 expansion blocks) as a subquery."""
     return (
-        v12_block_cpc(db, prefixes, keywords, strict_pi=strict_pi)
-        .union(v12_block_ipc(db, prefixes, keywords, strict_pi=strict_pi))
+        v12_block_cpc(db, prefixes, keywords, strict_pi=strict_pi, expansion_blocks=expansion_blocks)
+        .union(v12_block_ipc(db, prefixes, keywords, strict_pi=strict_pi, expansion_blocks=expansion_blocks))
         .subquery()
     )
 
@@ -177,15 +233,57 @@ def build_v12_family_table(
     year_max: int = 2025,
     truncated_from: int = 2023,
     strict_pi: bool = True,
+    expansion_blocks: Iterable[dict[str, Any]] | None = None,
 ) -> tuple[pd.DataFrame, dict[str, int]]:
-    """Run Query v1.2 CPC + IPC branches and return ``(family_df, branch_summary)``."""
+    """Run Boolean CPC + IPC query (baseline v1.2 + optional v2.0 expansion blocks) and return ``(family_df, summary)``."""
     distinct, func, _ = _sa()
-    TLS201_APPLN, *_ = _patstat_models()
-    fam_cpc = {int(f) for f in patstat.df(v12_block_cpc(db, prefixes, keywords, strict_pi=strict_pi))["docdb_family_id"]}
-    fam_ipc = {int(f) for f in patstat.df(v12_block_ipc(db, prefixes, keywords, strict_pi=strict_pi))["docdb_family_id"]}
+    TLS201_APPLN, _, _, _, _, TLS209_APPLN_IPC, _, TLS224_APPLN_CPC = _patstat_models()
+    exp_blocks = list(expansion_blocks or ())
+
+    # Track baseline v1.2 families separately so Query v2.0 can tag and audit the delta cleanly.
+    base_cpc = {int(f) for f in patstat.df(v12_block_cpc(db, prefixes, keywords, strict_pi=strict_pi))["docdb_family_id"]}
+    base_ipc = {int(f) for f in patstat.df(v12_block_ipc(db, prefixes, keywords, strict_pi=strict_pi))["docdb_family_id"]}
+    base_all = base_cpc | base_ipc
+
+    fam_cpc = set(base_cpc)
+    fam_ipc = set(base_ipc)
+    block_hits: dict[str, set[int]] = {}
+    for block in exp_blocks:
+        b_cpc = {
+            int(f)
+            for f in patstat.df(
+                class_keyword_family_query(
+                    db,
+                    TLS224_APPLN_CPC,
+                    TLS224_APPLN_CPC.cpc_class_symbol,
+                    block["prefixes"],
+                    block["keywords"],
+                    strict_pi=strict_pi,
+                )
+            )["docdb_family_id"]
+        }
+        b_ipc = {
+            int(f)
+            for f in patstat.df(
+                class_keyword_family_query(
+                    db,
+                    TLS209_APPLN_IPC,
+                    TLS209_APPLN_IPC.ipc_class_symbol,
+                    block["prefixes"],
+                    block["keywords"],
+                    strict_pi=strict_pi,
+                )
+            )["docdb_family_id"]
+        }
+        fam_cpc |= b_cpc
+        fam_ipc |= b_ipc
+        block_hits[str(block["name"])] = b_cpc | b_ipc
+
     all_families = fam_cpc | fam_ipc
 
-    sector = v12_sector_family_subquery(db, prefixes, keywords, strict_pi=strict_pi)
+    sector = v12_sector_family_subquery(
+        db, prefixes, keywords, strict_pi=strict_pi, expansion_blocks=exp_blocks
+    )
     families = patstat.df(
         db.query(
             TLS201_APPLN.docdb_family_id,
@@ -205,10 +303,18 @@ def build_v12_family_table(
             return "CPC+IPC"
         return "CPC" if fam in fam_cpc else "IPC only"
 
+    def _query_block(fam: int) -> str:
+        if fam in base_all:
+            return "v12_baseline"
+        matched = [name for name, fset in block_hits.items() if fam in fset]
+        return "v20_delta:" + "+".join(matched) if matched else "v20_delta"
+
     families["found_by"] = families["docdb_family_id"].map(_found_by)
+    families["query_block"] = families["docdb_family_id"].map(_query_block)
     families = families[families["priority_year"].between(year_min, year_max)].copy()
     families["truncated"] = families["priority_year"] >= truncated_from
 
+    delta_in_window = int((families["query_block"] != "v12_baseline").sum())
     summary = {
         "cpc_branch": len(fam_cpc),
         "ipc_branch": len(fam_ipc),
@@ -216,9 +322,15 @@ def build_v12_family_table(
         "ipc_only": len(fam_ipc - fam_cpc),
         "total_unfiltered_years": len(all_families),
         "total_in_window": len(families),
+        "v12_baseline_in_window": int((families["query_block"] == "v12_baseline").sum()),
+        "v20_delta_in_window": delta_in_window,
         "truncated_count": int(families["truncated"].sum()),
         "strict_pi": int(strict_pi),
     }
+    for name, fset in block_hits.items():
+        summary[f"delta_block_{name}"] = int(
+            families["docdb_family_id"].isin(fset - base_all).sum()
+        )
     return families.reset_index(drop=True), summary
 
 

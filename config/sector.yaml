@@ -1,10 +1,10 @@
 # config/sector.yaml
-# Single source of truth for the Humanoid Robots sector definition (Step 0, Query v1.2 + Semantic Residual).
+# Single source of truth for the Humanoid Robots sector definition (Step 0, Query v2.0 + Contrastive Semantic Residual).
 # Domain-neutral sector delimitation (no downstream Electrolux H1/H2 strategic filtering in Step 0).
 # Quoted "no" prevents YAML 1.1 parsers from turning bare no into boolean False.
 
 sector: humanoid_robots
-query_version: v1.2
+query_version: v2.0
 environment: TEST        # "TEST" while developing (small sample), "PROD" for the real numbers
 cpc_scheme_version: "202608"
 strict_pi: true          # Enforce ipr_type == "PI" (Patents of Invention only) + appln_id < 900_000_000
@@ -52,20 +52,28 @@ keywords:
       families_added: 101
       reason: about 10 to 15 percent plausible; chatbots, grippers, vehicles, test bots
 
-  # Open candidates from Step 0 decisions log (not yet in Boolean v1.2).
+  # Open candidates from Step 0 decisions log (diagnostic results in v2_gap_diagnostics.md).
+  # ZMP and B62D57/032-scoped torso/upper body/human-like promoted to `expansion_blocks` in Query v2.0;
+  # broad single-word terms below remain excluded from Boolean v2.0 due to exoskeleton/arm/quadruped noise.
   untested_candidates:
-    - name: zero moment point
-      terms: ["zero moment point", "zmp"]    # abstract of missed Sony seed EP2017042B1 mentions ZMP
-    - name: torso
-      terms: ["torso"]
-    - name: upper body
-      terms: ["upper body"]
     - name: dexterous hand
       terms: ["dexterous hand", "multi-fingered hand", "five-finger", "five finger"]
     - name: gait
       terms: ["gait"]
     - name: leg joint
       terms: ["leg joint"]
+
+# Class-scoped high-precision expansion blocks (Query v2.0, validated in v2_gap_diagnostics.md).
+# Each block is unioned with the baseline v1.2 query across both CPC and IPC branches.
+expansion_blocks:
+  - name: zmp_stability
+    prefixes: ["B25J", "B62D57/032"]
+    keywords: ["zero moment point", "zmp"]
+    rationale: "+144 new families on PROD; recovers missed Sony core seed EP2017042B1 (18826038)"
+  - name: biped_upper_anatomy
+    prefixes: ["B62D57/032"]
+    keywords: ["torso", "upper body", "human-like", "humanlike"]
+    rationale: "Scoped strictly to legged vehicles (B62D57/032) to capture bipedal humanoids without B25J exoskeleton/arm noise"
 
 # Priority-year window and truncation flag.
 years:
@@ -76,6 +84,7 @@ years:
 # Validation sample: 100 random families from the v1.2 family table, labelled blindly by two people.
 validation:
   sample_size: 100
+  delta_audit_size: 30
   random_seed: 42
   labels: ["core", "borderline", "no"]   # quoted so PyYAML does NOT parse bare no as False
   # 5-package split (1-based CSV/Excel row numbers; row 1 = header)
@@ -123,14 +132,18 @@ known_players:
 known_player_aliases:
   LimX Dynamics: ["SHENZHEN ZHUJI POWER TECHNOLOGY", "ZHUJI POWER"]
   AgiBot: ["ZHIYUAN"]
+  Unitree: ["HANGZHOU YUSHU", "YUSHU TECHNOLOGY"]
+  "1X / Halodi": ["HALODI", "1X TECHNOLOGIES"]
 
 # Semantic Search & Semantic Residual (Run 03 / 06_step0_semantic_search.ipynb).
-# Focal pool F = hand-labelled 'core' patents from the gold validation set; 'no' = hard negatives.
+# Focal pool F_core = hand-labelled 'core' patents; F_no = hard negatives for contrastive scoring.
 semantic_search:
   model_name: "graziasveva93/sbert-adapt-ub"
   batch_size: 64
   top_k_focal: 3
-  threshold_core_quantile: 0.25   # conservative theta = 25th percentile of LOO core top-3 similarity
+  contrastive_alpha: 0.50         # s_contrastive(x) = topk_sim(x, F_core) - alpha * topk_sim(x, F_no)
+  contrastive_alpha_grid: [0.0, 0.25, 0.50, 0.75, 1.0]
+  threshold_core_quantile: 0.50   # V2 precision-oriented cutoff: median LOO core contrastive score
   residual_audit_size: 30
   random_seed: 42
   candidate_pool:
@@ -170,6 +183,26 @@ semantic_search:
       - "canine robot"
       - "insect robot"
       - "crab robot"
+      # V2 additions from V1 30-family residual audit failure modes:
+      - "wire crawler"
+      - "cable crawler"
+      - "rail robot"
+      - "wheeled carriage"
+      - "zoomorphic"
+      - "pet robot"
+      - "cleaning robot"
+      - "inspection robot"
+      - "pipe inspection"
+      - "climbing robot"
+      - "wall-climbing"
+      - "wall climbing"
+      - "underwater robot"
+      - "swimming robot"
+      - "unmanned aerial"
+      - "surgical robot"
+      - "endoscopic"
+      - "prosthetic"
+      - "orthotic"
     # Safety override: never exclude a patent if it also mentions an explicit humanoid/bipedal term
     # (e.g. reconfigurable quadruped-to-biped robots).
     keep_override_terms:

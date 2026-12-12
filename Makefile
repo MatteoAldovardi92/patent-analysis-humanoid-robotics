@@ -4,7 +4,7 @@ ENV ?= TEST
 ANNOTATOR ?= Matteo
 VALIDATION_IN ?= step0_sector_delimitation/outputs/run_01_query_v12/prod/validation_sample_to_label.csv
 VALIDATION_OUT ?= step0_sector_delimitation/outputs/run_02_gold_labels/validation_sample_matteo.csv
-GOLD_CSV ?= step0_sector_delimitation/outputs/run_02_gold_labels/validation_sample_matteo.csv
+GOLD_CSV ?= step0_sector_delimitation/outputs/run_02_gold_labels/validation_sample_matteo_v2_texts.csv
 
 .PHONY: help check-syntax check-lake check-all cpc-lookup cpc-search audit-cpc test \
 	step0-run00 step0-run01 step0-diagnose-v2 step0-label step0-label-all step0-eval-labels step0-label-status \
@@ -116,13 +116,13 @@ step0-eval-labels:
 	@$(PYTHON) -c 'import sys, pandas as pd; from pathlib import Path; sys.path.insert(0, "step0_sector_delimitation/scripts"); from label_patents import evaluate_validation_labels; p = Path("$(VALIDATION_OUT)"); assert p.exists(), f"Missing {p}"; res = evaluate_validation_labels(pd.read_csv(p, dtype=str, keep_default_na=False)); print("=== Validation Sample Summary ==="); print("  Total rows      :", res["n_total"]); print("  Resolved rows   :", res["n_resolved"]); print("  Disagreements   :", res["n_unresolved_disagreements"]); print("  Inter-annotator :", res["inter_annotator"]); print(""); print(res["overall_precision"].round(3).to_string(index=False))'
 
 step0-run03-offline:
-	$(PYTHON) step0_sector_delimitation/scripts/run_03_semantic_search_residual.py --offline --gold-csv "$(GOLD_CSV)"
+	$(PYTHON) step0_sector_delimitation/scripts/run_03_semantic_search_residual.py --offline --gold-csv "$(GOLD_CSV)" $(if $(EXTRA_LABELED),--extra-labeled-csv "$(EXTRA_LABELED)",)
 
 step0-run03:
-	$(PYTHON) step0_sector_delimitation/scripts/run_03_semantic_search_residual.py --env "$(ENV)" --gold-csv "$(GOLD_CSV)"
+	$(PYTHON) step0_sector_delimitation/scripts/run_03_semantic_search_residual.py --env "$(ENV)" --gold-csv "$(GOLD_CSV)" $(if $(EXTRA_LABELED),--extra-labeled-csv "$(EXTRA_LABELED)",)
 
 step0-run04-freeze:
-	$(PYTHON) step0_sector_delimitation/scripts/run_04_residual_audit_and_freeze.py --env "$(ENV)"
+	$(PYTHON) step0_sector_delimitation/scripts/run_04_residual_audit_and_freeze.py --env "$(ENV)" --gold-labeled "$(GOLD_CSV)" $(if $(STRATEGY),--strategy "$(STRATEGY)",) $(if $(DELTA_LABELED),--delta-labeled "$(DELTA_LABELED)",) $(if $(RESIDUAL_LABELED),--residual-labeled "$(RESIDUAL_LABELED)",)
 
 # Step 1
 step1-run01:

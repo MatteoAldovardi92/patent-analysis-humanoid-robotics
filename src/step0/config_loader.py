@@ -64,10 +64,42 @@ def get_class_prefixes(cfg: dict[str, Any]) -> list[str]:
 
 
 def get_active_keywords(cfg: dict[str, Any]) -> list[str]:
-    """Return Query v1.2 active keywords (baseline + extra_included)."""
+    """Return baseline active keywords (baseline + extra_included)."""
     kw = cfg["keywords"]
     terms = list(kw.get("baseline") or []) + list(kw.get("extra_included") or [])
     return list(dict.fromkeys(str(t) for t in terms))
+
+
+def get_expansion_blocks(cfg: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return validated class-scoped Query v2.0 expansion blocks from ``config/sector.yaml``.
+
+    Each block has ``name``, normalized ``prefixes``, and deduplicated ``keywords``.
+    Returns an empty list when ``expansion_blocks`` is omitted (backwards-compatible with v1.2).
+    """
+    blocks: list[dict[str, Any]] = []
+    for idx, raw in enumerate(cfg.get("expansion_blocks") or []):
+        if not isinstance(raw, dict):
+            continue
+        prefixes = [str(p).replace(" ", "").rstrip("%") for p in (raw.get("prefixes") or []) if str(p).strip()]
+        keywords = list(dict.fromkeys(str(t).strip() for t in (raw.get("keywords") or []) if str(t).strip()))
+        if not prefixes or not keywords:
+            continue
+        blocks.append(
+            {
+                "name": str(raw.get("name") or f"expansion_{idx + 1}"),
+                "prefixes": prefixes,
+                "keywords": keywords,
+            }
+        )
+    return blocks
+
+
+def get_all_query_keywords(cfg: dict[str, Any]) -> list[str]:
+    """Return deduplicated union of baseline keywords and all expansion-block keywords."""
+    terms = list(get_active_keywords(cfg))
+    for block in get_expansion_blocks(cfg):
+        terms.extend(block["keywords"])
+    return list(dict.fromkeys(terms))
 
 
 def get_rejected_keywords(cfg: dict[str, Any]) -> list[str]:

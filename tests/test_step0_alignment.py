@@ -14,7 +14,9 @@ import yaml
 from scripts.cpc_tools import cmd_audit_yaml
 from src.step0.config_loader import (
     get_active_keywords,
+    get_all_query_keywords,
     get_class_prefixes,
+    get_expansion_blocks,
     get_rejected_keywords,
     load_sector_config,
     resolve_gold_label,
@@ -28,10 +30,15 @@ from src.step0.patstat_queries import (
 )
 from step0_sector_delimitation.scripts.run_00_build_cpc_taxonomy import build_verified_taxonomy
 from step0_sector_delimitation.scripts.run_03_semantic_search_residual import (
+    contrastive_focal_scores_candidates,
+    contrastive_focal_scores_loo,
     filter_residual_exclusions,
     focal_scores_loo,
 )
-from step0_sector_delimitation.scripts.run_04_residual_audit_and_freeze import summarize_residual_audit
+from step0_sector_delimitation.scripts.run_04_residual_audit_and_freeze import (
+    summarize_residual_audit,
+    summarize_stratified_precision,
+)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "step0_sector_delimitation" / "scripts"))
 import label_patents  # noqa: E402
@@ -56,14 +63,18 @@ class TestStep0Alignment(unittest.TestCase):
         self.assertFalse((root / "exploration").exists())
         self.assertFalse((root / "outputs").exists())
 
-    def test_sector_yaml_loads_v12_without_yaml_no_bug(self) -> None:
+    def test_sector_yaml_loads_v20_without_yaml_no_bug(self) -> None:
         cfg = load_sector_config()
-        self.assertEqual(cfg["query_version"], "v1.2")
+        self.assertEqual(cfg["query_version"], "v2.0")
         self.assertEqual(cfg["validation"]["labels"], ["core", "borderline", "no"])
         self.assertEqual(get_class_prefixes(cfg), ["B25J", "B62D57/032"])
         self.assertIn("humanoid", get_active_keywords(cfg))
         self.assertIn("two-leg", get_active_keywords(cfg))
         self.assertIn("legged", get_rejected_keywords(cfg))
+        blocks = get_expansion_blocks(cfg)
+        self.assertEqual([b["name"] for b in blocks], ["zmp_stability", "biped_upper_anatomy"])
+        self.assertIn("zmp", get_all_query_keywords(cfg))
+        self.assertIn("upper body", get_all_query_keywords(cfg))
         self.assertEqual(len(cfg["seeds"]), 15)
         self.assertEqual(cfg["semantic_search"]["model_name"], "graziasveva93/sbert-adapt-ub")
 
@@ -157,32 +168,49 @@ class TestStep0Alignment(unittest.TestCase):
             rc = cmd_audit_yaml(mock_cpc, yaml_path, strict=True)
             self.assertEqual(rc, 0)
 
-    def test_focal_scores_loo_and_wilson_ci(self) -> None:
+    def test_focal_scores_loo_contrastive_and_wilson_ci(self) -> None:
         embs = np.array(
-            [[1.0, 0.0], [0.9, 0.43589], [0.0, 1.0]],
+            [
+                [1.0, 0.0],
+                [0.95, 0.31225],
+                [0.0, 1.0],
+                [0.1, 0.99499],
+            ],
             dtype=np.float32,
         )
-        core_mask = np.array([True, True, False])
+        core_mask = np.array([True, True, False, False])
+        no_mask = np.array([False, False, True, True])
         max_sim, topk_sim = focal_scores_loo(embs, core_mask, top_k=2)
         self.assertGreater(max_sim[0], max_sim[2])
-        self.assertAlmostEqual(float(topk_sim[2]), float(np.mean([0.0, 0.43589])), places=4)
+        self.assertGreater(topk_sim[0], topk_sim[2])
+
+        c_loo, pos_loo, neg_loo = contrastive_focal_scores_loo(embs, core_mask, no_mask, top_k=1, alpha=0.5)
+        self.assertGreater(c_loo[0], c_loo[2])
+        self.assertAlmostEqual(float(c_loo[0]), float(pos_loo[0] - 0.5 * neg_loo[0]), places=5)
+
+        cand = np.array([[0.98, 0.199], [0.05, 0.99875]], dtype=np.float32)
+        c_cand, _, _, _ = contrastive_focal_scores_candidates(
+            cand, embs[core_mask], embs[no_mask], top_k=2, alpha=0.5
+        )
+        self.assertGreater(c_cand[0], c_cand[1])
 
         p, lo, hi = wilson_ci(25, 30)
         self.assertAlmostEqual(p, 25 / 30, places=4)
         self.assertGreater(lo, 0.65)
         self.assertLess(hi, 0.95)
 
-    def test_filter_residual_exclusions_strips_quadrupeds_and_keeps_overrides(self) -> None:
+    def test_filter_residual_exclusions_strips_quadrupeds_v2_noise_and_keeps_overrides(self) -> None:
         cfg = load_sector_config()
         excl_cfg = cfg["semantic_search"]["residual_exclusions"]
         df = pd.DataFrame(
             {
-                "docdb_family_id": [1, 2, 3, 4],
+                "docdb_family_id": [1, 2, 3, 4, 5],
                 "text": [
                     "Four-foot robot walking mechanism comprising linear joints",
                     "Linearly-driven parallel-connected six-legged walking robot",
                     "Reconfigurable quadruped-to-bipedal robot with upper torso",
                     "Zero moment point walking control method for legged robot",
+                    "Autonomous overhead wire crawler inspection robot for power lines",
                 ],
             }
         )
@@ -192,9 +220,9 @@ class TestStep0Alignment(unittest.TestCase):
             keep_override_terms=excl_cfg["keep_override_terms"],
         )
         self.assertEqual(kept["docdb_family_id"].tolist(), [3, 4])
-        self.assertEqual(excluded["docdb_family_id"].tolist(), [1, 2])
+        self.assertEqual(excluded["docdb_family_id"].tolist(), [1, 2, 5])
 
-    def test_label_resolution_and_residual_audit_summary(self) -> None:
+    def test_label_resolution_residual_audit_and_stratified_precision(self) -> None:
         self.assertEqual(resolve_gold_label({"final_label": "", "label_1": "Core", "label_2": "no"}), "core")
         self.assertEqual(resolve_gold_label({"final_label": "no", "label_1": "core"}), "no")
         df = pd.DataFrame(
@@ -207,6 +235,16 @@ class TestStep0Alignment(unittest.TestCase):
         self.assertEqual(res["n_labelled"], 4)
         self.assertEqual(res["strict_precision"], 0.5)
         self.assertEqual(res["broad_precision"], 0.75)
+
+        strat = summarize_stratified_precision(
+            [
+                ("v12_baseline", 3800, {"n_labelled": 100, "strict_precision": 0.28, "broad_precision": 0.91}),
+                ("v20_delta", 200, {"n_labelled": 30, "strict_precision": 0.60, "broad_precision": 0.85}),
+            ]
+        )
+        self.assertEqual(strat["stratified_population_N"], 4000)
+        self.assertAlmostEqual(strat["stratified_broad_precision"], 0.907, places=3)
+        self.assertAlmostEqual(strat["stratified_strict_precision"], 0.296, places=3)
 
     def test_matteo_package_assignments_and_feedback_packet(self) -> None:
         assigned = label_patents.get_annotator_assignments("Matteo")
