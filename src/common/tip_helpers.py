@@ -10,7 +10,7 @@ from typing import Any, Callable, Iterable
 import pandas as pd
 
 from src.common.io_helpers import load_master_cohort_csv, resolve_master_cohort_path
-from src.step0.config_loader import get_active_keywords, get_class_prefixes
+from src.step0.config_loader import get_active_keywords, get_class_prefixes, get_expansion_blocks
 from src.step0.patstat_queries import build_v12_family_table, connect_patstat
 
 
@@ -110,8 +110,10 @@ def resolve_sector_cohort(
 
     prefixes = get_class_prefixes(sector_cfg)
     keywords = get_active_keywords(sector_cfg)
+    expansion_blocks = get_expansion_blocks(sector_cfg)
     years = sector_cfg["years"]
     strict_pi = bool(sector_cfg.get("strict_pi", True))
+    qver = str(sector_cfg.get("query_version", "v1.2")).replace(".", "")
     families_df, _ = build_v12_family_table(
         patstat,
         db,
@@ -121,8 +123,9 @@ def resolve_sector_cohort(
         year_max=int(years["max"]),
         truncated_from=int(years["truncated_from"]),
         strict_pi=strict_pi,
+        expansion_blocks=expansion_blocks,
     )
-    return families_df, f"live_query_v12_{env.lower()}"
+    return families_df, f"live_query_{qver}_{env.lower()}"
 
 
 def connect_epab(env: str = "PROD") -> Any:
