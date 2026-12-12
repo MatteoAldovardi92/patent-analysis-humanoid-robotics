@@ -95,7 +95,7 @@ step0-run00:
 	$(PYTHON) step0_sector_delimitation/scripts/run_00_build_cpc_taxonomy.py --zip "$(CPC_ZIP)"
 
 step0-run01:
-	$(PYTHON) step0_sector_delimitation/scripts/run_01_query_v12_extraction.py --env "$(ENV)"
+	$(PYTHON) step0_sector_delimitation/scripts/run_01_query_v12_extraction.py --env "$(ENV)" $(if $(SKIP_KW),--skip-keyword-only,)
 
 step0-diagnose-v2:
 	$(PYTHON) step0_sector_delimitation/scripts/diagnose_v2_gaps.py --env "$(ENV)"

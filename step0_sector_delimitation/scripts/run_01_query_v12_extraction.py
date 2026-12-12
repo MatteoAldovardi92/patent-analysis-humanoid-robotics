@@ -41,15 +41,15 @@ from src.step0.config_loader import (
     write_run_manifest,
 )
 from src.step0.patstat_queries import (
-    block_keyword_only,
     build_v12_family_table,
     check_seed_recall,
     connect_patstat,
+    count_keyword_only_families,
+    count_known_players,
     diagnose_family,
+    fetch_family_applicants_for_ids,
     fetch_family_texts_for_ids,
-    known_players_for_families,
-    top_applicants_for_families,
-    v12_sector_family_subquery,
+    summarize_top_applicants,
 )
 
 
@@ -121,27 +121,24 @@ def main() -> int:
     missed_path = out_dir / "missed_seed_diagnostics.json"
     missed_path.write_text(json.dumps(missed_diags, indent=2), encoding="utf-8")
 
-    # 3. Top applicants & known humanoid players sanity check
-    sector_subq = v12_sector_family_subquery(
-        db, prefixes, keywords, strict_pi=strict_pi, expansion_blocks=expansion_blocks
-    )
-    top_app_df = top_applicants_for_families(patstat, db, sector_subq, limit=30, strict_pi=strict_pi)
+    # 3. Top applicants & known humanoid players sanity check (single chunked fetch on materialized family IDs)
+    applicants_df = fetch_family_applicants_for_ids(patstat, db, retrieved_set, strict_pi=strict_pi)
+    top_app_df = summarize_top_applicants(applicants_df, limit=30)
     top_app_path = out_dir / "top_applicants.csv"
     top_app_df.to_csv(top_app_path, index=False)
 
     player_terms = list(cfg["known_players"])
     for alias_terms in (cfg.get("known_player_aliases") or {}).values():
         player_terms.extend(alias_terms)
-    known_series = known_players_for_families(patstat, db, sector_subq, player_terms, strict_pi=strict_pi)
+    known_series = count_known_players(applicants_df, player_terms)
     known_df = known_series.reset_index().rename(columns={"index": "player"})
     known_path = out_dir / "known_players_check.csv"
     known_df.to_csv(known_path, index=False)
 
-    # 4. Optional class-free keyword-only diagnostic
+    # 4. Optional class-free keyword-only diagnostic (scoped to baseline keywords only, SQL COUNT pushdown)
     kw_only_count = None
     if not args.skip_keyword_only:
-        kw_fams = patstat.df(block_keyword_only(db, all_keywords, strict_pi=strict_pi))
-        kw_only_count = int(kw_fams["docdb_family_id"].nunique())
+        kw_only_count = count_keyword_only_families(patstat, db, keywords, strict_pi=strict_pi)
 
     def _attach_texts_and_label_cols(base_df: pd.DataFrame) -> pd.DataFrame:
         text_df = fetch_family_texts_for_ids(patstat, db, base_df["docdb_family_id"].tolist(), strict_pi=strict_pi)

@@ -224,6 +224,24 @@ def block_keyword_only(db, keywords: Iterable[str], strict_pi: bool = True):
     )
 
 
+def count_keyword_only_families(patstat, db, keywords: Iterable[str], strict_pi: bool = True) -> int:
+    """Pushdown SQL COUNT(DISTINCT docdb_family_id) for the class-free keyword-only diagnostic."""
+    distinct, func, _ = _sa()
+    TLS201_APPLN, TLS202_APPLN_TITLE, TLS203_APPLN_ABSTR, *_ = _patstat_models()
+    q = (
+        db.query(func.count(distinct(TLS201_APPLN.docdb_family_id)).label("n_families"))
+        .select_from(TLS201_APPLN)
+        .outerjoin(TLS202_APPLN_TITLE, TLS201_APPLN.appln_id == TLS202_APPLN_TITLE.appln_id)
+        .outerjoin(TLS203_APPLN_ABSTR, TLS201_APPLN.appln_id == TLS203_APPLN_ABSTR.appln_id)
+        .filter(
+            *base_appln_filters(TLS201_APPLN, strict_pi=strict_pi),
+            keyword_condition(TLS202_APPLN_TITLE, TLS203_APPLN_ABSTR, keywords),
+        )
+    )
+    df = patstat.df(q)
+    return int(df.iloc[0, 0]) if not df.empty and pd.notna(df.iloc[0, 0]) else 0
+
+
 def build_v12_family_table(
     patstat,
     db,
@@ -661,6 +679,93 @@ def diagnose_family(
         "ipc_match": any(s.startswith(norm_prefixes) for s in ipc),
         "matched_keywords": [k for k in keywords if k.lower() in blob],
     }
+
+
+def fetch_family_applicants_for_ids(
+    patstat,
+    db,
+    family_ids: Iterable[int],
+    strict_pi: bool = True,
+    chunk_size: int = 1000,
+) -> pd.DataFrame:
+    """Fetch distinct ``(docdb_family_id, psn_name, person_ctry_code)`` applicant rows for materialized family IDs."""
+    TLS201_APPLN, _, _, TLS206_PERSON, TLS207_PERS_APPLN, *_ = _patstat_models()
+    ids = sorted({int(x) for x in family_ids})
+    out_cols = ["docdb_family_id", "psn_name", "person_ctry_code"]
+    if not ids:
+        return pd.DataFrame(columns=out_cols)
+
+    frames: list[pd.DataFrame] = []
+    for i in range(0, len(ids), chunk_size):
+        chunk = ids[i : i + chunk_size]
+        q = (
+            db.query(
+                TLS201_APPLN.docdb_family_id.label("docdb_family_id"),
+                TLS206_PERSON.psn_name.label("psn_name"),
+                TLS206_PERSON.person_ctry_code.label("person_ctry_code"),
+            )
+            .select_from(TLS201_APPLN)
+            .join(TLS207_PERS_APPLN, TLS201_APPLN.appln_id == TLS207_PERS_APPLN.appln_id)
+            .join(TLS206_PERSON, TLS207_PERS_APPLN.person_id == TLS206_PERSON.person_id)
+            .filter(
+                *base_appln_filters(TLS201_APPLN, strict_pi=strict_pi),
+                TLS201_APPLN.docdb_family_id.in_(chunk),
+                TLS207_PERS_APPLN.applt_seq_nr > 0,
+            )
+            .distinct()
+        )
+        df_chunk = patstat.df(q)
+        if not df_chunk.empty:
+            frames.append(df_chunk[out_cols])
+
+    if not frames:
+        return pd.DataFrame(columns=out_cols)
+    out = pd.concat(frames, ignore_index=True).drop_duplicates().reset_index(drop=True)
+    out["docdb_family_id"] = out["docdb_family_id"].astype("int64")
+    return out
+
+
+def summarize_top_applicants(applicants_df: pd.DataFrame, limit: int = 30) -> pd.DataFrame:
+    """Rank applicants by distinct DOCDB families from a materialized applicant table."""
+    out_cols = ["psn_name", "country", "families"]
+    if applicants_df.empty:
+        return pd.DataFrame(columns=out_cols)
+
+    sub = applicants_df[["docdb_family_id", "psn_name", "person_ctry_code"]].copy()
+    sub["psn_name"] = sub["psn_name"].fillna("").astype(str).str.strip()
+    sub = sub[sub["psn_name"] != ""]
+    if sub.empty:
+        return pd.DataFrame(columns=out_cols)
+
+    sub["person_ctry_code"] = sub["person_ctry_code"].fillna("").astype(str).str.strip()
+    grouped = (
+        sub.groupby("psn_name", as_index=False)
+        .agg(
+            country=("person_ctry_code", "max"),
+            families=("docdb_family_id", "nunique"),
+        )
+        .sort_values(["families", "psn_name"], ascending=[False, True])
+        .head(limit)
+        .reset_index(drop=True)
+    )
+    grouped["families"] = grouped["families"].astype("int64")
+    return grouped[out_cols]
+
+
+def count_known_players(applicants_df: pd.DataFrame, players: Iterable[str]) -> pd.Series:
+    """Count distinct DOCDB families per known-player substring from a materialized applicant table."""
+    player_list = list(players)
+    if applicants_df.empty or not player_list:
+        return pd.Series({p: 0 for p in player_list}, name="families", dtype="int64")
+
+    sub = applicants_df[["docdb_family_id", "psn_name"]].copy()
+    upper_names = sub["psn_name"].fillna("").astype(str).str.upper()
+    hits = {}
+    for player in player_list:
+        needle = str(player).upper()
+        mask = upper_names.str.contains(needle, regex=False, na=False)
+        hits[player] = int(sub.loc[mask, "docdb_family_id"].nunique())
+    return pd.Series(hits, name="families", dtype="int64").sort_values(ascending=False)
 
 
 def top_applicants_for_families(

@@ -24,9 +24,11 @@ from src.step0.config_loader import (
     write_run_manifest,
 )
 from src.step0.patstat_queries import (
+    count_known_players,
     normalize_symbol_prefix,
     select_best_family_text,
     select_representative_publication,
+    summarize_top_applicants,
 )
 from step0_sector_delimitation.scripts.run_00_build_cpc_taxonomy import build_verified_taxonomy
 from step0_sector_delimitation.scripts.run_03_semantic_search_residual import (
@@ -148,6 +150,30 @@ class TestStep0Alignment(unittest.TestCase):
         self.assertEqual(tuple(res.loc[201, ["publn_auth", "publn_nr", "publn_kind"]]), ("EP", "3500000", "B1"))
         self.assertEqual(tuple(res.loc[202, ["publn_auth", "publn_nr", "publn_kind"]]), ("FR", "3090001", "A1"))
         self.assertEqual(tuple(res.loc[203, ["publn_auth", "publn_nr", "publn_kind"]]), ("US", "12000000", "A1"))
+
+    def test_summarize_top_applicants_and_count_known_players(self) -> None:
+        df = pd.DataFrame(
+            {
+                "docdb_family_id": [1, 1, 2, 3, 4],
+                "psn_name": [
+                    "HONDA MOTOR CO LTD",
+                    "HONDA MOTOR CO LTD",
+                    "HONDA RESEARCH INSTITUTE",
+                    "UBTECH ROBOTICS CORP",
+                    "SOFTBANK ROBOTICS EUROPE",
+                ],
+                "person_ctry_code": ["JP", "JP", "JP", "CN", "FR"],
+            }
+        )
+        top = summarize_top_applicants(df, limit=2)
+        self.assertEqual(len(top), 2)
+        self.assertEqual(top.iloc[0]["psn_name"], "HONDA MOTOR CO LTD")
+        self.assertEqual(int(top.iloc[0]["families"]), 1)
+
+        counts = count_known_players(df, ["HONDA", "UBTECH", "TESLA"])
+        self.assertEqual(int(counts["HONDA"]), 2)
+        self.assertEqual(int(counts["UBTECH"]), 1)
+        self.assertEqual(int(counts["TESLA"]), 0)
 
     def test_build_verified_taxonomy_passes_strict_cpc_audit(self) -> None:
         cfg = load_sector_config()
