@@ -8,28 +8,36 @@
   ],
   "env": "PROD",
   "metrics": {
-    "calibrated_theta": 0.8951,
-    "candidate_pool_outside_v12": 6251,
+    "boolean_families": 4482,
+    "calibrated_theta_contrastive": 0.5071,
+    "candidate_pool_outside_boolean": 6017,
+    "contrastive_alpha": 0.5,
     "gold_core_rows": 28,
     "gold_labelled_rows": 100,
+    "gold_no_rows": 9,
     "gold_truncation_share": 0.01,
-    "hybrid_seed_recall_broad_all": "15/15",
+    "hybrid_seed_recall_broad_all": "14/15",
     "hybrid_seed_recall_strict_core": "10/10",
+    "query_version": "v2.0",
     "residual_audit_sample_rows": 30,
-    "sbert_logreg_roc_auc": 0.5287,
-    "sbert_topk_roc_auc": 0.602,
-    "semantic_residual_excluded_families": 520,
-    "semantic_residual_families": 1203,
-    "semantic_residual_raw_families": 1723,
-    "v12_families": 4228
+    "sbert_contrastive_ap": 0.867,
+    "sbert_contrastive_roc_auc": 0.5031,
+    "sbert_logreg_roc_auc": 0.5311,
+    "sbert_topk_roc_auc": 0.6081,
+    "semantic_residual_excluded_families": 181,
+    "semantic_residual_families": 439,
+    "semantic_residual_raw_families": 620
   },
   "parameters": {
-    "gold_csv": "step0_sector_delimitation/outputs/run_02_gold_labels/validation_sample_matteo.csv",
+    "contrastive_alpha": 0.5,
+    "extra_labeled_csv": [],
+    "gold_csv": "step0_sector_delimitation/outputs/run_02_gold_labels/validation_sample_matteo_v2_texts.csv",
     "model_name": "graziasveva93/sbert-adapt-ub",
-    "threshold_core_quantile": 0.25,
+    "query_version": "v2.0",
+    "threshold_core_quantile": 0.5,
     "top_k_focal": 3
   },
   "run_id": "STEP0-RUN03-PROD",
   "script": "step0_sector_delimitation/scripts/run_03_semantic_search_residual.py",
-  "timestamp_utc": "2026-11-26T19:40:39.770707+00:00"
+  "timestamp_utc": "2026-12-12T20:18:05.042398+00:00"
 }
