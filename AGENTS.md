@@ -9,6 +9,7 @@
 - **Branch & Backup Contract:**
   - **Active Branch:** `matteo_branch_Version2` — experimental **Version 2** iteration starting fresh from **Step 0** to improve retrieval precision/recall, fix the `func.max` CJK text bug, and upgrade the Run 03 semantic residual pipeline.
   - **Frozen Backup Plan (`DO NOT MODIFY`):** `matteo_branch` preserves the complete **Version 1 (`22/22` stages PROD, `3,801`-family `v12_only` cohort, Gates 0–5 closed)** end-to-end pipeline as a safe fallback and quantitative benchmark.
+  - **Teammate Monitoring Branch (`READ-ONLY`):** `origin/shabab_v2_run` (Shabab's parallel V2 execution branch), checked out as a separate local Git worktree at `/Users/matteoaldovardi/Desktop/shabab-branch`. Refresh periodically with `git fetch origin && git -C /Users/matteoaldovardi/Desktop/shabab-branch checkout --detach origin/shabab_v2_run` (never edit files inside `shabab-branch/`).
 - **Check Live Progress First:** [`knowledge_lake_matteo_aldovardi/07_project_progress/PROGRESS_BOARD.md`](knowledge_lake_matteo_aldovardi/07_project_progress/PROGRESS_BOARD.md) and [`RUN_LOG.md`](knowledge_lake_matteo_aldovardi/07_project_progress/RUN_LOG.md).
 - **Current Repository Layout:**
   - `config/`: [`sector.yaml`](config/sector.yaml), [`cpc_taxonomy_verified.yaml`](config/cpc_taxonomy_verified.yaml), [`pipeline_config.yaml`](config/pipeline_config.yaml), and [`groups_map.yaml`](config/groups_map.yaml) (verified in Step 2).

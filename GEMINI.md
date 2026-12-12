@@ -47,4 +47,5 @@
 
 ## Repository Structure & Verification Tooling (`Makefile` & `scripts/`)
 - **Pipeline Layout:** `config/` (`sector_config.yaml`, `focal_patents.yaml`), `src/step0/`, `step0_sector_delimitation/` (`run_00`..`run_04`) through `step5_strategic_synthesis/`, and `tests/`.
+- **Teammate Monitoring Worktree (`READ-ONLY`):** Shabab's parallel V2 branch (`origin/shabab_v2_run`) is checked out separately at `/Users/matteoaldovardi/Desktop/shabab-branch` for read-only progress monitoring and debugging (`git fetch origin && git -C /Users/matteoaldovardi/Desktop/shabab-branch checkout --detach origin/shabab_v2_run`).
 - **Automation & Checks:** Prefer `make check-all`, `make check-syntax`, `make check-lake`, `make test`, `make cpc-lookup`, `make cpc-search`, `make audit-cpc`, and `make step0-run00`..`step0-run04-freeze` (backed by `scripts/check_syntax.py`, `scripts/verify_knowledge_lake.py`, `scripts/cpc_tools.py`, and `step0_sector_delimitation/scripts/`) instead of long inline `python3 - <<'EOF'` shell heredocs.
