@@ -334,7 +334,7 @@ def main() -> int:
         q_subq = v12_sector_family_subquery(
             db, prefixes, keywords, strict_pi=strict_pi, expansion_blocks=expansion_blocks
         )
-        boolean_fams = set(patstat.df(db.query(q_subq.c.docdb_family_id))["docdb_family_id"].astype(int))
+        boolean_fams = set(patstat.df(db.query(list(q_subq.c)[0].label("docdb_family_id")))["docdb_family_id"].astype(int))
 
         qver_slug = re.sub(r"[^a-zA-Z0-9]+", "", query_version.lower()) or "v20"
         cand_cache = out_dir / f"candidate_pool_outside_{qver_slug}.parquet"
