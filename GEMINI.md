@@ -44,6 +44,8 @@
   - Treat empirical cosine baseline floors ($\approx 0.25 - 0.35$ in patent domain models) as functional orthogonality rather than assuming theoretical $0.0$.
 - **Mathematical Formulations:**
   - Format all inline math with single dollar signs (`$...$`) and block equations with double dollar signs (`$$...$$`).
+- **Figure Resolution & Presentation Export (`300 DPI`):**
+  - Default Matplotlib PNG exports use `dpi=300` in `src/common/io_helpers.py` (`save_matplotlib_figure`) to prevent FreeType vertical-text hinting distortion on rotated $90^\circ$ labels. For the final LaTeX/PDF report and presentation deck, keep `300 DPI` PNGs (or optionally enable vector `.pdf`/`.svg` export alongside `.png` for lossless slide/print scaling). Note that zoomed-out macOS Preview downsampling of 300 DPI PNGs can make individual thin stems look slightly uneven on screen, which disappears at 100% zoom (`⌘0`) and in final PDF/slide renders.
 
 ## Repository Structure & Verification Tooling (`Makefile` & `scripts/`)
 - **Pipeline Layout:** `config/` (`sector_config.yaml`, `focal_patents.yaml`), `src/step0/`, `step0_sector_delimitation/` (`run_00`..`run_04`) through `step5_strategic_synthesis/`, and `tests/`.
