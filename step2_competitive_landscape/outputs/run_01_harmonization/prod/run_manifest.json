@@ -9,12 +9,12 @@
   ],
   "env": "PROD",
   "metrics": {
-    "consolidated_applicants": 1836,
-    "consolidated_firms_company": 516,
+    "consolidated_applicants": 1923,
+    "consolidated_firms_company": 539,
     "gold_cleanco_f1": null,
-    "merged_multi_variant_groups": 44,
+    "merged_multi_variant_groups": 47,
     "name_cleaning_method": "cleanco",
-    "raw_distinct_psn_names": 1909,
+    "raw_distinct_psn_names": 2004,
     "verified_groups_rules_count": 20
   },
   "parameters": {
@@ -24,5 +24,5 @@
   },
   "run_id": "STEP2-RUN01-PROD",
   "script": "step2_competitive_landscape/scripts/run_01_applicant_harmonization.py",
-  "timestamp_utc": "2026-11-30T09:07:33.972028+00:00"
+  "timestamp_utc": "2026-12-13T13:55:13.122840+00:00"
 }
