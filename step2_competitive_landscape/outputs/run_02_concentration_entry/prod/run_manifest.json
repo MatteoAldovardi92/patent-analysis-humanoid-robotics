@@ -27,5 +27,5 @@
   },
   "run_id": "STEP2-RUN02-PROD",
   "script": "step2_competitive_landscape/scripts/run_02_concentration_and_entry_exit.py",
-  "timestamp_utc": "2026-12-13T14:07:42.632066+00:00"
+  "timestamp_utc": "2026-12-13T14:26:35.117592+00:00"
 }
