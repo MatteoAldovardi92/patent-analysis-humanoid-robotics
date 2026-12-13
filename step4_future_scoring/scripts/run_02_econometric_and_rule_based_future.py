@@ -65,9 +65,23 @@ ECONOMETRIC_REGRESSORS = [
 ]
 
 
+def _short_firm_label(name: str, max_len: int = 24) -> str:
+    """Shorten long firm names cleanly at word boundaries."""
+    s = str(name).strip()
+    if len(s) <= max_len:
+        return s
+    words = s.split()
+    out: list[str] = []
+    for w in words:
+        if out and len(" ".join(out + [w])) > max_len:
+            break
+        out.append(w)
+    return (" ".join(out) if out else s[:max_len]).rstrip(" /-,")
+
+
 def plot_econometrics_and_scorecard(coef_df: pd.DataFrame, future_df: pd.DataFrame, out_path: Path) -> str:
     """Plot 1-SD Econometric Coefficient Forest Plot (`HC1` 95% CI) & Top-20 Company Future Scorecard."""
-    fig, axes = plt.subplots(1, 2, figsize=(13.8, 5.2))
+    fig, axes = plt.subplots(1, 2, figsize=(14.4, 5.8))
 
     if not coef_df.empty:
         sub_c = coef_df.iloc[::-1].reset_index(drop=True)
@@ -110,10 +124,11 @@ def plot_econometrics_and_scorecard(coef_df: pd.DataFrame, future_df: pd.DataFra
             label="Econometric-Weighted (RRF)",
         )
         axes[1].set_yticks(y2)
-        axes[1].set_yticklabels([str(f)[:26] for f in top20["firm"]], fontsize=8.5)
+        axes[1].set_yticklabels([_short_firm_label(f, 24) for f in top20["firm"]], fontsize=8.2)
+        axes[1].set_ylim(-0.7, len(top20) + 1.1)
         axes[1].set_xlabel("Family A Future Score (Completeness of Vision)")
         axes[1].set_title("Top 20 Firms: Rule-Based vs. Econometric Weights", fontweight="bold")
-        axes[1].legend(frameon=False, fontsize=8)
+        axes[1].legend(frameon=False, fontsize=8.0, loc="upper right", ncol=2)
         axes[1].grid(axis="x", alpha=0.25)
 
     fig.tight_layout()

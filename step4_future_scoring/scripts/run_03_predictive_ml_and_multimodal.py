@@ -257,13 +257,33 @@ def fetch_cpc_neighbor_transfer_cohort(
     return tr_df.loc[norm_s.notna()].reset_index(drop=True)
 
 
+def _pretty_ml_label(track: str, model: str) -> str:
+    """Format compact, readable track + model labels without mid-word truncation."""
+    t_map = {
+        "within_cohort_multimodal_sbert": "Multimodal SBERT",
+        "within_cohort_tabular": "Within Tabular",
+        "cpc_neighbor_transfer_tabular": "CPC Transfer",
+        "single_feature_baseline": "Baseline",
+    }
+    m_map = {
+        "Random_Forest": "RF",
+        "Hist_Gradient_Boosting": "HistGB",
+        "L2_Linear_Logit_SVM": "L2 Logit",
+        "baseline_n_inventors": "n_inventors",
+        "baseline_n_npl_cites": "n_npl_cites",
+        "baseline_early_family_size_t0": "early_fam_t0",
+        "baseline_originality": "originality",
+    }
+    return f"{t_map.get(track, track)} · {m_map.get(model, model)}"
+
+
 def plot_ml_benchmark_and_explainability(bench_df: pd.DataFrame, imp_df: pd.DataFrame, out_path: Path) -> str:
     """Plot Held-Out Temporal PR-AUC Benchmark (vs. Base Rate) & Permutation Feature Explainability."""
-    fig, axes = plt.subplots(1, 2, figsize=(13.8, 5.2))
+    fig, axes = plt.subplots(1, 2, figsize=(14.0, 5.4))
 
     if not bench_df.empty:
         sub_b = bench_df.head(12).iloc[::-1]
-        labels = [f"{r['track'].replace('_cohort_', ':').replace('single_feature_', '')} · {r['model']}"[:36] for _, r in sub_b.iterrows()]
+        labels = [_pretty_ml_label(str(r["track"]), str(r["model"])) for _, r in sub_b.iterrows()]
         colors = [
             POLITO_COLORS["grey"] if r["track"] == "single_feature_baseline" else POLITO_COLORS["navy"]
             for _, r in sub_b.iterrows()
@@ -271,9 +291,10 @@ def plot_ml_benchmark_and_explainability(bench_df: pd.DataFrame, imp_df: pd.Data
         axes[0].barh(labels, sub_b["pr_auc"], color=colors)
         base_r = float(sub_b["base_rate"].iloc[-1])
         axes[0].axvline(base_r, color=POLITO_COLORS["orange"], ls="--", lw=1.6, label=f"Random Base Rate = {base_r:.2f}")
+        axes[0].set_ylim(-0.7, len(sub_b) + 0.45)
         axes[0].set_xlabel("Held-Out Temporal Test PR-AUC (Average Precision)")
         axes[0].set_title("Rare-Target Ranking Benchmark (Anti-ROC Protocol)", fontweight="bold")
-        axes[0].legend(frameon=False, fontsize=8)
+        axes[0].legend(frameon=False, fontsize=8.2, loc="upper right")
         axes[0].grid(axis="x", alpha=0.25)
 
     if not imp_df.empty:
