@@ -78,7 +78,8 @@ def _short_firm_label(name: str, max_len: int = 24) -> str:
         if out and len(" ".join(out + [w])) > max_len:
             break
         out.append(w)
-    return " ".join(out) if out else s[:max_len]
+    res = " ".join(out) if out else s[:max_len]
+    return res.rstrip(" /-,")
 
 
 def plot_mean_vs_rrf(scores_df: pd.DataFrame, out_path: Path) -> str:
@@ -99,17 +100,34 @@ def plot_mean_vs_rrf(scores_df: pd.DataFrame, out_path: Path) -> str:
 
         axes[1].scatter(scores_df["rank_mean"], scores_df["rank_rrf"], s=75, color=POLITO_COLORS["blue"], alpha=0.88, zorder=3)
         m_rk = max(int(scores_df["rank_mean"].max()), 2)
-        axes[1].plot([1, m_rk], [1, m_rk], ls="--", color=POLITO_COLORS["grey"], lw=1.0)
+        axes[1].plot([1, m_rk], [1, m_rk], ls="--", color=POLITO_COLORS["grey"], lw=1.0, zorder=1)
         for _, r in scores_df.iterrows():
             rk_m = int(r["rank_mean"])
-            lbl = _short_firm_label(str(r["firm"]), 18)
-            if rk_m <= 2:
-                dx, dy, ha = (-7, 3, "right")
+            rk_r = int(r["rank_rrf"])
+            lbl = _short_firm_label(str(r["firm"]), 22)
+            if rk_m <= 2 and rk_r > rk_m:
+                # Below-diagonal top-right point (e.g., SoftBank / Aldebaran): place below-left, clear of diagonal
+                dx, dy, ha, va = (-8, -5, "right", "top")
+            elif rk_m <= 2:
+                # Above-diagonal top-right point (e.g., Disney): place left, clear of diagonal
+                dx, dy, ha, va = (-8, 2, "right", "center")
+            elif rk_r < rk_m:
+                # Above-diagonal point (e.g., Honda): place above-left, clear of diagonal
+                dx, dy, ha, va = (-8, 4, "right", "bottom")
             else:
-                dx, dy, ha = (6, 3, "left")
-            axes[1].annotate(lbl, (r["rank_mean"], r["rank_rrf"]), xytext=(dx, dy), textcoords="offset points", ha=ha, fontsize=7.8)
-        axes[1].set_xlim(m_rk + 0.5, 0.5)
-        axes[1].set_ylim(m_rk + 0.5, 0.5)
+                # On-diagonal or below-diagonal points: place below-right, completely off the diagonal
+                dx, dy, ha, va = (8, -5, "left", "top")
+            axes[1].annotate(
+                lbl,
+                (r["rank_mean"], r["rank_rrf"]),
+                xytext=(dx, dy),
+                textcoords="offset points",
+                ha=ha,
+                va=va,
+                fontsize=7.8,
+            )
+        axes[1].set_xlim(m_rk + 0.55, 0.45)
+        axes[1].set_ylim(m_rk + 0.55, 0.45)
         axes[1].set_xlabel("Rank under Engine A (Ratio-to-Mean)")
         axes[1].set_ylabel("Rank under Engine B (RRF)")
         axes[1].set_title("Scale Giants vs. Specialists Rank Divergence", fontweight="bold")

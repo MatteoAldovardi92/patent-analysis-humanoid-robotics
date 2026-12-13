@@ -107,10 +107,11 @@ def plot_polito_profiles_and_claims(patent_df: pd.DataFrame, out_path: Path) -> 
         axes[1].hist(c1.clip(upper=400), bins=bins, color=POLITO_COLORS["navy"], alpha=0.85, edgecolor="white")
         axes[1].axvline(c1.median(), color=POLITO_COLORS["orange"], ls="--", lw=1.8, label=f"Median = {c1.median():.0f} words (n={len(c1)})")
         axes[1].yaxis.set_major_locator(MaxNLocator(integer=True))
+        axes[1].set_ylim(0, max(1.28, float(axes[1].get_ylim()[1]) * 1.22))
         axes[1].set_xlabel("Independent Claim 1 Word Length (Shorter = Broader Scope)")
         axes[1].set_ylabel("Mature EP Patent Families")
         axes[1].set_title(f"Legal Breadth: Claim 1 Word Length (Verified n={len(c1)})", fontweight="bold")
-        axes[1].legend(frameon=False, fontsize=8.5)
+        axes[1].legend(frameon=False, fontsize=8.5, loc="upper right")
         axes[1].grid(alpha=0.25)
 
     fig.tight_layout()
