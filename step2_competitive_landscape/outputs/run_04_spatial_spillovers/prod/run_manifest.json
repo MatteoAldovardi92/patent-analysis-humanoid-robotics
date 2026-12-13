@@ -9,7 +9,7 @@
   ],
   "env": "PROD",
   "metrics": {
-    "cited_apps_borrowed_nuts": 43,
+    "cited_apps_borrowed_nuts": 46,
     "median_distance_km": 11.1,
     "n_located_nuts3_applicant_cites": 27,
     "regpat_nuts_level4_rows_retained": 0,
@@ -31,5 +31,5 @@
   },
   "run_id": "STEP2-RUN04-PROD",
   "script": "step2_competitive_landscape/scripts/run_04_jth_spatial_spillovers.py",
-  "timestamp_utc": "2026-11-30T09:10:15.204704+00:00"
+  "timestamp_utc": "2026-12-13T14:12:00.470750+00:00"
 }

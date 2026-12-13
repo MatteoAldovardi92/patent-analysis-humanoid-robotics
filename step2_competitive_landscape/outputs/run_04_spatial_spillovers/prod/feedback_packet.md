@@ -1,6 +1,6 @@
 # Feedback Packet — `STEP2-RUN04-PROD`
 
-- **Date (UTC):** `2026-11-30 09:10 UTC`
+- **Date (UTC):** `2026-12-13 14:12 UTC`
 - **Environment:** `PROD`
 - **Script:** `step2_competitive_landscape/scripts/run_04_jth_spatial_spillovers.py`
 
@@ -11,7 +11,7 @@
 | `param.crs_epsg` | `3035` |
 | `param.distance_bands_km` | `[-1.0, 1.0, 100.0, 300.0, 600.0, 10000.0]` |
 | `param.nuts_year` | `2021` |
-| `metric.cited_apps_borrowed_nuts` | `43` |
+| `metric.cited_apps_borrowed_nuts` | `46` |
 | `metric.median_distance_km` | `11.1` |
 | `metric.n_located_nuts3_applicant_cites` | `27` |
 | `metric.regpat_nuts_level4_rows_retained` | `0` |
@@ -54,30 +54,30 @@
 
 | firm | ep_applications | applicant_hq_ctry | main_inventor_nuts2 | share_in_main_nuts2_pct |
 | :--- | :--- | :--- | :--- | :--- |
-| HONDA | 32 | JP | DE71 Darmstadt | 100.0 |
+| HONDA | 63 | JP | DE71 Darmstadt | 100.0 |
 | SOFTBANK / ALDEBARAN | 31 | FR | FR10 Ile-de-France | 100.0 |
+| SONY | 14 | JP |  |  |
+| SAMSUNG | 8 | KR |  |  |
 | JAPAN SCIENCE AND TECHNOLOGY AGENCY | 8 | JP |  |  |
-| SAMSUNG | 4 | KR |  |  |
-| WANDERCRAFT | 4 | FR |  |  |
 | BIA | 4 | FR | FR10 Ile-de-France | 100.0 |
+| WANDERCRAFT | 4 | FR |  |  |
+| DISNEY | 3 | US |  |  |
 | ADVANCED TELECOMMUNICATION RESEARCH INSTITUTE INTERNATIONAL | 3 | JP |  |  |
-| SONY | 3 | JP |  |  |
+| BOSTON DYNAMICS | 3 | US |  |  |
 | TMSUK | 3 | JP |  |  |
 | UNIVERSITY OF TOKYO | 3 | JP |  |  |
 | HEXAGON ROBOTICS | 3 | CH |  |  |
-| DISNEY | 2 | US |  |  |
-| FONDAZIONE ISTITUTO ITALIANO DI TECNOLOGIA | 2 | IT | ITC3 Liguria | 100.0 |
-| DEAKIN UNIVERSITY | 2 | AU |  |  |
-| KAWASAKI HEAVY INDUSTRIES | 2 | JP |  |  |
+| XIAOMI ROBOTICS | 3 | CN |  |  |
+| INTUITIVE SURGICAL OPERATIONS | 2 | US |  |  |
 
 ### JTH (1993) Localisation Test (All vs. Excluding Intra-Firm Self-Citations)
 
 | level | exclude_same_firm | applicant_obs_pct | applicant_chance_pct | applicant_lift_ratio | examiner_obs_pct | examiner_chance_pct | applicant_citations_used | examiner_citations_used |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| ctry | False | 45.67 | 29.9 | 1.53 | 36.21 | 28.06 | 127 | 464 |
+| ctry | False | 56.25 | 40.32 | 1.39 | 48.03 | 40.1 | 160 | 633 |
 | nuts2 | False | 66.67 | 56.32 | 1.18 | 22.22 | 18.86 | 27 | 18 |
 | nuts3 | False | 37.04 | 34.43 | 1.08 | 16.67 | 12.39 | 27 | 18 |
-| ctry | True | 14.81 | 11.86 | 1.25 | 26.57 | 19.8 | 81 | 399 |
+| ctry | True | 20.45 | 17.15 | 1.19 | 31.42 | 24.81 | 88 | 471 |
 | nuts2 | True | 0.0 | 8.55 | 0.0 | 17.65 | 14.93 | 9 | 17 |
 | nuts3 | True | 0.0 | 0.85 | 0.0 | 17.65 | 13.12 | 9 | 17 |
 

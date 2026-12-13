@@ -10,9 +10,9 @@
   ],
   "env": "PROD",
   "metrics": {
-    "deduplicated_backward_pairs": 907,
-    "ep_sector_applications": 167,
-    "ep_share_citing_npl_pct": 50.9,
+    "deduplicated_backward_pairs": 1280,
+    "ep_sector_applications": 223,
+    "ep_share_citing_npl_pct": 49.78,
     "inter_firm_app_edges": 1,
     "tchibo_anomaly_candidates": 0
   },
@@ -26,5 +26,5 @@
   },
   "run_id": "STEP2-RUN03-PROD",
   "script": "step2_competitive_landscape/scripts/run_03_ep_citations_and_npl_science.py",
-  "timestamp_utc": "2026-11-30T09:16:35.546888+00:00"
+  "timestamp_utc": "2026-12-13T14:08:15.363248+00:00"
 }

@@ -1,6 +1,6 @@
 # Feedback Packet — `STEP2-RUN01-PROD`
 
-- **Date (UTC):** `2026-12-13 13:55 UTC`
+- **Date (UTC):** `2026-12-13 14:07 UTC`
 - **Environment:** `PROD`
 - **Script:** `step2_competitive_landscape/scripts/run_01_applicant_harmonization.py`
 
@@ -12,7 +12,7 @@
 | `param.last_complete_year` | `2022` |
 | `param.method` | `cleanco` |
 | `metric.consolidated_applicants` | `1923` |
-| `metric.consolidated_firms_company` | `539` |
+| `metric.consolidated_firms_company` | `904` |
 | `metric.gold_cleanco_f1` | `None` |
 | `metric.merged_multi_variant_groups` | `47` |
 | `metric.name_cleaning_method` | `cleanco` |
@@ -38,11 +38,11 @@ _No rows returned._
 
 | type | consolidated_applicants | family_ownership_links | distinct_families |
 | :--- | :--- | :--- | :--- |
-| firm | 400 | 1095 | 1028 |
-| university | 230 | 905 | 895 |
+| firm | 468 | 1186 | 1096 |
+| university | 247 | 926 | 915 |
 | individual | 508 | 913 | 403 |
-| unknown | 132 | 202 | 182 |
-| government / non-profit | 54 | 135 | 126 |
+| government / non-profit | 58 | 168 | 158 |
+| unknown | 43 | 57 | 43 |
 
 ### Top 30 Consolidated Assignees (Review for `config/groups_map.yaml`)
 
@@ -56,20 +56,20 @@ _No rows returned._
 | BEIJING INSTITUTE OF TECHNOLOGY | university | CN | 79 | 2005 | 2025 |
 | ZHEJIANG UNIVERSITY | university | CN | 64 | 2009 | 2025 |
 | TOYOTA | firm | JP | 63 | 2002 | 2023 |
-| LIMX DYNAMICS (ZHUJI POWER) | unknown |  | 58 | 2023 | 2025 |
+| LIMX DYNAMICS (ZHUJI POWER) | firm |  | 58 | 2023 | 2025 |
 | GUANGZHOU LIGONG INDUSTRIAL | firm |  | 55 | 2024 | 2025 |
 | SAMSUNG | firm | KR | 51 | 2001 | 2024 |
-| FIGURE AI | unknown | US | 51 | 2023 | 2025 |
+| FIGURE AI | firm | US | 51 | 2023 | 2025 |
 | SOFTBANK / ALDEBARAN | firm | FR | 50 | 2008 | 2025 |
 | SONY | firm | JP | 45 | 2000 | 2020 |
 | CHINESE ACADEMY OF SCIENCES | university | CN | 42 | 2007 | 2025 |
 | CHANGZHOU UNIVERSITY | university |  | 42 | 2015 | 2025 |
 | HUAZHONG UNIVERSITY OF SCIENCE AND TECHNOLOGY | university | CN | 41 | 2006 | 2025 |
-| ZHEJIANG LAB | unknown | CN | 39 | 2019 | 2024 |
+| ZHEJIANG LAB | government / non-profit | CN | 39 | 2019 | 2024 |
 | JIAXING UNIVERSITY | university |  | 29 | 2017 | 2025 |
 | SOUTH CHINA UNIVERSITY OF TECHNOLOGY | university |  | 29 | 2008 | 2025 |
 | SHANGHAI UNIVERSITY | university |  | 28 | 2009 | 2025 |
-| RENXING ROBOT SHANGHAI | unknown |  | 27 | 2025 | 2025 |
+| RENXING ROBOT SHANGHAI | firm |  | 27 | 2025 | 2025 |
 | BEIJING UNIVERSITY OF TECHNOLOGY | university | CN | 27 | 2011 | 2025 |
 | ZHEJIANG UNIVERSITY OF TECHNOLOGY | university | CN | 26 | 2009 | 2025 |
 | KAWADA INDUSTRIES | firm | JP | 25 | 2002 | 2018 |
@@ -112,5 +112,5 @@ _No rows returned._
 ## 4. Decision Checklist Before Next Run
 
 - [ ] Inspect `top_200_assignees_for_groups_review.csv` for split corporate parents/subsidiaries or Chinese/English aliases.
-- [ ] Add verified parent -> regex rules to `config/groups_map.yaml` and re-run `make step2-run01-cache ENV=PROD` to audit merges.
+- [ ] Add verified parent -> regex rules to `config/groups_map.yaml` and re-run `make step2-run01 ENV=PROD CACHE=1` to audit merges.
 - [ ] Once `merged_subsidiary_variants_audit.csv` has zero false-positive merges, launch Step 2 Run 02 (`make step2-run02 ENV=PROD`).
