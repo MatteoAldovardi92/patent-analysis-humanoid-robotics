@@ -37,5 +37,5 @@
   },
   "run_id": "STEP4-RUN02-PROD",
   "script": "step4_future_scoring/scripts/run_02_econometric_and_rule_based_future.py",
-  "timestamp_utc": "2026-12-13T15:30:57.028298+00:00"
+  "timestamp_utc": "2026-12-13T15:45:31.538103+00:00"
 }
