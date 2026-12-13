@@ -67,6 +67,20 @@ from src.step3.valuation_metrics import (
 )
 
 
+def _short_firm_label(name: str, max_len: int = 24) -> str:
+    """Shorten long corporate names cleanly at word boundaries for figure labels."""
+    s = str(name).strip()
+    if len(s) <= max_len:
+        return s
+    words = s.split()
+    out: list[str] = []
+    for w in words:
+        if out and len(" ".join(out + [w])) > max_len:
+            break
+        out.append(w)
+    return " ".join(out) if out else s[:max_len]
+
+
 def plot_mean_vs_rrf(scores_df: pd.DataFrame, out_path: Path) -> str:
     """Plot side-by-side comparison of Engine A (`mean`) vs. Engine B (`rrf`) Present Scores."""
     fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.2))
@@ -77,19 +91,25 @@ def plot_mean_vs_rrf(scores_df: pd.DataFrame, out_path: Path) -> str:
         axes[0].barh(y + h / 2, sub["present_score_rrf"], height=h, color=POLITO_COLORS["navy"], label="Engine B: RRF (100 = Rank 1)")
         axes[0].barh(y - h / 2, sub["present_score_mean"], height=h, color=POLITO_COLORS["orange"], label="Engine A: Ratio-to-Mean (100 = Avg)")
         axes[0].set_yticks(y)
-        axes[0].set_yticklabels([str(f)[:28] for f in sub["firm"]], fontsize=8.5)
+        axes[0].set_yticklabels([_short_firm_label(f, 24) for f in sub["firm"]], fontsize=8.5)
         axes[0].set_xlabel("Present Value Score")
         axes[0].set_title("Present Score Leaderboard: RRF vs. Weighted Mean", fontweight="bold")
         axes[0].legend(frameon=False, fontsize=8)
         axes[0].grid(axis="x", alpha=0.25)
 
-        axes[1].scatter(scores_df["rank_mean"], scores_df["rank_rrf"], s=75, color=POLITO_COLORS["blue"], alpha=0.88)
+        axes[1].scatter(scores_df["rank_mean"], scores_df["rank_rrf"], s=75, color=POLITO_COLORS["blue"], alpha=0.88, zorder=3)
         m_rk = max(int(scores_df["rank_mean"].max()), 2)
         axes[1].plot([1, m_rk], [1, m_rk], ls="--", color=POLITO_COLORS["grey"], lw=1.0)
         for _, r in scores_df.iterrows():
-            axes[1].annotate(str(r["firm"])[:16], (r["rank_mean"], r["rank_rrf"]), xytext=(4, 3), textcoords="offset points", fontsize=7.5)
-        axes[1].invert_xaxis()
-        axes[1].invert_yaxis()
+            rk_m = int(r["rank_mean"])
+            lbl = _short_firm_label(str(r["firm"]), 18)
+            if rk_m <= 2:
+                dx, dy, ha = (-7, 3, "right")
+            else:
+                dx, dy, ha = (6, 3, "left")
+            axes[1].annotate(lbl, (r["rank_mean"], r["rank_rrf"]), xytext=(dx, dy), textcoords="offset points", ha=ha, fontsize=7.8)
+        axes[1].set_xlim(m_rk + 0.5, 0.5)
+        axes[1].set_ylim(m_rk + 0.5, 0.5)
         axes[1].set_xlabel("Rank under Engine A (Ratio-to-Mean)")
         axes[1].set_ylabel("Rank under Engine B (RRF)")
         axes[1].set_title("Scale Giants vs. Specialists Rank Divergence", fontweight="bold")

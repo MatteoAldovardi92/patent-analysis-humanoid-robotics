@@ -101,11 +101,15 @@ def plot_polito_profiles_and_claims(patent_df: pd.DataFrame, out_path: Path) -> 
 
     c1 = patent_df["claim_1_words"].dropna() if "claim_1_words" in patent_df.columns else pd.Series(dtype=float)
     if not c1.empty:
-        axes[1].hist(c1.clip(upper=400), bins=25, color=POLITO_COLORS["navy"], alpha=0.85, edgecolor="white")
-        axes[1].axvline(c1.median(), color=POLITO_COLORS["orange"], ls="--", lw=1.8, label=f"Median = {c1.median():.0f} words")
+        from matplotlib.ticker import MaxNLocator
+
+        bins = min(25, max(8, len(c1) * 3))
+        axes[1].hist(c1.clip(upper=400), bins=bins, color=POLITO_COLORS["navy"], alpha=0.85, edgecolor="white")
+        axes[1].axvline(c1.median(), color=POLITO_COLORS["orange"], ls="--", lw=1.8, label=f"Median = {c1.median():.0f} words (n={len(c1)})")
+        axes[1].yaxis.set_major_locator(MaxNLocator(integer=True))
         axes[1].set_xlabel("Independent Claim 1 Word Length (Shorter = Broader Scope)")
         axes[1].set_ylabel("Mature EP Patent Families")
-        axes[1].set_title("Legal Breadth: Claim 1 Word Length (All-Elements Rule)", fontweight="bold")
+        axes[1].set_title(f"Legal Breadth: Claim 1 Word Length (Verified n={len(c1)})", fontweight="bold")
         axes[1].legend(frameon=False, fontsize=8.5)
         axes[1].grid(alpha=0.25)
 
