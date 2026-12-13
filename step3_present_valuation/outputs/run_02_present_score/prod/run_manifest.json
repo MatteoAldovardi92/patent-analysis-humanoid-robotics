@@ -29,5 +29,5 @@
   },
   "run_id": "STEP3-RUN02-PROD",
   "script": "step3_present_valuation/scripts/run_02_clarivate_4d_present_score.py",
-  "timestamp_utc": "2026-12-13T15:15:35.475739+00:00"
+  "timestamp_utc": "2026-12-13T15:20:37.387292+00:00"
 }
