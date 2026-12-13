@@ -1,6 +1,6 @@
 # Feedback Packet — `STEP5-RUN02-PROD`
 
-- **Date (UTC):** `2026-12-01 14:54 UTC`
+- **Date (UTC):** `2026-12-13 15:58 UTC`
 - **Environment:** `PROD`
 - **Script:** `step5_strategic_synthesis/scripts/run_02_electrolux_shortlist_and_e3value.py`
 
@@ -25,14 +25,14 @@
 
 | firm | quadrant | present_score | future_score | blocking_share | is_tchibo_specialist | target_horizon | recommended_entry_mode | post_deal_governance_and_ip | strategic_rationale |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| WANDERCRAFT | Emerging Visionaries (Startup Watchlist) |  | 93.02 |  | False | H2 (Domestic 3-8 yrs) | CVC Minority Equity Stake (Real Option) + Domestic Field-of-Use Licensing | Board observer + Milestone Co-Development Agreement (Background/Foreground/Sideground I... | High Completeness of Vision (novelty & hot-subfield momentum) without bloated legacy M&... |
-| LEJU ROBOTICS | Emerging Visionaries (Startup Watchlist) |  | 86.26 |  | False | H2 (Domestic 3-8 yrs) | CVC Minority Equity Stake (Real Option) + Domestic Field-of-Use Licensing | Board observer + Milestone Co-Development Agreement (Background/Foreground/Sideground I... | High Completeness of Vision (novelty & hot-subfield momentum) without bloated legacy M&... |
-| BEIJING ZHONGLIAN GUOCHENG TECHNOLOGY | Emerging Visionaries (Startup Watchlist) |  | 86.19 |  | False | H2 (Domestic 3-8 yrs) | CVC Minority Equity Stake (Real Option) + Domestic Field-of-Use Licensing | Board observer + Milestone Co-Development Agreement (Background/Foreground/Sideground I... | High Completeness of Vision (novelty & hot-subfield momentum) without bloated legacy M&... |
-| APPTRONIK | Emerging Visionaries (Startup Watchlist) |  | 79.93 |  | False | H2 (Domestic 3-8 yrs) | CVC Minority Equity Stake (Real Option) + Domestic Field-of-Use Licensing | Board observer + Milestone Co-Development Agreement (Background/Foreground/Sideground I... | High Completeness of Vision (novelty & hot-subfield momentum) without bloated legacy M&... |
-| SOFTBANK / ALDEBARAN | Leaders | 87.86 | 79.06 | 0.3548 | False | H1 (Factory 1-3 yrs) | B2B Factory RaaS Pilot Partner + Cross-Licensing / FTO Clearance | Arm's-length SLA contract + Smart-Appliance Interoperability Consortium (no equity over... | High X\|I blocking share (0.35) — mandatory FTO clearance; leverage for H1 assembly/log... |
-| UBTECH ROBOTICS | Niche Players | 79.88 | 78.82 | 0.0526 | False | Watchlist | Technology Monitoring & Component Procurement | Standard supplier contract | Monitor sub-dimension spikes (Tech/Legal) before committing equity capital. |
-| FOURIER INTELLIGENCE | Early Entrants (Watchlist) |  | 76.4 |  | False | Watchlist | Technology Monitoring & Component Procurement | Standard supplier contract | Monitor sub-dimension spikes (Tech/Legal) before committing equity capital. |
-| GUANGZHOU LIGONG INDUSTRIAL | Early Entrants (Watchlist) |  | 76.28 |  | False | Watchlist | Technology Monitoring & Component Procurement | Standard supplier contract | Monitor sub-dimension spikes (Tech/Legal) before committing equity capital. |
+| UBTECH ROBOTICS | Visionaries | 75.81 | 83.29 | 0.05 | False | H2 (Domestic 3-8 yrs) | CVC Minority Equity Stake (Real Option) + Domestic Field-of-Use Licensing | Board observer + Milestone Co-Development Agreement (Background/Foreground/Sideground I... | High Completeness of Vision (novelty & hot-subfield momentum) without bloated legacy M&... |
+| WANDERCRAFT | Emerging Visionaries (Startup Watchlist) |  | 92.65 |  | False | H2 (Domestic 3-8 yrs) | CVC Minority Equity Stake (Real Option) + Domestic Field-of-Use Licensing | Board observer + Milestone Co-Development Agreement (Background/Foreground/Sideground I... | High Completeness of Vision (novelty & hot-subfield momentum) without bloated legacy M&... |
+| TENCENT TECHNOLOGY SHENZHEN | Emerging Visionaries (Startup Watchlist) |  | 89.64 |  | False | H2 (Domestic 3-8 yrs) | CVC Minority Equity Stake (Real Option) + Domestic Field-of-Use Licensing | Board observer + Milestone Co-Development Agreement (Background/Foreground/Sideground I... | High Completeness of Vision (novelty & hot-subfield momentum) without bloated legacy M&... |
+| SHENZHEN YOUBIYE SCIENCE AND TECHNOLOGY | Emerging Visionaries (Startup Watchlist) |  | 88.27 |  | False | H2 (Domestic 3-8 yrs) | CVC Minority Equity Stake (Real Option) + Domestic Field-of-Use Licensing | Board observer + Milestone Co-Development Agreement (Background/Foreground/Sideground I... | High Completeness of Vision (novelty & hot-subfield momentum) without bloated legacy M&... |
+| FIGURE AI | Emerging Visionaries (Startup Watchlist) |  | 87.15 |  | False | H2 (Domestic 3-8 yrs) | CVC Minority Equity Stake (Real Option) + Domestic Field-of-Use Licensing | Board observer + Milestone Co-Development Agreement (Background/Foreground/Sideground I... | High Completeness of Vision (novelty & hot-subfield momentum) without bloated legacy M&... |
+| APPTRONIK | Emerging Visionaries (Startup Watchlist) |  | 85.94 |  | False | H2 (Domestic 3-8 yrs) | CVC Minority Equity Stake (Real Option) + Domestic Field-of-Use Licensing | Board observer + Milestone Co-Development Agreement (Background/Foreground/Sideground I... | High Completeness of Vision (novelty & hot-subfield momentum) without bloated legacy M&... |
+| LEJU ROBOTICS | Emerging Visionaries (Startup Watchlist) |  | 85.8 |  | False | H2 (Domestic 3-8 yrs) | CVC Minority Equity Stake (Real Option) + Domestic Field-of-Use Licensing | Board observer + Milestone Co-Development Agreement (Background/Foreground/Sideground I... | High Completeness of Vision (novelty & hot-subfield momentum) without bloated legacy M&... |
+| BEIJING ZHONGLIAN GUOCHENG TECHNOLOGY | Emerging Visionaries (Startup Watchlist) |  | 84.74 |  | False | H2 (Domestic 3-8 yrs) | CVC Minority Equity Stake (Real Option) + Domestic Field-of-Use Licensing | Board observer + Milestone Co-Development Agreement (Background/Foreground/Sideground I... | High Completeness of Vision (novelty & hot-subfield momentum) without bloated legacy M&... |
 
 ### Corning-NASA Make-Buy-Ally Competence Matrix (`Lecture 31`)
 

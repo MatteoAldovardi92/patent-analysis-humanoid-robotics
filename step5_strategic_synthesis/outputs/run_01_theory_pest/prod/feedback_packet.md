@@ -1,6 +1,6 @@
 # Feedback Packet — `STEP5-RUN01-PROD`
 
-- **Date (UTC):** `2026-12-01 14:54 UTC`
+- **Date (UTC):** `2026-12-13 15:58 UTC`
 - **Environment:** `PROD`
 - **Script:** `step5_strategic_synthesis/scripts/run_01_theory_metric_and_pest_synthesis.py`
 
@@ -24,21 +24,21 @@
 
 | theoretical_framework | observed_empirical_signal | electrolux_strategic_rule |
 | :--- | :--- | :--- |
-| Abernathy-Utterback (1978) & Klepper 3-Wave Shakeout (L07, L21, L24-25) | CAGR=7.5%, R=0.7317, HH=0.02364, CR4=25.349% -> Fluid Phase (Pre-Dominant Design) | Avoid Winner's Curse full-stack bipedal M&A at hype-peak valuations (Lectures 21, 25, 3... |
-| Schumpeter Mark I vs. Mark II & Entrant Archetypes (L01-02, L16) | Corporate firms=379, recent entrant family share=48.74%, Startup Watchlist=14 firms (St... | Separate de novo AI/robotics startups (CVC minority stakes) from de alio automotive/tec... |
-| Henderson & Clark (1990) Architectural vs. Modular + Layered Modularity (L09, L18, L25) | Hot CPC4=B25J, G05D, Y02P, Emerging CPC4=G06T, G06V, BERTopic themes=33 | Target modular H2 subsystems (B25J 15/ hands, B25J 17/02 compliant joints, B25J 13/08 t... |
-| Teece (1986) PFI, Complementary Assets & Make-Buy-Ally (L09, L14, L30-31) | Blocking families=169, Median Claim 1=81.0 words, Tchibo upstream specialists=0 | MAKE robot-ready smart-appliance interfaces & Data Flywheel; ALLY/CVC on fast-clockspee... |
+| Abernathy-Utterback (1978) & Klepper 3-Wave Shakeout (L07, L21, L24-25) | CAGR=6.9%, R=0.7222, HH=0.02491, CR4=26.813% -> Fluid Phase (Pre-Dominant Design) | Avoid Winner's Curse full-stack bipedal M&A at hype-peak valuations (Lectures 21, 25, 3... |
+| Schumpeter Mark I vs. Mark II & Entrant Archetypes (L01-02, L16) | Corporate firms=468, recent entrant family share=48.09%, Startup Watchlist=42 firms (St... | Separate de novo AI/robotics startups (CVC minority stakes) from de alio automotive/tec... |
+| Henderson & Clark (1990) Architectural vs. Modular + Layered Modularity (L09, L18, L25) | Hot CPC4=B25J, G05D, G06F, Y02P, Emerging CPC4=G06T, G06V, G09B, BERTopic themes=34 | Target modular H2 subsystems (B25J 15/ hands, B25J 17/02 compliant joints, B25J 13/08 t... |
+| Teece (1986) PFI, Complementary Assets & Make-Buy-Ally (L09, L14, L30-31) | Blocking families=178, Median Claim 1=81.0 words, Tchibo upstream specialists=0 | MAKE robot-ready smart-appliance interfaces & Data Flywheel; ALLY/CVC on fast-clockspee... |
 | Nonaka SECI & JTH (1993) Localized Knowledge Spillovers (L05, L19-20) | Within-100km APP share=66.67% (vs. chance 56.32%), Median distance=11.1 km | Co-locate scouting/lab partnerships inside top European robotics NUTS-3 clusters (and A... |
-| Rogers Diffusion, Moore's Chasm & TAM/UTAUT (L06, L21) | H1/H2 Pillar split across 3801 frozen cohort families; NPL science share=50.9% | Cross Moore's Chasm sequentially: deploy Horizon 1 (1-3 yrs) on structured Electrolux f... |
-| March (1991) Ambidexterity & Post-M&A Integration Paradox 2x2 (L18, L31) | Present-Future Spearman r_s=PENDING_EXECUTION; Mean-vs-RRF r_s=1.0; Econometric-vs-ML F... | House H2 exploration in a ring-fenced CVC/robotics unit ('puppy in the dog's bowl' guar... |
-| Standards Wars (De Facto / By-Agreement / De Iure) & Alliance IP (L26-27, L31) | IP5 protection concentration=77.59%, PCT share=13.48% | Lead a By-Agreement smart-home appliance-robot interoperability consortium (Matter + ph... |
+| Rogers Diffusion, Moore's Chasm & TAM/UTAUT (L06, L21) | H1/H2 Pillar split across 4036 frozen cohort families; NPL science share=49.78% | Cross Moore's Chasm sequentially: deploy Horizon 1 (1-3 yrs) on structured Electrolux f... |
+| March (1991) Ambidexterity & Post-M&A Integration Paradox 2x2 (L18, L31) | Present-Future Spearman r_s=PENDING_EXECUTION; Mean-vs-RRF r_s=0.9524; Econometric-vs-M... | House H2 exploration in a ring-fenced CVC/robotics unit ('puppy in the dog's bowl' guar... |
+| Standards Wars (De Facto / By-Agreement / De Iure) & Alliance IP (L26-27, L31) | IP5 protection concentration=78.11%, PCT share=14.52% | Lead a By-Agreement smart-home appliance-robot interoperability consortium (Matter + ph... |
 
 ### Quantified PEST & Legal/Regulatory Assessment
 
 | dimension | external_force | empirical_patent_footprint | electrolux_mitigation |
 | :--- | :--- | :--- | :--- |
-| Political | Industrial robotics subsidies, US-CN compute/actuator export controls & domestic filing... | IP5 application share = 77.59%; domestic vs. quadrilateral family divergence (`strict_p... | Dual-source actuator supply chains across Europe/Asia and screen `quadrilateral_share`... |
-| Economic | Manufacturing labor shortages vs. white-goods margin compression & replacement ceiling... | Sector family growth vs. PATSTAT baseline; 169 top-decile `X\|I` blocking families. | Use Outcome-Based RaaS (OpEx SLA) in H1 factories; monetize H2 via high-margin robot-re... |
+| Political | Industrial robotics subsidies, US-CN compute/actuator export controls & domestic filing... | IP5 application share = 78.11%; domestic vs. quadrilateral family divergence (`strict_p... | Dual-source actuator supply chains across Europe/Asia and screen `quadrilateral_share`... |
+| Economic | Manufacturing labor shortages vs. white-goods margin compression & replacement ceiling... | Sector family growth vs. PATSTAT baseline; 178 top-decile `X\|I` blocking families. | Use Outcome-Based RaaS (OpEx SLA) in H1 factories; monetize H2 via high-margin robot-re... |
 | Social | Aging demographics, household camera/telemetry privacy anxiety & physical human-robot s... | Growth in Pillar 4 (`B25J 13/08` tactile/force sensing & human-robot coexistence). | Position Electrolux brand as encoded `ISO 13482` safety & edge-privacy guarantor; proce... |
 | Technological & Legal | EU AI Act (high-risk embodied AI), EU Machinery Reg. `2023/1230`, `EPC Art. 52` ML pate... | Rising `BERTopic` VLA/control share; EP Claim 1 word-length & `TLS231` EPC validation b... | Anchor software claims to physical actuator/sensor control (`EPC Art. 52` technical eff... |
 
