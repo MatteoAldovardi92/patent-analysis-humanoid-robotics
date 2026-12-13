@@ -101,7 +101,14 @@ def plot_lorenz_and_rolling(
         ax_r.set_title("Consolidation Trajectory Over Rolling Windows", fontweight="bold")
         ax_r.grid(alpha=0.25)
         lines = l1 + l2
-        ax_r.legend(lines, [ln.get_label() for ln in lines], loc="upper left", frameon=False, fontsize=8.2)
+        ax_r.legend(
+            lines,
+            [ln.get_label() for ln in lines],
+            loc="center left",
+            bbox_to_anchor=(0.01, 0.44),
+            frameon=False,
+            fontsize=8.2,
+        )
 
     fig.tight_layout()
     return save_matplotlib_figure(fig, out_path)
@@ -142,13 +149,13 @@ def plot_entry_exit_and_subfields(ee_df: pd.DataFrame, sub_df: pd.DataFrame, out
                 "B25J9/16": (-6, 7),
                 "B62D57/032": (-6, 8),
                 "B25J11/00": (6, 6),
-                "B25J19/00": (6, 6),
+                "B25J19/00": (7, 5),
                 "B25J9/10": (6, 4),
-                "B25J15/0009": (6, -10),
-                "B25J17/02": (-6, 8),
-                "B25J13/08": (-6, 7),
-                "B25J19/02": (6, 5),
-                "B25J17/00": (6, -9),
+                "B25J15/0009": (7, -3),
+                "B25J17/02": (-4, 13),
+                "B25J13/08": (8, -13),
+                "B25J19/02": (7, -2),
+                "B25J17/00": (7, -9),
                 "B25J18/00": (7, -3),
             }
             for _, r in to_label.iterrows():
