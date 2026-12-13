@@ -104,8 +104,8 @@ def plot_magic_quadrant(mq_df: pd.DataFrame, mq_stats: dict, out_path: Path) -> 
     ymin = float(all_y.min()) - 4.0 if not all_y.empty else 52.0
     ymax = float(all_y.max()) + 4.5 if not all_y.empty else 91.0
 
-    fig = plt.figure(figsize=(13.2, 8.2))
-    gs = GridSpec(2, 2, width_ratios=[1.25, 4.0], height_ratios=[3.6, 1.45], wspace=0.08, hspace=0.14)
+    fig = plt.figure(figsize=(13.6, 8.8))
+    gs = GridSpec(2, 2, width_ratios=[1.30, 4.0], height_ratios=[3.1, 2.05], wspace=0.08, hspace=0.12)
     ax_left = fig.add_subplot(gs[0, 0])
     ax_main = fig.add_subplot(gs[0, 1], sharey=ax_left)
     ax_corner = fig.add_subplot(gs[1, 0])
@@ -138,12 +138,14 @@ def plot_magic_quadrant(mq_df: pd.DataFrame, mq_stats: dict, out_path: Path) -> 
                 tag = " [Upstream]" if bool(r.get("is_tchibo_specialist", False)) else ""
                 x_v, y_v = float(r["future_score_primary"]), float(r["present_score_primary"])
                 dx, ha = (-8, "right") if x_v > (xmin + xmax) * 0.72 else (8, "left")
+                dy, va = (-6, "top") if y_v > (ymin + ymax) * 0.80 else (6, "bottom")
                 ax_main.annotate(
                     f"{_short_mq_label(str(r['firm']), 22)}{tag}",
                     (x_v, y_v),
-                    xytext=(dx, 5),
+                    xytext=(dx, dy),
                     textcoords="offset points",
                     ha=ha,
+                    va=va,
                     fontsize=8.8,
                     fontweight="bold",
                 )
@@ -170,19 +172,19 @@ def plot_magic_quadrant(mq_df: pd.DataFrame, mq_stats: dict, out_path: Path) -> 
     # --- Top-Left Rail: Legacy-Only Challengers (Present Score Only) ---
     if not legacy_only.empty:
         leg = legacy_only.sort_values("present_score_primary", ascending=False).reset_index(drop=True)
-        ax_left.scatter([0.16] * len(leg), leg["present_score_primary"], s=85, color=POLITO_COLORS["blue"], marker="s", alpha=0.85, zorder=4)
-        # Prevent vertical label overlap (e.g., Honda 73.71 vs Union Brother 73.51)
+        ax_left.scatter([0.14] * len(leg), leg["present_score_primary"], s=85, color=POLITO_COLORS["blue"], marker="s", alpha=0.85, zorder=4)
+        # Prevent vertical label overlap & clear horizontal tau_present_y line
         prev_y = None
         for _, r in leg.iterrows():
             yv = float(r["present_score_primary"])
-            y_txt = yv
-            if prev_y is not None and abs(prev_y - y_txt) < 2.2:
-                y_txt = prev_y - 2.3
+            y_txt = yv + 1.0 if (ty is not None and abs(yv - ty) < 1.0) else yv
+            if prev_y is not None and abs(prev_y - y_txt) < 2.4:
+                y_txt = prev_y - 2.5
             prev_y = y_txt
             ax_left.annotate(
                 f"{_short_mq_label(str(r['firm']), 14)} ({yv:.1f})",
-                xy=(0.16, yv),
-                xytext=(0.26, y_txt),
+                xy=(0.14, yv),
+                xytext=(0.24, y_txt),
                 fontsize=7.6,
                 va="center",
                 ha="left",
@@ -194,27 +196,36 @@ def plot_magic_quadrant(mq_df: pd.DataFrame, mq_stats: dict, out_path: Path) -> 
     ax_left.set_title("Legacy-Only\n(2010–2018)", fontsize=9.5, fontweight="bold")
     ax_left.grid(axis="y", alpha=0.22)
 
-    # --- Bottom-Right Rail: Top Emerging Visionaries (Future Score Only) ---
+    # --- Bottom-Right Rail: Top 10 Emerging Visionaries (5 clean lanes, 2 firms/lane -> zero overlap) ---
     if not future_only.empty:
         fut = future_only.sort_values("future_score_primary", ascending=True).reset_index(drop=True)
-        lanes = [0.22, 0.56, 0.84]
-        y_pos = [lanes[i % len(lanes)] for i in range(len(fut))]
+        n_f = len(fut)
+        n_lanes = 5
+        lanes = np.linspace(0.12, 0.88, n_lanes)
+        # Pair left-half (0..4) with right-half (5..9) across the 5 lanes so horizontal gap is maximized
+        y_pos = [float(lanes[i % n_lanes]) for i in range(n_f)]
         ax_bot.scatter(fut["future_score_primary"], y_pos, s=85, color=POLITO_COLORS["teal"], marker="^", alpha=0.9, zorder=4)
         for i, (_, r) in enumerate(fut.iterrows()):
             xv = float(r["future_score_primary"])
             yv = y_pos[i]
-            dx, ha = (-6, "right") if xv > xmax - 4.5 else (6, "left")
+            # Place left-half labels to the LEFT of their markers (into the empty 75..81 space!) and right-half to the RIGHT (except far-right Wandercraft)
+            if i < n_lanes:
+                dx, ha = (-7, "right")
+            elif xv > xmax - 5.0:
+                dx, ha = (-7, "right")
+            else:
+                dx, ha = (7, "left")
             ax_bot.annotate(
-                f"{_short_mq_label(str(r['firm']), 16)} ({xv:.1f})",
+                f"{_short_mq_label(str(r['firm']), 17)} ({xv:.1f})",
                 (xv, yv),
                 xytext=(dx, 0),
                 textcoords="offset points",
                 va="center",
                 ha=ha,
-                fontsize=7.6,
+                fontsize=7.8,
                 fontweight="bold" if str(r["firm"]) in {"WANDERCRAFT", "FIGURE AI", "APPTRONIK", "ABB SCHWEIZ"} else "normal",
             )
-    ax_bot.set_ylim(0.0, 1.05)
+    ax_bot.set_ylim(0.0, 1.0)
     ax_bot.set_yticks([])
     ax_bot.set_xlabel("Completeness of Vision · Consensus Future Score (Step 4: Econometric + Predictive ML)", fontweight="bold")
     ax_bot.set_ylabel("Top 10 Emerging\nVisionaries\n(2020–2025)", fontsize=8.3, fontweight="bold")
@@ -222,23 +233,24 @@ def plot_magic_quadrant(mq_df: pd.DataFrame, mq_stats: dict, out_path: Path) -> 
 
     # --- Bottom-Left Corner: Legend & Panel Summary ---
     ax_corner.axis("off")
-    q_counts = mq_stats.get("quadrant_counts", {})
+    n_emg = int((mq_df["quadrant"] == "Emerging Visionaries (Startup Watchlist)").sum()) if "quadrant" in mq_df.columns else 0
+    n_early = int((mq_df["quadrant"] == "Early Entrants (Watchlist)").sum()) if "quadrant" in mq_df.columns else 0
     summary_lines = [
         "Panel Breakdown",
         f"• Dual-Axis Firms: {len(both)}",
         f"• Legacy-Only: {len(legacy_only)}",
-        f"• Emerging Visionaries: {q_counts.get('Emerging Visionaries (Startup Watchlist)', 0)}",
-        f"• Early Entrants: {q_counts.get('Early Entrants (Watchlist)', 0)}",
+        f"• Emerging Visionaries: {n_emg}",
+        f"• Early Entrants: {n_early}",
         "",
         "Markers:",
         "● Dual-Axis (Present & Future)",
         "■ Legacy-Only (Step 3)",
         "▲ Emerging Visionary (Step 4)",
     ]
-    ax_corner.text(0.04, 0.94, "\n".join(summary_lines), transform=ax_corner.transAxes, va="top", ha="left", fontsize=7.8, color="#263238", linespacing=1.35)
+    ax_corner.text(0.04, 0.94, "\n".join(summary_lines), transform=ax_corner.transAxes, va="top", ha="left", fontsize=7.8, color="#263238", linespacing=1.38)
 
     fig.suptitle("Humanoid Robotics — Strategic Magic Quadrant & Generational Discontinuity (Electrolux Mandate)", fontsize=12.5, fontweight="bold", y=0.98)
-    fig.subplots_adjust(left=0.07, right=0.98, top=0.91, bottom=0.08)
+    fig.subplots_adjust(left=0.07, right=0.98, top=0.91, bottom=0.07)
     return save_matplotlib_figure(fig, out_path)
 
 
