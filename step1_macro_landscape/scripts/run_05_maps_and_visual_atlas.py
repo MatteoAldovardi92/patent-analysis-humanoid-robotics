@@ -140,7 +140,7 @@ def plot_world_choropleth(
     """Plot side-by-side World Geographical Heatmaps (Markets vs. R&D Origin), with bar fallback."""
     if world_gdf is not None and not world_table.empty:
         g = world_gdf.merge(world_table, on="iso2", how="left")
-        fig, axes = plt.subplots(1, 2, figsize=(16, 5.8))
+        fig, axes = plt.subplots(1, 2, figsize=(16, 5.2))
 
         panels = [
             (
@@ -186,8 +186,8 @@ def plot_world_choropleth(
                 bbox={"boxstyle": "round,pad=0.35", "facecolor": "white", "edgecolor": "#CFD8DC", "alpha": 0.9},
             )
 
-        fig.suptitle("Humanoid Robotics — Global Geographic Heatmaps: Protection Markets vs. R&D Origin", fontsize=12.5, fontweight="bold", y=0.96)
-        fig.tight_layout(rect=[0, 0, 1, 0.93])
+        fig.suptitle("Humanoid Robotics — Global Geographic Heatmaps: Protection Markets vs. R&D Origin", fontsize=12.5, fontweight="bold", y=0.98)
+        fig.tight_layout(rect=[0, 0, 1, 0.94])
         return save_matplotlib_figure(fig, out_path), True
 
     # Graceful offline fallback if geopandas or Natural Earth GeoJSON is unavailable
@@ -276,12 +276,24 @@ def plot_temporal_stacked_panels(
             colors=colors,
             alpha=0.88,
         )
-        ax.set_xlim(piv.index.min(), piv.index.max())
+        y0, y1 = int(piv.index.min()), int(piv.index.max())
+        ax.set_xlim(y0, y1)
         ax.set_ylim(0, 100)
-        ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+        ticks = sorted(set(list(range(y0, y1 + 1, 5)) + [y1]))
+        ax.set_xticks(ticks)
         ax.set_xlabel("Year")
         ax.set_ylabel("Annual Share (%)")
         ax.set_title(title, fontsize=10, fontweight="bold")
+        if title.startswith("C."):
+            ax.text(
+                0.02,
+                0.04,
+                "22.2% located families; single-year spikes reflect small-n counts",
+                transform=ax.transAxes,
+                fontsize=7.2,
+                color="#37474F",
+                bbox={"boxstyle": "round,pad=0.25", "facecolor": "white", "edgecolor": "#CFD8DC", "alpha": 0.88},
+            )
         ax.grid(axis="y", alpha=0.25)
         ax.legend(loc="upper left", bbox_to_anchor=(0.0, -0.18), ncol=4, frameon=False, fontsize=7.8)
 
@@ -322,7 +334,7 @@ def plot_umap_density_and_clusters(
     """Plot 2-panel 2D Semantic Density Heatmap (KDE) & Labeled BERTopic Clusters (Lecture 12)."""
     from scipy.stats import gaussian_kde
 
-    fig, axes = plt.subplots(1, 2, figsize=(15, 5.8))
+    fig, axes = plt.subplots(1, 2, figsize=(16.2, 5.8), gridspec_kw={"wspace": 0.28})
     x = coords_df["x"].values
     y = coords_df["y"].values
 
@@ -339,7 +351,7 @@ def plot_umap_density_and_clusters(
             gx, gy = np.mgrid[xlim[0] : xlim[1] : 140j, ylim[0] : ylim[1] : 140j]
             z = kde(np.vstack([gx.ravel(), gy.ravel()])).reshape(gx.shape)
             cf = ax0.contourf(gx, gy, z, levels=14, cmap="YlOrRd", alpha=0.9)
-            fig.colorbar(cf, ax=ax0, shrink=0.78, label="Patent Embedding Density (KDE)")
+            fig.colorbar(cf, ax=ax0, shrink=0.78, pad=0.025, label="Patent Embedding Density (KDE)")
         except Exception:
             pass
     ax0.scatter(x, y, s=6, color=POLITO_COLORS["navy"], alpha=0.22, linewidths=0)
@@ -365,7 +377,8 @@ def plot_umap_density_and_clusters(
     for idx, tid in enumerate(top_topics):
         sub = non_noise[non_noise["topic"] == tid]
         raw_name = str(name_map.get(tid, f"T{tid}"))
-        short_label = "_".join(raw_name.split("_")[:3])[:26]
+        parts = [p.strip() for p in raw_name.split("_") if p.strip()]
+        short_label = "_".join(parts[:4]) if parts else raw_name
         ax1.scatter(sub["x"], sub["y"], s=11, color=cmap(idx % 10), alpha=0.72, label=short_label, linewidths=0)
         ax1.annotate(
             f"T{tid}",
@@ -384,7 +397,7 @@ def plot_umap_density_and_clusters(
     ax1.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), frameon=False, fontsize=7.8, markerscale=2.0)
 
     fig.suptitle("Humanoid Robotics — 2D Semantic Patent Landscape & White-Space Heatmap", fontsize=12.5, fontweight="bold", y=1.01)
-    fig.tight_layout()
+    fig.tight_layout(w_pad=3.2)
     return save_matplotlib_figure(fig, out_path)
 
 

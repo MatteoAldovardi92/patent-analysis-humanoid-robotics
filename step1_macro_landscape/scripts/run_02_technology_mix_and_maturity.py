@@ -69,14 +69,38 @@ def plot_cpc_and_wipo_mix(
 
     top_cpc = cpc_srta.head(top_n).iloc[::-1]
     if not top_cpc.empty:
-        axes[0].barh(top_cpc["cpc4"], top_cpc["sector_share_pct"], color=POLITO_COLORS["navy"])
+        bars0 = axes[0].barh(top_cpc["cpc4"], top_cpc["sector_share_pct"], color=POLITO_COLORS["navy"])
+        xmax0 = max(float(top_cpc["sector_share_pct"].max()), 1.0)
+        axes[0].set_xlim(0, xmax0 * 1.15)
+        for bar, val in zip(bars0, top_cpc["sector_share_pct"]):
+            axes[0].text(
+                bar.get_width() + xmax0 * 0.015,
+                bar.get_y() + bar.get_height() / 2.0,
+                f"{float(val):.1f}%",
+                va="center",
+                ha="left",
+                fontsize=8.2,
+                color="#263238",
+            )
         axes[0].set_xlabel("Fractional Family Share (%)")
         axes[0].set_title(f"Top {min(top_n, len(top_cpc))} 4-Char CPC Subclasses", fontweight="bold")
         axes[0].grid(axis="x", alpha=0.25)
 
     w_sub = wipo_sec_df[wipo_sec_df["level"] == "family"].sort_values("share_pct", ascending=True)
     if not w_sub.empty:
-        axes[1].barh(w_sub["techn_sector"], w_sub["share_pct"], color=POLITO_COLORS["blue"])
+        bars1 = axes[1].barh(w_sub["techn_sector"], w_sub["share_pct"], color=POLITO_COLORS["blue"])
+        xmax1 = max(float(w_sub["share_pct"].max()), 1.0)
+        axes[1].set_xlim(0, xmax1 * 1.15)
+        for bar, val in zip(bars1, w_sub["share_pct"]):
+            axes[1].text(
+                bar.get_width() + xmax1 * 0.015,
+                bar.get_y() + bar.get_height() / 2.0,
+                f"{float(val):.1f}%",
+                va="center",
+                ha="left",
+                fontsize=8.2,
+                color="#263238",
+            )
         axes[1].set_xlabel("Rescaled Fractional Family Share (%)")
         axes[1].set_title("WIPO 5 Macro Technology Sectors (TLS230 / TLS901)", fontweight="bold")
         axes[1].grid(axis="x", alpha=0.25)
@@ -99,10 +123,14 @@ def plot_maturity_matrix(mat_df: pd.DataFrame, mat_meta: dict[str, float], out_p
         custom_offsets = {
             "B25J": (-6, 8),
             "B62D": (5, -11),
+            "G09B": (-7, -3),
             "G06V": (6, 5),
+            "A61H": (-7, 4),
             "A63H": (6, -9),
             "G06F": (6, -10),
+            "G05B": (6, -11),
         }
+        right_aligned = {"B25J", "G09B", "A61H"}
         for quad, grp in mat_df.groupby("quadrant"):
             ax.scatter(
                 grp["log10_volume"],
@@ -115,7 +143,7 @@ def plot_maturity_matrix(mat_df: pd.DataFrame, mat_meta: dict[str, float], out_p
             for _, row in grp.iterrows():
                 code = str(row["cpc4"])
                 dx, dy = custom_offsets.get(code, (5, 4))
-                ha = "right" if code == "B25J" else "left"
+                ha = "right" if code in right_aligned else "left"
                 ax.annotate(
                     code,
                     (row["log10_volume"], row["relative_recency_R"]),

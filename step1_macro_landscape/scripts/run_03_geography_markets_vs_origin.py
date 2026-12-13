@@ -163,7 +163,19 @@ def plot_geography_summary(office_df: pd.DataFrame, ctry_df: pd.DataFrame, out_p
 
     if not office_df.empty:
         o_sub = office_df.iloc[::-1]
-        axes[0].barh(o_sub["office_bucket"], o_sub["appln_share_pct"], color=POLITO_COLORS["navy"])
+        bars0 = axes[0].barh(o_sub["office_bucket"], o_sub["appln_share_pct"], color=POLITO_COLORS["navy"])
+        xmax0 = max(float(o_sub["appln_share_pct"].max()), 1.0)
+        axes[0].set_xlim(0, xmax0 * 1.15)
+        for bar, val in zip(bars0, o_sub["appln_share_pct"]):
+            axes[0].text(
+                bar.get_width() + xmax0 * 0.015,
+                bar.get_y() + bar.get_height() / 2.0,
+                f"{float(val):.1f}%",
+                va="center",
+                ha="left",
+                fontsize=8.2,
+                color="#263238",
+            )
         axes[0].set_xlabel("Share of Sector Applications (%)")
         axes[0].set_title("Target Markets: IP5 + PCT Filing Share", fontweight="bold")
         axes[0].grid(axis="x", alpha=0.25)
@@ -174,12 +186,24 @@ def plot_geography_summary(office_df: pd.DataFrame, ctry_df: pd.DataFrame, out_p
         h = 0.38
         axes[1].barh(y - h / 2, c_sub["inventor_raw_share_pct"], height=h, color=POLITO_COLORS["grey"], label="Raw inventor country code")
         axes[1].barh(y + h / 2, c_sub["inventor_borrowed_share_pct"], height=h, color=POLITO_COLORS["orange"], label="With DOCDB Family Borrowing")
+        max_delta = float((c_sub["inventor_borrowed_share_pct"] - c_sub["inventor_raw_share_pct"]).abs().max())
         axes[1].set_yticks(y)
         axes[1].set_yticklabels(c_sub["ctry"])
         axes[1].set_xlabel("Fractional Family Share (%)")
         axes[1].set_title("R&D Origin: Top 10 Inventor Countries", fontweight="bold")
+        axes[1].text(
+            0.98,
+            0.22,
+            f"Raw vs. borrowed shares nearly identical\n(max |Δ| = {max_delta:.2f} pp across Top 10)",
+            transform=axes[1].transAxes,
+            ha="right",
+            va="bottom",
+            fontsize=7.8,
+            color="#455A64",
+            bbox={"boxstyle": "round,pad=0.3", "facecolor": "white", "edgecolor": "#CFD8DC", "alpha": 0.9},
+        )
         axes[1].grid(axis="x", alpha=0.25)
-        axes[1].legend(frameon=False, fontsize=8.5)
+        axes[1].legend(frameon=False, fontsize=8.5, loc="lower right")
 
     fig.suptitle("Humanoid Robotics — Market Protection vs. Inventive Origin", fontsize=12, fontweight="bold", y=1.02)
     fig.tight_layout()

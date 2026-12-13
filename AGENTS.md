@@ -23,6 +23,8 @@
 
 ## 2. Reproducible Verification & Step Launcher Commands (`Makefile`)
 
+- **Local Mac vs. EPO TIP Execution Boundary (`MANDATORY`):** NEVER try to run scripts locally on macOS that require `epo.tipdata` (PATSTAT/EPAB) or git-ignored TIP-only cached CSVs (`raw_*.csv`, `step0_master_families.csv`, `epab_en_corpus.csv`, etc.). Locally, only run syntax checks (`scripts/check_syntax.py`), Knowledge Lake checks (`scripts/verify_knowledge_lake.py`), unit tests (`tests/`), and CPC zip tools. After editing any pipeline/plotting script, verify syntax locally and give the user the exact `make ...` command(s) to run on **EPO TIP**.
+
 Prefer these clean `make` targets over inline shell heredocs or ad-hoc regex one-liners (append `CACHE=1` on supported runs to re-evaluate parameter tweaks offline from cached CSVs):
 
 - `make help` — List all repo automation and step-run targets.

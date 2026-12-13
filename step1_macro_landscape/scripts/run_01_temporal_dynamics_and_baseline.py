@@ -96,7 +96,12 @@ def plot_cumulative_growth(enriched_df: pd.DataFrame, last_complete: int, out_pa
             if not s_df.empty:
                 ax.plot(s_df["year"], s_df["cum_growth_pct"], color=color, ls=ls, lw=2.2, label=label)
         ax.axhline(0, color=POLITO_COLORS["grey"], lw=0.8)
-        ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+        if not sub.empty:
+            y0, y1 = int(sub["year"].min()), int(sub["year"].max())
+            ticks = sorted(set(list(range(y0, y1 + 1, 5)) + [y1]))
+            ax.set_xticks(ticks)
+        else:
+            ax.xaxis.set_major_locator(MaxNLocator(integer=True))
         ax.set_title(title, fontsize=10.5, fontweight="bold")
         ax.set_xlabel("Year")
         ax.set_ylabel("Cumulative Growth Since Start (%)")

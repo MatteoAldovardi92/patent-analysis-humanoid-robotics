@@ -58,22 +58,38 @@ from src.step1.macro_metrics import (
 )
 
 
+def _clean_topic_label(raw_name: str, max_tokens: int = 4) -> str:
+    """Format a BERTopic name cleanly on whole-word boundaries (no mid-word truncation)."""
+    parts = [p.strip() for p in str(raw_name).split("_") if p.strip()]
+    if not parts:
+        return str(raw_name)
+    return "_".join(parts[:max_tokens])
+
+
 def plot_topic_evolution(shares_df: pd.DataFrame, topic_info: pd.DataFrame, out_path: Path) -> str:
     """Plot 100% stacked area chart of `BERTopic` annual topic shares (`T21 [cell 66]`)."""
-    from matplotlib.ticker import MaxNLocator
-
-    fig, ax = plt.subplots(figsize=(11.5, 5.5))
+    fig, ax = plt.subplots(figsize=(11.8, 5.5))
     if not shares_df.empty:
         name_map = dict(zip(topic_info["Topic"], topic_info["Name"]))
         top_cols = shares_df.mean(axis=0).sort_values(ascending=False).head(10).index.tolist()
         plot_df = shares_df[top_cols].copy() * 100.0
-        if len(top_cols) < shares_df.shape[1]:
+        has_other = len(top_cols) < shares_df.shape[1]
+        if has_other:
             plot_df["Other topics"] = 100.0 - plot_df.sum(axis=1)
-        plot_df = plot_df.rename(columns=lambda c: str(name_map.get(c, c))[:42])
-        plot_df.plot.area(ax=ax, alpha=0.85, linewidth=0.6, cmap="tab20")
-        ax.set_xlim(plot_df.index.min(), plot_df.index.max())
+        plot_df = plot_df.rename(
+            columns=lambda c: "Other topics" if c == "Other topics" else _clean_topic_label(name_map.get(c, c), max_tokens=4)
+        )
+        tab10 = plt.get_cmap("tab10")
+        colors = [
+            "#CFD8DC" if col == "Other topics" else tab10(i % 10)
+            for i, col in enumerate(plot_df.columns)
+        ]
+        plot_df.plot.area(ax=ax, alpha=0.88, linewidth=0.6, color=colors)
+        y0, y1 = int(plot_df.index.min()), int(plot_df.index.max())
+        ax.set_xlim(y0, y1)
         ax.set_ylim(0, 100)
-        ax.xaxis.set_major_locator(MaxNLocator(integer=True))
+        ticks = sorted(set(list(range(y0, y1 + 1, 5)) + [y1]))
+        ax.set_xticks(ticks)
         ax.set_xlabel("Priority Year (Complete Window)")
         ax.set_ylabel("Share of Clustered Families (%)")
         ax.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), frameon=False, fontsize=8)
