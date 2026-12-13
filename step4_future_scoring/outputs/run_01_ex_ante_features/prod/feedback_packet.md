@@ -1,6 +1,6 @@
 # Feedback Packet — `STEP4-RUN01-PROD`
 
-- **Date (UTC):** `2026-12-01 14:50 UTC`
+- **Date (UTC):** `2026-12-13 15:30 UTC`
 - **Environment:** `PROD`
 - **Script:** `step4_future_scoring/scripts/run_01_ex_ante_feature_store.py`
 
@@ -12,10 +12,10 @@
 | `param.prior_window` | `[2015, 2019]` |
 | `param.recomb_burn_in_year` | `2005` |
 | `param.zero_leakage_verified` | `True` |
-| `metric.families_extracted` | `3801` |
-| `metric.novel_recomb_families` | `104` |
-| `metric.recent_future_window_families` | `2224` |
-| `metric.semantic_novelty_populated` | `3734` |
+| `metric.families_extracted` | `4036` |
+| `metric.novel_recomb_families` | `114` |
+| `metric.recent_future_window_families` | `2292` |
+| `metric.semantic_novelty_populated` | `3985` |
 
 ## 2. Generated Artifacts
 
@@ -31,21 +31,21 @@
 
 | cpc4 | families_prior_window | families_future_window | growth_ratio |
 | :--- | :--- | :--- | :--- |
-| Y02P | 1 | 27 | 14.0 |
-| F16H | 1 | 21 | 11.0 |
-| F16F | 0 | 7 | 8.0 |
+| Y02P | 1 | 28 | 14.5 |
+| F16H | 1 | 20 | 10.5 |
 | Y02A | 0 | 7 | 8.0 |
-| B60F | 0 | 5 | 6.0 |
+| F16F | 0 | 6 | 7.0 |
 | H02J | 0 | 5 | 6.0 |
 | G06N | 2 | 16 | 5.667 |
 | H02K | 2 | 15 | 5.333 |
 | A61G | 0 | 4 | 5.0 |
-| G06T | 1 | 8 | 4.5 |
+| B60F | 0 | 4 | 5.0 |
+| G01C | 0 | 4 | 5.0 |
+| G01L | 0 | 4 | 5.0 |
+| B60K | 1 | 7 | 4.0 |
 | A61L | 0 | 3 | 4.0 |
-| G01C | 0 | 3 | 4.0 |
 | G06Q | 0 | 3 | 4.0 |
 | G06V | 3 | 14 | 3.75 |
-| B60K | 1 | 6 | 3.5 |
 
 ## 4. Decision Checklist Before Next Run
 

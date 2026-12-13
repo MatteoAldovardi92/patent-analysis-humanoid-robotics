@@ -7,13 +7,13 @@
   ],
   "env": "PROD",
   "metrics": {
-    "boutique_startups_watchlist": 67,
-    "expert_vs_econometric_weights_spearman_r": 0.7278,
-    "firms_scored_family_a": 16,
-    "logit_breakthrough_base_rate": 0.212,
-    "logit_mcfadden_pseudo_r2": 0.0786,
-    "n_mature_families": 1349,
-    "ols_within_r2": 0.1718
+    "boutique_startups_watchlist": 161,
+    "expert_vs_econometric_weights_spearman_r": 0.6315,
+    "firms_scored_family_a": 44,
+    "logit_breakthrough_base_rate": 0.2152,
+    "logit_mcfadden_pseudo_r2": 0.0774,
+    "n_mature_families": 1464,
+    "ols_within_r2": 0.1798
   },
   "parameters": {
     "econometric_mature_window": [
@@ -27,7 +27,7 @@
     "hot_cpc4_subfields": [
       "Y02P",
       "F16H",
-      "F16F"
+      "Y02A"
     ],
     "min_recent_families": 5,
     "prior_window": [
@@ -37,5 +37,5 @@
   },
   "run_id": "STEP4-RUN02-PROD",
   "script": "step4_future_scoring/scripts/run_02_econometric_and_rule_based_future.py",
-  "timestamp_utc": "2026-12-01T14:50:36.667234+00:00"
+  "timestamp_utc": "2026-12-13T15:30:57.028298+00:00"
 }

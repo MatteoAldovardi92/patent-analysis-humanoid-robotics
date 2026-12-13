@@ -9,12 +9,12 @@
   ],
   "env": "PROD",
   "metrics": {
-    "best_pr_auc_lift_vs_random": 1.823,
-    "best_test_pr_auc": 0.3786,
-    "firms_scored_family_b": 16,
-    "predict_recent_rows": 2224,
-    "test_humanoid_rows": 491,
-    "train_humanoid_rows": 1086,
+    "best_pr_auc_lift_vs_random": 1.765,
+    "best_test_pr_auc": 0.3645,
+    "firms_scored_family_b": 44,
+    "predict_recent_rows": 2292,
+    "test_humanoid_rows": 518,
+    "train_humanoid_rows": 1226,
     "transfer_robotics_rows": 6000,
     "winning_ml_model": "Random_Forest",
     "winning_ml_track": "within_cohort_multimodal_sbert"
@@ -39,5 +39,5 @@
   },
   "run_id": "STEP4-RUN03-PROD",
   "script": "step4_future_scoring/scripts/run_03_predictive_ml_and_multimodal.py",
-  "timestamp_utc": "2026-12-01T14:52:31.100701+00:00"
+  "timestamp_utc": "2026-12-13T15:32:14.894450+00:00"
 }

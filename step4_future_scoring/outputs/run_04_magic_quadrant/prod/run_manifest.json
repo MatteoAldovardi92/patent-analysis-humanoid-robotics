@@ -9,19 +9,19 @@
   "metrics": {
     "blend_weight_econometric": 0.5,
     "blend_weight_predictive": 0.5,
-    "concordance_p_value": 0.4378,
-    "concordance_spearman_r": 0.2088,
-    "firms_compared": 16,
+    "concordance_p_value": 0.6566,
+    "concordance_spearman_r": 0.0689,
+    "firms_compared": 44,
     "quadrant_counts": {
-      "Challengers (Legacy Only)": 5,
-      "Early Entrants (Watchlist)": 10,
-      "Emerging Visionaries (Startup Watchlist)": 4,
-      "Leaders": 1,
-      "Niche Players": 1
+      "Challengers": 1,
+      "Challengers (Legacy Only)": 6,
+      "Early Entrants (Watchlist)": 30,
+      "Emerging Visionaries (Startup Watchlist)": 12,
+      "Visionaries": 1
     },
     "scored_on_both_axes": 2,
-    "tau_future_x": 78.94,
-    "tau_present_y": 83.87,
+    "tau_future_x": 80.22,
+    "tau_present_y": 80.69,
     "vision_execution_pearson_r": null,
     "vision_execution_spearman_p": null,
     "vision_execution_spearman_r": null
@@ -35,5 +35,5 @@
   },
   "run_id": "STEP4-RUN04-PROD",
   "script": "step4_future_scoring/scripts/run_04_future_synthesis_and_magic_quadrant.py",
-  "timestamp_utc": "2026-12-01T14:52:34.341021+00:00"
+  "timestamp_utc": "2026-12-13T15:32:29.857349+00:00"
 }

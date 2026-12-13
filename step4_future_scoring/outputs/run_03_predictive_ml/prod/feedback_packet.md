@@ -1,6 +1,6 @@
 # Feedback Packet — `STEP4-RUN03-PROD`
 
-- **Date (UTC):** `2026-12-01 14:52 UTC`
+- **Date (UTC):** `2026-12-13 15:32 UTC`
 - **Environment:** `PROD`
 - **Script:** `step4_future_scoring/scripts/run_03_predictive_ml_and_multimodal.py`
 
@@ -15,12 +15,12 @@
 | `param.test_window` | `[2017, 2019]` |
 | `param.train_window` | `[2000, 2016]` |
 | `param.transfer_cohort_rows` | `6000` |
-| `metric.best_pr_auc_lift_vs_random` | `1.823` |
-| `metric.best_test_pr_auc` | `0.3786` |
-| `metric.firms_scored_family_b` | `16` |
-| `metric.predict_recent_rows` | `2224` |
-| `metric.test_humanoid_rows` | `491` |
-| `metric.train_humanoid_rows` | `1086` |
+| `metric.best_pr_auc_lift_vs_random` | `1.765` |
+| `metric.best_test_pr_auc` | `0.3645` |
+| `metric.firms_scored_family_b` | `44` |
+| `metric.predict_recent_rows` | `2292` |
+| `metric.test_humanoid_rows` | `518` |
+| `metric.train_humanoid_rows` | `1226` |
 | `metric.transfer_robotics_rows` | `6000` |
 | `metric.winning_ml_model` | `Random_Forest` |
 | `metric.winning_ml_track` | `within_cohort_multimodal_sbert` |
@@ -40,68 +40,77 @@
 
 | track | model | n_eval | base_rate | pr_auc | pr_auc_lift_vs_random | precision_at_10 | recall_at_10 | lift_at_10 | precision_at_25 | recall_at_25 | lift_at_25 | precision_at_50 | recall_at_50 | lift_at_50 |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| within_cohort_multimodal_sbert | Random_Forest | 491.0 | 0.2077 | 0.3786 | 1.823 | 0.8 | 0.0784 | 3.851 | 0.6 | 0.1471 | 2.888 | 0.46 | 0.2255 | 2.214 |
-| within_cohort_multimodal_sbert | L2_Linear_Logit_SVM | 491.0 | 0.2077 | 0.34 | 1.637 | 0.7 | 0.0686 | 3.37 | 0.52 | 0.1275 | 2.503 | 0.4 | 0.1961 | 1.925 |
-| cpc_neighbor_transfer_tabular | Random_Forest | 491.0 | 0.2077 | 0.335 | 1.613 | 0.6 | 0.0588 | 2.888 | 0.52 | 0.1275 | 2.503 | 0.38 | 0.1863 | 1.829 |
-| within_cohort_tabular | Random_Forest | 491.0 | 0.2077 | 0.328 | 1.579 | 0.7 | 0.0686 | 3.37 | 0.52 | 0.1275 | 2.503 | 0.4 | 0.1961 | 1.925 |
-| within_cohort_tabular | L2_Linear_Logit_SVM | 491.0 | 0.2077 | 0.3261 | 1.57 | 0.5 | 0.049 | 2.407 | 0.52 | 0.1275 | 2.503 | 0.38 | 0.1863 | 1.829 |
-| cpc_neighbor_transfer_tabular | L2_Linear_Logit_SVM | 491.0 | 0.2077 | 0.3221 | 1.55 | 0.5 | 0.049 | 2.407 | 0.6 | 0.1471 | 2.888 | 0.38 | 0.1863 | 1.829 |
-| within_cohort_tabular | Hist_Gradient_Boosting | 491.0 | 0.2077 | 0.3152 | 1.517 | 0.6 | 0.0588 | 2.888 | 0.4 | 0.098 | 1.925 | 0.4 | 0.1961 | 1.925 |
-| single_feature_baseline | baseline_n_inventors | 491.0 | 0.2077 | 0.3099 | 1.492 | 0.4 | 0.0392 | 1.925 | 0.4 | 0.098 | 1.925 | 0.4 | 0.1961 | 1.925 |
-| cpc_neighbor_transfer_tabular | Hist_Gradient_Boosting | 491.0 | 0.2077 | 0.3071 | 1.478 | 0.4 | 0.0392 | 1.925 | 0.52 | 0.1275 | 2.503 | 0.38 | 0.1863 | 1.829 |
-| within_cohort_multimodal_sbert | Hist_Gradient_Boosting | 491.0 | 0.2077 | 0.3054 | 1.47 | 0.4 | 0.0392 | 1.925 | 0.4 | 0.098 | 1.925 | 0.36 | 0.1765 | 1.733 |
-| single_feature_baseline | baseline_n_npl_cites | 491.0 | 0.2077 | 0.2878 | 1.386 | 0.5 | 0.049 | 2.407 | 0.48 | 0.1176 | 2.311 | 0.42 | 0.2059 | 2.022 |
-| single_feature_baseline | baseline_early_family_size_t0 | 491.0 | 0.2077 | 0.2528 | 1.217 | 0.2 | 0.0196 | 0.963 | 0.28 | 0.0686 | 1.348 | 0.38 | 0.1863 | 1.829 |
-| single_feature_baseline | baseline_originality | 491.0 | 0.2077 | 0.2247 | 1.082 | 0.3 | 0.0294 | 1.444 | 0.24 | 0.0588 | 1.155 | 0.22 | 0.1078 | 1.059 |
+| within_cohort_multimodal_sbert | Random_Forest | 518.0 | 0.2066 | 0.3645 | 1.765 | 0.7 | 0.0654 | 3.389 | 0.64 | 0.1495 | 3.098 | 0.48 | 0.2243 | 2.324 |
+| within_cohort_tabular | Random_Forest | 518.0 | 0.2066 | 0.3263 | 1.58 | 0.7 | 0.0654 | 3.389 | 0.52 | 0.1215 | 2.517 | 0.4 | 0.1869 | 1.936 |
+| within_cohort_multimodal_sbert | L2_Linear_Logit_SVM | 518.0 | 0.2066 | 0.3144 | 1.522 | 0.4 | 0.0374 | 1.936 | 0.52 | 0.1215 | 2.517 | 0.44 | 0.2056 | 2.13 |
+| cpc_neighbor_transfer_tabular | Random_Forest | 518.0 | 0.2066 | 0.3133 | 1.517 | 0.5 | 0.0467 | 2.421 | 0.44 | 0.1028 | 2.13 | 0.42 | 0.1963 | 2.033 |
+| within_cohort_tabular | Hist_Gradient_Boosting | 518.0 | 0.2066 | 0.3119 | 1.51 | 0.5 | 0.0467 | 2.421 | 0.44 | 0.1028 | 2.13 | 0.4 | 0.1869 | 1.936 |
+| within_cohort_multimodal_sbert | Hist_Gradient_Boosting | 518.0 | 0.2066 | 0.3092 | 1.497 | 0.4 | 0.0374 | 1.936 | 0.44 | 0.1028 | 2.13 | 0.4 | 0.1869 | 1.936 |
+| cpc_neighbor_transfer_tabular | L2_Linear_Logit_SVM | 518.0 | 0.2066 | 0.306 | 1.482 | 0.4 | 0.0374 | 1.936 | 0.52 | 0.1215 | 2.517 | 0.4 | 0.1869 | 1.936 |
+| within_cohort_tabular | L2_Linear_Logit_SVM | 518.0 | 0.2066 | 0.3045 | 1.474 | 0.5 | 0.0467 | 2.421 | 0.48 | 0.1121 | 2.324 | 0.4 | 0.1869 | 1.936 |
+| single_feature_baseline | baseline_n_inventors | 518.0 | 0.2066 | 0.3006 | 1.455 | 0.3 | 0.028 | 1.452 | 0.32 | 0.0748 | 1.549 | 0.42 | 0.1963 | 2.033 |
+| cpc_neighbor_transfer_tabular | Hist_Gradient_Boosting | 518.0 | 0.2066 | 0.2937 | 1.422 | 0.4 | 0.0374 | 1.936 | 0.48 | 0.1121 | 2.324 | 0.36 | 0.1682 | 1.743 |
+| single_feature_baseline | baseline_n_npl_cites | 518.0 | 0.2066 | 0.2647 | 1.281 | 0.3 | 0.028 | 1.452 | 0.44 | 0.1028 | 2.13 | 0.38 | 0.1776 | 1.84 |
+| single_feature_baseline | baseline_early_family_size_t0 | 518.0 | 0.2066 | 0.2556 | 1.237 | 0.2 | 0.0187 | 0.968 | 0.24 | 0.0561 | 1.162 | 0.38 | 0.1776 | 1.84 |
+| single_feature_baseline | baseline_originality | 518.0 | 0.2066 | 0.2266 | 1.097 | 0.3 | 0.028 | 1.452 | 0.24 | 0.0561 | 1.162 | 0.18 | 0.0841 | 0.871 |
 
 ### Explainability: Top t0 Features by Permutation PR-AUC Drop
 
 | feature | permutation_pr_auc_drop | permutation_std | native_weight_or_gain |
 | :--- | :--- | :--- | :--- |
-| n_inventors | 0.0251 | 0.01187 | 0.06224 |
-| sbert_pca_14 | 0.0158 | 0.00611 | 0.03733 |
-| sbert_pca_9 | 0.0157 | 0.00491 | 0.03473 |
-| sbert_pca_1 | 0.01456 | 0.01241 | 0.04572 |
-| n_cpc4 | 0.01338 | 0.01404 | 0.03802 |
-| sbert_pca_7 | 0.01037 | 0.00917 | 0.05095 |
-| sbert_pca_11 | 0.01021 | 0.00215 | 0.03115 |
-| sbert_pca_12 | 0.00966 | 0.00669 | 0.04017 |
-| sbert_pca_5 | 0.00919 | 0.00863 | 0.03747 |
-| originality | 0.00846 | 0.00972 | 0.07575 |
-| sbert_pca_8 | 0.00744 | 0.0065 | 0.03811 |
-| sbert_pca_2 | 0.00723 | 0.00446 | 0.02616 |
+| n_inventors | 0.02074 | 0.01322 | 0.06034 |
+| sbert_pca_9 | 0.01837 | 0.00877 | 0.04981 |
+| sbert_pca_5 | 0.0157 | 0.0033 | 0.03366 |
+| originality | 0.01272 | 0.00632 | 0.0647 |
+| early_family_size_t0 | 0.00921 | 0.00671 | 0.06364 |
+| n_cpc4 | 0.00889 | 0.00657 | 0.04093 |
+| sbert_pca_6 | 0.00852 | 0.00531 | 0.03255 |
+| sbert_pca_16 | 0.00848 | 0.01311 | 0.04367 |
+| n_backward_pat_cites | 0.00678 | 0.0195 | 0.12614 |
+| sbert_pca_11 | 0.0054 | 0.00918 | 0.0354 |
+| sbert_pca_3 | 0.00502 | 0.00407 | 0.03244 |
+| sbert_pca_12 | 0.0038 | 0.00491 | 0.03353 |
 
 ### Family B Company Predictive Future Scorecard (`Mean`, `Sum`, `Top-Decile`, `Max/Top-3`)
 
 | firm | recent_families | pred_mean | pred_sum | pred_top_decile_share | pred_max_top3 | score_mean | score_sum | score_top_decile_share | score_max_top3 | future_score_predictive_primary |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| WANDERCRAFT | 5 | 0.5975 | 2.9876 | 0.6 | 0.6911 | 100.0 | 73.91 | 100.0 | 94.44 | 100.0 |
-| LEJU ROBOTICS | 12 | 0.4854 | 5.8254 | 0.5 | 0.6484 | 89.47 | 85.0 | 94.44 | 89.47 | 94.44 |
-| BEIJING ZHONGLIAN GUOCHENG TECHNOLOGY | 5 | 0.4875 | 2.4373 | 0.4 | 0.565 | 94.44 | 65.38 | 89.47 | 85.0 | 89.47 |
-| UBTECH ROBOTICS | 79 | 0.4514 | 35.6637 | 0.3797 | 0.8101 | 85.0 | 100.0 | 85.0 | 100.0 | 85.0 |
-| APPTRONIK | 7 | 0.4268 | 2.9873 | 0.2857 | 0.532 | 80.95 | 70.83 | 80.95 | 73.91 | 80.95 |
-| SOFTBANK / ALDEBARAN | 13 | 0.37 | 4.8106 | 0.0769 | 0.5326 | 70.83 | 77.27 | 77.27 | 77.27 | 77.27 |
-| NANJING TETRA ELECTRONIC TECHNOLOGY | 14 | 0.347 | 4.8576 | 0.0714 | 0.4943 | 62.96 | 80.95 | 73.91 | 68.0 | 73.91 |
-| FOURIER INTELLIGENCE | 75 | 0.3659 | 27.4426 | 0.0533 | 0.5618 | 68.0 | 94.44 | 70.83 | 80.95 | 70.83 |
-| GUANGZHOU LIGONG INDUSTRIAL | 55 | 0.3906 | 21.4826 | 0.0364 | 0.5293 | 73.91 | 89.47 | 68.0 | 70.83 | 68.0 |
-| BEIJING INSPIRE ROBOTS TECHNOLOGY | 5 | 0.3382 | 1.6909 | 0.0 | 0.3637 | 60.71 | 56.67 | 65.38 | 58.62 | 65.38 |
-| NANJING BIO INSPIRED INTELLIGENT TECHNOLOGY | 6 | 0.3487 | 2.0924 | 0.0 | 0.4546 | 65.38 | 60.71 | 65.38 | 65.38 | 65.38 |
-| QINGDAO CHOHO INDUSTRIAL | 5 | 0.2981 | 1.4904 | 0.0 | 0.3142 | 56.67 | 54.84 | 65.38 | 54.84 | 65.38 |
-| SHENZHEN SANKATEC TECHNOLOGY | 8 | 0.2922 | 2.3375 | 0.0 | 0.3266 | 54.84 | 62.96 | 65.38 | 56.67 | 65.38 |
-| SHENZHEN EVERWIN PRECISION TECHNOLOGY | 5 | 0.2824 | 1.4118 | 0.0 | 0.299 | 53.12 | 53.12 | 65.38 | 53.12 | 65.38 |
-| RENZULLI EDUTAINMENT | 5 | 0.4119 | 2.0596 | 0.0 | 0.446 | 77.27 | 58.62 | 65.38 | 62.96 | 65.38 |
-| XPENG ROBOTICS | 9 | 0.3088 | 2.7792 | 0.0 | 0.3903 | 58.62 | 68.0 | 65.38 | 60.71 | 65.38 |
+| WANDERCRAFT | 5 | 0.5976 | 2.9882 | 0.6 | 0.6638 | 97.83 | 69.23 | 100.0 | 91.84 | 100.0 |
+| TENCENT TECHNOLOGY SHENZHEN | 5 | 0.6036 | 3.0182 | 0.6 | 0.6829 | 100.0 | 71.43 | 100.0 | 93.75 | 100.0 |
+| SHENZHEN YOUBIYE SCIENCE AND TECHNOLOGY | 6 | 0.537 | 3.2222 | 0.5 | 0.6389 | 95.74 | 75.0 | 95.74 | 90.0 | 95.74 |
+| UBTECH ROBOTICS | 94 | 0.4804 | 45.1562 | 0.4574 | 0.7403 | 91.84 | 100.0 | 93.75 | 100.0 | 93.75 |
+| APPTRONIK | 7 | 0.4596 | 3.2169 | 0.4286 | 0.5777 | 88.24 | 73.77 | 91.84 | 86.54 | 91.84 |
+| LEJU ROBOTICS | 14 | 0.4915 | 6.8813 | 0.4286 | 0.6215 | 93.75 | 88.24 | 91.84 | 88.24 | 91.84 |
+| XIAOMI ROBOTICS | 10 | 0.4566 | 4.5661 | 0.3 | 0.7337 | 86.54 | 80.36 | 88.24 | 97.83 | 88.24 |
+| FIGURE AI | 51 | 0.4079 | 20.8006 | 0.2157 | 0.7005 | 77.59 | 95.74 | 86.54 | 95.74 | 86.54 |
+| BEIJING ZHONGLIAN GUOCHENG TECHNOLOGY | 5 | 0.4545 | 2.2725 | 0.2 | 0.5088 | 84.91 | 60.81 | 84.91 | 73.77 | 84.91 |
+| HANGZHOU YUSHU TECHNOLOGY | 5 | 0.4483 | 2.2413 | 0.2 | 0.5186 | 83.33 | 59.21 | 84.91 | 77.59 | 84.91 |
+| BEIJING RENXING ROBOT INNOVATION CENTER | 11 | 0.4236 | 4.6595 | 0.1818 | 0.5399 | 80.36 | 81.82 | 81.82 | 80.36 | 81.82 |
+| ABB SCHWEIZ | 6 | 0.469 | 2.8141 | 0.1667 | 0.5277 | 90.0 | 66.18 | 80.36 | 78.95 | 80.36 |
+| WUHAN ZHENYOU TECHNOLOGY | 7 | 0.3697 | 2.5881 | 0.1429 | 0.4392 | 73.77 | 65.22 | 78.95 | 69.23 | 78.95 |
+| NANJING TIANCHUANG INTELLIGENT TECHNOLOGY | 7 | 0.4175 | 2.9222 | 0.1429 | 0.4929 | 78.95 | 68.18 | 78.95 | 71.43 | 78.95 |
+| SOFTBANK / ALDEBARAN | 15 | 0.344 | 5.16 | 0.1333 | 0.5482 | 66.18 | 83.33 | 76.27 | 81.82 | 76.27 |
+| RENXING ROBOT SHANGHAI | 27 | 0.4238 | 11.4436 | 0.0741 | 0.5504 | 81.82 | 90.0 | 75.0 | 83.33 | 75.0 |
+| NANJING TETRA ELECTRONIC TECHNOLOGY | 14 | 0.3903 | 5.464 | 0.0714 | 0.5084 | 76.27 | 86.54 | 73.77 | 72.58 | 73.77 |
+| JIANGSU YUNMU ZHIZAO TECHNOLOGY | 14 | 0.3171 | 4.4391 | 0.0714 | 0.4194 | 55.56 | 78.95 | 73.77 | 68.18 | 73.77 |
+| GUANGZHOU LIGONG INDUSTRIAL | 55 | 0.3515 | 19.3309 | 0.0182 | 0.5108 | 67.16 | 91.84 | 71.43 | 75.0 | 71.43 |
+| FOURIER INTELLIGENCE | 91 | 0.3614 | 32.888 | 0.011 | 0.5506 | 71.43 | 97.83 | 70.31 | 84.91 | 70.31 |
+| BEIJING INSPIRE ROBOTS TECHNOLOGY | 5 | 0.3668 | 1.8338 | 0.0 | 0.3793 | 72.58 | 55.56 | 69.23 | 61.64 | 69.23 |
+| BEIJING DONGYI ARTIFICIAL INTELLIGENCE TECHNOLOGY | 9 | 0.2556 | 2.3006 | 0.0 | 0.2744 | 52.94 | 61.64 | 69.23 | 51.72 | 69.23 |
+| AGIBOT (ZHIYUAN ROBOTICS) | 8 | 0.3003 | 2.4024 | 0.0 | 0.3512 | 54.88 | 62.5 | 69.23 | 58.44 | 69.23 |
+| NANJING BIO INSPIRED INTELLIGENT TECHNOLOGY | 7 | 0.3549 | 2.4846 | 0.0 | 0.4454 | 68.18 | 63.38 | 69.23 | 70.31 | 69.23 |
+| LIMX DYNAMICS (ZHUJI POWER) | 58 | 0.3427 | 19.8781 | 0.0 | 0.5143 | 64.29 | 93.75 | 69.23 | 76.27 | 69.23 |
 
 ### Sensitivity Across the 4 Firm Aggregation Operators (`Spearman r_s`)
 
 | operator_a | operator_b | spearman_r | p_value |
 | :--- | :--- | :--- | :--- |
-| mean | sum | 0.5382 | 0.0315 |
-| mean | top_decile_share | 0.8474 | 0.0 |
-| mean | max_top3 | 0.8941 | 0.0 |
-| sum | top_decile_share | 0.6663 | 0.0048 |
-| sum | max_top3 | 0.7941 | 0.0002 |
-| top_decile_share | max_top3 | 0.9119 | 0.0 |
+| mean | sum | 0.4523 | 0.0021 |
+| mean | top_decile_share | 0.8339 | 0.0 |
+| mean | max_top3 | 0.8954 | 0.0 |
+| sum | top_decile_share | 0.5241 | 0.0003 |
+| sum | max_top3 | 0.702 | 0.0 |
+| top_decile_share | max_top3 | 0.8629 | 0.0 |
 
 ## 4. Decision Checklist Before Next Run
 

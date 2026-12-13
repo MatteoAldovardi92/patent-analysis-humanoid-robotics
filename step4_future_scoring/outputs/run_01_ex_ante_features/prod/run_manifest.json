@@ -8,10 +8,10 @@
   ],
   "env": "PROD",
   "metrics": {
-    "families_extracted": 3801,
-    "novel_recomb_families": 104,
-    "recent_future_window_families": 2224,
-    "semantic_novelty_populated": 3734
+    "families_extracted": 4036,
+    "novel_recomb_families": 114,
+    "recent_future_window_families": 2292,
+    "semantic_novelty_populated": 3985
   },
   "parameters": {
     "future_window": [
@@ -27,5 +27,5 @@
   },
   "run_id": "STEP4-RUN01-PROD",
   "script": "step4_future_scoring/scripts/run_01_ex_ante_feature_store.py",
-  "timestamp_utc": "2026-12-01T14:50:33.721755+00:00"
+  "timestamp_utc": "2026-12-13T15:30:49.517242+00:00"
 }
