@@ -322,7 +322,11 @@ def main() -> int:
                 TLS212.pat_publn_id,
                 TLS212.cited_pat_publn_id,
                 TLS212.cited_npl_publn_id,
-            ).filter(TLS212.pat_publn_id.in_(ch)),
+            ).filter(
+                TLS212.pat_publn_id.in_(ch),
+                # Strict t0 zero-leakage guard: exclude post-publication examination/opposition citations (`33-2026-12-01`)
+                ~TLS212.citn_origin.in_(["EXA", "OPP", "3RD"]),
+            ),
             chunk_size=2500,
         )
         if not cit_rows.empty:

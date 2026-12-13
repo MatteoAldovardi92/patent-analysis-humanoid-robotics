@@ -191,6 +191,7 @@ def fetch_cpc_neighbor_transfer_cohort(
      AND cat.citn_id = cit.citn_id
     WHERE t.appln_id < 900000000
       AND t.docdb_family_id IN ({fids_csv})
+      AND COALESCE(TRIM(cit.citn_origin), '') NOT IN ('EXA', 'OPP', '3RD')
     GROUP BY t.docdb_family_id
     """
     back_rows = patstat.sql_query(sql_back, use_legacy_sql=False)
@@ -209,6 +210,7 @@ def fetch_cpc_neighbor_transfer_cohort(
     WHERE t.appln_id < 900000000
       AND cit.cited_pat_publn_id > 0 AND cit.cited_pat_publn_id < 900000000
       AND t.docdb_family_id IN ({fids_csv})
+      AND COALESCE(TRIM(cit.citn_origin), '') NOT IN ('EXA', 'OPP', '3RD')
     """
     orig_rows = patstat.sql_query(sql_orig, use_legacy_sql=False)
     orig_s = (
