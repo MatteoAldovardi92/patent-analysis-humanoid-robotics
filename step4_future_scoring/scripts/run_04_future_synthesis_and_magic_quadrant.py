@@ -201,7 +201,7 @@ def plot_magic_quadrant(mq_df: pd.DataFrame, mq_stats: dict, out_path: Path) -> 
         fut = future_only.sort_values("future_score_primary", ascending=True).reset_index(drop=True)
         n_f = len(fut)
         n_lanes = 5
-        lanes = np.linspace(0.12, 0.88, n_lanes)
+        lanes = [0.12 + 0.76 * k / (n_lanes - 1) for k in range(n_lanes)]
         # Pair left-half (0..4) with right-half (5..9) across the 5 lanes so horizontal gap is maximized
         y_pos = [float(lanes[i % n_lanes]) for i in range(n_f)]
         ax_bot.scatter(fut["future_score_primary"], y_pos, s=85, color=POLITO_COLORS["teal"], marker="^", alpha=0.9, zorder=4)
