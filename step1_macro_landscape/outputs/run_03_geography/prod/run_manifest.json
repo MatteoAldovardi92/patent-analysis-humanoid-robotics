@@ -29,5 +29,5 @@
   },
   "run_id": "STEP1-RUN03-PROD",
   "script": "step1_macro_landscape/scripts/run_03_geography_markets_vs_origin.py",
-  "timestamp_utc": "2026-12-13T10:13:13.580850+00:00"
+  "timestamp_utc": "2026-12-13T11:08:06.136833+00:00"
 }

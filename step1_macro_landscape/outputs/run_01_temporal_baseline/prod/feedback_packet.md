@@ -1,6 +1,6 @@
 # Feedback Packet — `STEP1-RUN01-PROD`
 
-- **Date (UTC):** `2026-12-13 10:11 UTC`
+- **Date (UTC):** `2026-12-13 11:07 UTC`
 - **Environment:** `PROD`
 - **Script:** `step1_macro_landscape/scripts/run_01_temporal_dynamics_and_baseline.py`
 
@@ -13,7 +13,7 @@
 | `param.strict_pi` | `True` |
 | `param.year_max` | `2025` |
 | `param.year_min` | `2000` |
-| `metric.cohort_source` | `/home/jovyan/lost+found/patent-analysis-humanoid-robotics/step0_sector_delimitation/outputs/frozen/prod/step0_master_families.csv` |
+| `metric.cohort_source` | `cached_csv` |
 | `metric.complete_window` | `2000-2022` |
 | `metric.patstat_family_cum_growth_pct` | `174.17` |
 | `metric.sector_families_complete` | `2307` |

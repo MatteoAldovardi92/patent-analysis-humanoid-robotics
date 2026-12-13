@@ -13,19 +13,19 @@
     "ep_documents_with_claims_cached": 201,
     "max_seq_length": 512,
     "median_tokens": 234.0,
-    "min_cluster_size_used": 12,
+    "min_cluster_size_used": 15,
     "n_documents_encoded": 4025,
-    "n_substantive_topics": 51,
-    "outlier_topic_minus1_share": 0.362,
+    "n_substantive_topics": 34,
+    "outlier_topic_minus1_share": 0.3406,
     "truncation_share": 0.003
   },
   "parameters": {
-    "include_patstat_abstracts": true,
-    "min_cluster_size": 12,
+    "include_patstat_abstracts": false,
+    "min_cluster_size": 15,
     "model_name": "graziasveva93/sbert-adapt-ub",
     "random_state": 42
   },
   "run_id": "STEP1-RUN04-PROD",
   "script": "step1_macro_landscape/scripts/run_04_epab_fulltext_and_bertopic.py",
-  "timestamp_utc": "2026-12-13T10:36:59.286055+00:00"
+  "timestamp_utc": "2026-12-13T11:08:53.776444+00:00"
 }

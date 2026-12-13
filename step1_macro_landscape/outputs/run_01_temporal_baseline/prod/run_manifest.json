@@ -9,7 +9,7 @@
   ],
   "env": "PROD",
   "metrics": {
-    "cohort_source": "/home/jovyan/lost+found/patent-analysis-humanoid-robotics/step0_sector_delimitation/outputs/frozen/prod/step0_master_families.csv",
+    "cohort_source": "cached_csv",
     "complete_window": "2000-2022",
     "patstat_family_cum_growth_pct": 174.17,
     "sector_families_complete": 2307,
@@ -29,5 +29,5 @@
   },
   "run_id": "STEP1-RUN01-PROD",
   "script": "step1_macro_landscape/scripts/run_01_temporal_dynamics_and_baseline.py",
-  "timestamp_utc": "2026-12-13T10:11:12.357567+00:00"
+  "timestamp_utc": "2026-12-13T11:07:46.026258+00:00"
 }
