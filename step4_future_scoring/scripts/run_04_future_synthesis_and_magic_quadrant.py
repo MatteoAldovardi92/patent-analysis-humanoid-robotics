@@ -137,8 +137,8 @@ def plot_magic_quadrant(mq_df: pd.DataFrame, mq_stats: dict, out_path: Path) -> 
             for _, r in grp.iterrows():
                 tag = " [Upstream]" if bool(r.get("is_tchibo_specialist", False)) else ""
                 x_v, y_v = float(r["future_score_primary"]), float(r["present_score_primary"])
-                dx, ha = (-8, "right") if x_v > (xmin + xmax) * 0.72 else (8, "left")
-                dy, va = (-6, "top") if y_v > (ymin + ymax) * 0.80 else (6, "bottom")
+                dx, ha = (-8, "right") if x_v > xmin + 0.72 * (xmax - xmin) else (8, "left")
+                dy, va = (-8, "top") if y_v > ymin + 0.75 * (ymax - ymin) else (6, "bottom")
                 ax_main.annotate(
                     f"{_short_mq_label(str(r['firm']), 22)}{tag}",
                     (x_v, y_v),
