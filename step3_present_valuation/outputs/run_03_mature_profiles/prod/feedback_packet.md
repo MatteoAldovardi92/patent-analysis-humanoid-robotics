@@ -1,6 +1,6 @@
 # Feedback Packet — `STEP3-RUN03-PROD`
 
-- **Date (UTC):** `2026-12-01 14:44 UTC`
+- **Date (UTC):** `2026-12-13 14:41 UTC`
 - **Environment:** `PROD`
 - **Script:** `step3_present_valuation/scripts/run_03_mature_22_indicators_and_polito_profiles.py`
 
@@ -9,13 +9,13 @@
 | Key | Value |
 | :--- | :--- |
 | `param.present_window` | `[2010, 2018]` |
-| `metric.claim_1_coverage_pct` | `0.34` |
+| `metric.claim_1_coverage_pct` | `0.31` |
 | `metric.claim_1_valid_families` | `3` |
-| `metric.commercial_blockbuster_patents` | `4` |
-| `metric.legal_fortress_patents` | `29` |
-| `metric.mature_patents_profiled` | `886` |
+| `metric.commercial_blockbuster_patents` | `9` |
+| `metric.legal_fortress_patents` | `30` |
+| `metric.mature_patents_profiled` | `957` |
 | `metric.median_claim_1_words` | `81.0` |
-| `metric.rd_pioneer_patents` | `96` |
+| `metric.rd_pioneer_patents` | `100` |
 
 ## 2. Generated Artifacts
 
@@ -30,46 +30,46 @@
 
 | docdb_family_id | primary_firm | priority_year | cpc4 | S_Tech | S_Legal | S_Econ | PoliTo_Composite | patent_archetype | claim_1_words |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 55401446 | MBL | 2014 | B25J | 96.58 | 60.14 | 94.33 | 83.68 | R&D Pioneer | 175.0 |
-| 43618099 | SOFTBANK / ALDEBARAN | 2010 | B25J | 88.16 | 55.39 | 96.09 | 79.88 | R&D Pioneer |  |
-| 59056072 | MBL | 2015 | B25J | 92.75 | 65.35 | 78.3 | 78.8 | R&D Pioneer | 81.0 |
-| 54698958 | ADVANCED TELECOMMUNICATION RESEARCH INSTITUTE INTERNATIONAL | 2014 | F15B | 85.34 | 64.99 | 84.65 | 78.33 | R&D Pioneer |  |
-| 51894269 | ENGINEERING FUTURE TECHNOLOGIES S L | 2013 | B25J | 85.18 | 64.99 | 84.8 | 78.32 | R&D Pioneer |  |
-| 43707816 | SOFTBANK / ALDEBARAN | 2010 | A63F | 84.84 | 57.52 | 90.89 | 77.75 | R&D Pioneer |  |
-| 51167815 | SOFTBANK / ALDEBARAN | 2014 | G05D | 83.16 | 56.99 | 90.09 | 76.75 | R&D Pioneer |  |
-| 46785533 | SOFTBANK / ALDEBARAN | 2012 | G10L | 87.07 | 56.19 | 86.8 | 76.69 | R&D Pioneer |  |
-| 55719526 | GOERTEK | 2015 | B25J | 82.85 | 64.99 | 80.46 | 76.1 | R&D Pioneer |  |
-| 51625212 | EKSO BIONICS | 2013 | A61H | 70.77 | 64.99 | 91.73 | 75.83 | Commercial Blockbuster |  |
-| 50628742 | SOFTBANK / ALDEBARAN | 2014 | G10L | 87.48 | 56.62 | 82.61 | 75.57 | R&D Pioneer |  |
-| 43829315 | 奥尔德巴伦机器人股份公司 | 2010 | B25J | 79.69 | 57.88 | 88.84 | 75.47 | R&D Pioneer |  |
-| 51022794 | SOFTBANK / ALDEBARAN | 2014 | B25J | 86.0 | 57.04 | 83.18 | 75.41 | R&D Pioneer |  |
-| 43739001 | UNIVERSITY / INDIVIDUAL | 2010 | B05B | 77.6 | 57.12 | 89.08 | 74.6 | R&D Pioneer |  |
-| 44359864 | SOFTBANK / ALDEBARAN | 2010 | B25J | 74.36 | 57.88 | 90.91 | 74.38 | R&D Pioneer |  |
+| 55401446 | MBL | 2014 | B25J | 96.45 | 59.84 | 94.16 | 83.48 | R&D Pioneer | 175.0 |
+| 43618099 | SOFTBANK / ALDEBARAN | 2010 | B25J | 88.04 | 55.01 | 96.1 | 79.72 | R&D Pioneer |  |
+| 59056072 | MBL | 2015 | B25J | 92.66 | 65.03 | 78.26 | 78.65 | R&D Pioneer | 81.0 |
+| 54698958 | ADVANCED TELECOMMUNICATION RESEARCH INSTITUTE INTERNATIONAL | 2014 | F15B | 85.22 | 64.62 | 84.98 | 78.27 | R&D Pioneer |  |
+| 51894269 | ENGINEERING FUTURE TECHNOLOGIES | 2013 | B25J | 85.18 | 64.62 | 84.98 | 78.26 | R&D Pioneer |  |
+| 43707816 | SOFTBANK / ALDEBARAN | 2010 | A63F | 84.68 | 57.02 | 91.14 | 77.61 | R&D Pioneer |  |
+| 46785533 | SOFTBANK / ALDEBARAN | 2012 | G10L | 86.92 | 55.8 | 86.88 | 76.53 | R&D Pioneer |  |
+| 51167815 | SOFTBANK / ALDEBARAN | 2014 | G05D | 82.87 | 56.53 | 90.11 | 76.5 | R&D Pioneer |  |
+| 55719526 | GOERTEK | 2015 | B25J | 82.62 | 64.62 | 80.88 | 76.04 | R&D Pioneer |  |
+| 51625212 | EKSO BIONICS | 2013 | A61H | 70.6 | 64.62 | 92.05 | 75.76 | Commercial Blockbuster |  |
+| 50628738 | SOFTBANK / ALDEBARAN | 2014 | B25J | 91.36 | 56.53 | 78.89 | 75.59 | R&D Pioneer |  |
+| 50628742 | SOFTBANK / ALDEBARAN | 2014 | G10L | 87.33 | 56.11 | 82.87 | 75.44 | R&D Pioneer |  |
+| 51022794 | SOFTBANK / ALDEBARAN | 2014 | B25J | 85.83 | 56.58 | 83.42 | 75.28 | R&D Pioneer |  |
+| 43829315 | SOFTBANK / ALDEBARAN | 2010 | B25J | 79.33 | 57.41 | 88.46 | 75.07 | R&D Pioneer |  |
+| 43739001 | UNIVERSITY / INDIVIDUAL | 2010 | B05B | 77.36 | 56.65 | 89.09 | 74.37 | R&D Pioneer |  |
 
 ### Top 20 Corporate Portfolios on Mature PoliTo Sub-Scores
 
 | firm | mature_families | S_Tech_mean | S_Legal_mean | S_Econ_mean | PoliTo_Composite_mean | fortress_share | pioneer_share |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| SOFTBANK / ALDEBARAN | 31 | 69.46 | 49.561 | 83.486 | 67.503 | 0.0 | 0.677 |
-| UBTECH ROBOTICS | 19 | 63.741 | 52.922 | 63.354 | 60.005 | 0.0 | 0.368 |
-| TOYOTA | 12 | 46.561 | 58.782 | 51.394 | 52.246 | 0.0 | 0.083 |
-| DISNEY | 11 | 67.665 | 62.926 | 58.063 | 62.885 | 0.0 | 0.182 |
-| UNION BROTHER MACHINERY | 10 | 63.517 | 55.906 | 71.702 | 63.708 | 0.0 | 0.2 |
-| CHENGDU VONXAN AUTOMATION SCIENCE TECHNOLOGY | 10 | 44.521 | 32.33 | 43.92 | 40.256 | 0.0 | 0.0 |
-| HONDA | 9 | 59.032 | 56.343 | 64.866 | 60.082 | 0.111 | 0.556 |
-| ADVANCED TELECOMMUNICATION RESEARCH INSTITUTE INTERNATIONAL | 6 | 59.067 | 52.453 | 60.002 | 57.175 | 0.0 | 0.333 |
-| KAWASAKI HEAVY INDUSTRIES | 6 | 47.213 | 50.89 | 58.117 | 52.073 | 0.0 | 0.167 |
-| SHANGHAI XPARTNER ROBOTICS | 6 | 46.36 | 34.77 | 55.805 | 45.643 | 0.0 | 0.0 |
-| SAMSUNG | 5 | 71.812 | 58.178 | 74.746 | 68.246 | 0.0 | 0.6 |
-| GOOGLE | 5 | 65.448 | 61.97 | 55.302 | 60.906 | 0.0 | 0.2 |
-| BEIJING GUANGNIAN WUXIAN SCIENCE TECHNOLOGY | 5 | 51.242 | 47.842 | 43.92 | 47.67 | 0.0 | 0.0 |
-| THK | 4 | 50.293 | 56.512 | 53.095 | 53.3 | 0.25 | 0.25 |
-| SHENZHEN XINGZHE ROBOT TECHNOLOGY | 4 | 46.872 | 51.81 | 43.92 | 47.535 | 0.25 | 0.0 |
-| KUNSHAN TAMI ROBOT | 4 | 49.742 | 36.49 | 43.92 | 43.382 | 0.0 | 0.0 |
-| SHANGHAI KAIWO ROBOT TECHNOLOGY | 4 | 37.382 | 33.83 | 43.92 | 38.38 | 0.0 | 0.0 |
-| SHENZHEN KUANG CHI HEZHONG TECHNOLOGY | 3 | 56.08 | 46.143 | 69.1 | 57.107 | 0.0 | 0.0 |
-| X DEVELOPMENT | 3 | 63.42 | 61.97 | 43.92 | 56.437 | 0.0 | 0.0 |
-| DOUBLE GIKEN | 3 | 42.547 | 61.97 | 62.75 | 55.753 | 0.0 | 0.0 |
+| SOFTBANK / ALDEBARAN | 31 | 69.351 | 49.1 | 83.557 | 67.336 | 0.0 | 0.677 |
+| UBTECH ROBOTICS | 20 | 63.69 | 52.574 | 63.163 | 59.808 | 0.0 | 0.35 |
+| TOYOTA | 20 | 45.424 | 58.574 | 48.121 | 50.706 | 0.0 | 0.05 |
+| HONDA | 17 | 59.111 | 57.515 | 62.918 | 59.848 | 0.059 | 0.353 |
+| SAMSUNG | 14 | 66.479 | 52.148 | 72.105 | 63.576 | 0.0 | 0.429 |
+| DISNEY | 12 | 66.529 | 60.821 | 57.407 | 61.585 | 0.0 | 0.167 |
+| UNION BROTHER MACHINERY | 10 | 62.953 | 55.606 | 71.341 | 63.3 | 0.0 | 0.1 |
+| CHENGDU VONXAN AUTOMATION SCIENCE TECHNOLOGY | 10 | 44.223 | 32.03 | 43.62 | 39.958 | 0.0 | 0.0 |
+| ADVANCED TELECOMMUNICATION RESEARCH INSTITUTE INTERNATIONAL | 6 | 58.773 | 52.13 | 59.902 | 56.935 | 0.0 | 0.333 |
+| KAWASAKI HEAVY INDUSTRIES | 6 | 46.882 | 50.56 | 57.973 | 51.803 | 0.0 | 0.167 |
+| SHANGHAI XPARTNER ROBOTICS | 6 | 45.812 | 34.47 | 55.475 | 45.252 | 0.0 | 0.0 |
+| GOOGLE | 5 | 65.168 | 61.67 | 55.048 | 60.628 | 0.0 | 0.2 |
+| HYUNDAI MOTOR | 5 | 50.036 | 57.542 | 53.04 | 53.54 | 0.0 | 0.0 |
+| BEIJING GUANGNIAN WUXIAN SCIENCE TECHNOLOGY | 5 | 50.822 | 47.542 | 43.62 | 47.328 | 0.0 | 0.0 |
+| SHENZHEN KUANG CHI HEZHONG TECHNOLOGY | 4 | 56.218 | 47.31 | 68.62 | 57.382 | 0.0 | 0.0 |
+| CHONGQING ZUBU TECHNOLOGY | 4 | 52.332 | 59.17 | 47.58 | 53.028 | 0.0 | 0.0 |
+| THK | 4 | 49.512 | 56.175 | 52.865 | 52.85 | 0.25 | 0.25 |
+| SHENZHEN XINGZHE ROBOT TECHNOLOGY | 4 | 46.59 | 51.51 | 43.62 | 47.24 | 0.25 | 0.0 |
+| KUNSHAN TAMI ROBOT | 4 | 49.485 | 36.19 | 43.62 | 43.1 | 0.0 | 0.0 |
+| SHANGHAI KAIWO ROBOT TECHNOLOGY | 4 | 37.04 | 33.53 | 43.62 | 38.062 | 0.0 | 0.0 |
 
 ## 4. Decision Checklist Before Next Run
 
