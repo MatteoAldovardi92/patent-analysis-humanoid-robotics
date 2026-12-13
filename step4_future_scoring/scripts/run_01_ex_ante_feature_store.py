@@ -62,7 +62,7 @@ from src.common.tip_helpers import (
     sa_primitives,
 )
 from src.step1.macro_metrics import fetch_epab_cohort_corpus
-from src.step2.competitive_metrics import harmonize_name
+from src.step2.competitive_metrics import filter_corporate_owners, harmonize_name
 from src.step3.valuation_metrics import (
     compute_bias_corrected_herfindahl_diversity,
     compute_legal_claim_indicators,
@@ -512,9 +512,7 @@ def main() -> int:
         )
     subfield_df = pd.DataFrame(sub_rows).sort_values(["growth_ratio", "families_future_window"], ascending=[False, False]).reset_index(drop=True)
 
-    comp_owners = owners_df[owners_df["psn_sector"].fillna("").astype(str).str.upper().str.contains("COMPANY")].copy()
-    comp_owners["firm"] = comp_owners["psn_name"].map(lambda n: harmonize_name(n, method=name_method, groups_map=groups_map))
-    comp_harm_df = comp_owners[["docdb_family_id", "firm"]].drop_duplicates()
+    comp_harm_df = filter_corporate_owners(owners_df, method=name_method, groups_map=groups_map)
 
     ex_ante_path = out_dir / "ex_ante_patent_features_t0.csv"
     targets_path = out_dir / "historical_ex_post_targets.csv"

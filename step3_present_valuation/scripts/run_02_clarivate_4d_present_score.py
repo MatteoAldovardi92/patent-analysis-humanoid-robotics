@@ -55,7 +55,7 @@ from src.common.io_helpers import (
     write_step_feedback_packet,
 )
 from src.common.tip_helpers import connect_patstat, patstat_models, query_in_chunks, resolve_sector_cohort, sa_primitives
-from src.step2.competitive_metrics import harmonize_name
+from src.step2.competitive_metrics import filter_corporate_owners
 from src.step3.valuation_metrics import (
     combine_scores,
     compute_national_family_metrics,
@@ -350,10 +350,8 @@ def main() -> int:
         app_cit_df.to_csv(app_cit_cache, index=False)
         tls231_df.to_csv(tls231_cache, index=False)
 
-    # Harmonize corporate owners & select `TOP` panel (`>= min_fams`)
-    comp_owners = owners_df[owners_df["psn_sector"].fillna("").astype(str).str.upper().str.contains("COMPANY")].copy()
-    comp_owners["firm"] = comp_owners["psn_name"].map(lambda n: harmonize_name(n, method=name_method, groups_map=groups_map))
-    fam_firm = comp_owners[["docdb_family_id", "firm"]].drop_duplicates()
+    # Harmonize corporate owners (`COMPANY` + deterministic `unknown` rescue) & select `TOP` panel (`>= min_fams`)
+    fam_firm = filter_corporate_owners(owners_df, method=name_method, groups_map=groups_map)
 
     firm_counts = fam_firm.groupby("firm")["docdb_family_id"].nunique().sort_values(ascending=False)
     top_firms = firm_counts[firm_counts >= min_fams].head(max_firms).index.tolist()

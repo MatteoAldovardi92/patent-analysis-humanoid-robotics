@@ -30,6 +30,8 @@ from src.step2.competitive_metrics import (
     compute_epsg3035_distance_decay,
     deduplicate_tls215_categories,
     extract_npl_years_and_lags,
+    filter_corporate_owners,
+    harmonize_name,
     infer_unknown_applicant_type,
     locate_modal_inventor_regions,
     precision_recall_f1,
@@ -241,6 +243,12 @@ class TestSteps1To5Pipeline(unittest.TestCase):
         tmap = dict(zip(clean_mock["applicant"], clean_mock["type"]))
         self.assertEqual(tmap["FIGURE AI"], "firm")
         self.assertEqual(tmap["ZHEJIANG LAB"], "government / non-profit")
+        corp_only = filter_corporate_owners(
+            raw_mock.rename(columns={"unit_id": "docdb_family_id"}), method="cleanco", groups_map=gmap
+        )
+        self.assertEqual(corp_only["firm"].tolist(), ["FIGURE AI"])
+        real_gmap = load_groups_map()
+        self.assertEqual(harmonize_name("奥尔德巴伦机器人股份公司", method="cleanco", groups_map=real_gmap), "SOFTBANK / ALDEBARAN")
 
         prf = precision_recall_f1([1, 1, 2], ["A", "A", "A"])
         self.assertAlmostEqual(float(prf["precision"]), 1.0 / 3.0, places=3)

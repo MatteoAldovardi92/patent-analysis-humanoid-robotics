@@ -181,6 +181,39 @@ def infer_unknown_applicant_type(
     return "unknown"
 
 
+def filter_corporate_owners(
+    owners_df: pd.DataFrame,
+    *,
+    method: str = "cleanco",
+    groups_map: dict[str, str] | None = None,
+) -> pd.DataFrame:
+    """Filter corporate (`firm`) family owners using PATSTAT `psn_sector` + deterministic `unknown` rescue.
+
+    Ensures 100% firm-universe consistency across Step 2, Step 3 (`Runs 01-03`), and Step 4 (`Run 01`)
+    so newly formed startups with blank PATSTAT `psn_sector` (e.g., `FIGURE AI`, `LIMX DYNAMICS`)
+    are retained alongside `COMPANY` records while universities and public labs remain excluded.
+    Returns deduplicated `(docdb_family_id, firm)` rows.
+    """
+    if owners_df.empty:
+        return pd.DataFrame(columns=["docdb_family_id", "firm"])
+    df = owners_df[["docdb_family_id", "psn_name", "psn_sector"]].copy()
+    unique_psn = df["psn_name"].dropna().unique()
+    name_map = {n: harmonize_name(n, method=method, groups_map=groups_map) for n in unique_psn}
+    df["firm"] = df["psn_name"].map(name_map).fillna("UNKNOWN")
+    df["type"] = df["psn_sector"].map(applicant_type)
+    unk_mask = df["type"] == "unknown"
+    if unk_mask.any():
+        df.loc[unk_mask, "type"] = [
+            infer_unknown_applicant_type(psn, app, groups_map=groups_map)
+            for psn, app in zip(df.loc[unk_mask, "psn_name"], df.loc[unk_mask, "firm"])
+        ]
+    type_prio = {"firm": 5, "university": 4, "government / non-profit": 3, "hospital": 2, "individual": 1, "unknown": 0}
+    df["_tprio"] = df["type"].map(type_prio).fillna(0)
+    best_type = df.sort_values("_tprio", ascending=False).drop_duplicates("firm").set_index("firm")["type"]
+    df["type"] = df["firm"].map(best_type)
+    return df.loc[df["type"] == "firm", ["docdb_family_id", "firm"]].drop_duplicates().reset_index(drop=True)
+
+
 def prepare_applicants(
     raw_df: pd.DataFrame,
     *,

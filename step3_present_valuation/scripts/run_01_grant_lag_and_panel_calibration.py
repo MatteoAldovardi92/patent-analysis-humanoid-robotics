@@ -47,7 +47,7 @@ from src.common.io_helpers import (
     write_step_feedback_packet,
 )
 from src.common.tip_helpers import connect_patstat, patstat_models, query_in_chunks, resolve_sector_cohort, sa_primitives
-from src.step2.competitive_metrics import harmonize_name
+from src.step2.competitive_metrics import filter_corporate_owners
 from src.step3.valuation_metrics import (
     compute_grant_lag_and_completeness_curve,
     evaluate_panel_gates,
@@ -183,10 +183,8 @@ def main() -> int:
         fams_df, ep_df, last_citation_year=last_cit_yr
     )
 
-    # Filter corporate assignees (`COMPANY`) and apply verified `GROUPS` (`T40 [cell 11]`)
-    comp_owners = owners_df[owners_df["psn_sector"].fillna("").astype(str).str.upper().str.contains("COMPANY")].copy()
-    comp_owners["firm"] = comp_owners["psn_name"].map(lambda n: harmonize_name(n, method=method, groups_map=groups_map))
-    fam_firm_all = comp_owners[["docdb_family_id", "firm"]].drop_duplicates()
+    # Filter corporate assignees (`COMPANY` + deterministic `unknown` rescue) and apply verified `GROUPS` (`T40 [cell 11]`)
+    fam_firm_all = filter_corporate_owners(owners_df, method=method, groups_map=groups_map)
 
     gate_df, top_firms, watch_df = evaluate_panel_gates(
         fam_firm_all,

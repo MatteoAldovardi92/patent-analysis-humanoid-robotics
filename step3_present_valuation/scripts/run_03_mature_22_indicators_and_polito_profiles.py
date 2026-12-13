@@ -64,7 +64,7 @@ from src.common.tip_helpers import (
     sa_primitives,
 )
 from src.step1.macro_metrics import fetch_epab_cohort_corpus
-from src.step2.competitive_metrics import harmonize_name
+from src.step2.competitive_metrics import filter_corporate_owners, harmonize_name
 from src.step3.valuation_metrics import (
     compute_bias_corrected_herfindahl_diversity,
     compute_legal_claim_indicators,
@@ -412,12 +412,11 @@ def main() -> int:
     seminal_df = patent_scored_df.sort_values("PoliTo_Composite", ascending=False).head(50).copy()
 
     # Attach primary corporate owner label to seminal patents & aggregate firm-level PoliTo profiles
-    comp_owners = owners_df[owners_df["psn_sector"].fillna("").astype(str).str.upper().str.contains("COMPANY")].copy()
-    comp_owners["firm"] = comp_owners["psn_name"].map(lambda n: harmonize_name(n, method=name_method, groups_map=groups_map))
+    comp_owners = filter_corporate_owners(owners_df, method=name_method, groups_map=groups_map)
     primary_firm = comp_owners.groupby("docdb_family_id")["firm"].first()
     seminal_df.insert(1, "primary_firm", seminal_df["docdb_family_id"].map(primary_firm).fillna("UNIVERSITY / INDIVIDUAL"))
 
-    ff_comp = comp_owners[["docdb_family_id", "firm"]].drop_duplicates().merge(patent_scored_df, on="docdb_family_id", how="inner")
+    ff_comp = comp_owners.merge(patent_scored_df, on="docdb_family_id", how="inner")
     firm_profiles_df = (
         ff_comp.groupby("firm", as_index=False)
         .agg(
