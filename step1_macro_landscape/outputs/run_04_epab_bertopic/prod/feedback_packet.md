@@ -1,6 +1,6 @@
 # Feedback Packet — `STEP1-RUN04-PROD`
 
-- **Date (UTC):** `2026-12-13 10:32 UTC`
+- **Date (UTC):** `2026-12-13 10:36 UTC`
 - **Environment:** `PROD`
 - **Script:** `step1_macro_landscape/scripts/run_04_epab_fulltext_and_bertopic.py`
 
@@ -8,7 +8,7 @@
 
 | Key | Value |
 | :--- | :--- |
-| `param.include_patstat_abstracts` | `False` |
+| `param.include_patstat_abstracts` | `True` |
 | `param.min_cluster_size` | `12` |
 | `param.model_name` | `graziasveva93/sbert-adapt-ub` |
 | `param.random_state` | `42` |

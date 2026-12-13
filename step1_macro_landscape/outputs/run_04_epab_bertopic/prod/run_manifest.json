@@ -20,12 +20,12 @@
     "truncation_share": 0.003
   },
   "parameters": {
-    "include_patstat_abstracts": false,
+    "include_patstat_abstracts": true,
     "min_cluster_size": 12,
     "model_name": "graziasveva93/sbert-adapt-ub",
     "random_state": 42
   },
   "run_id": "STEP1-RUN04-PROD",
   "script": "step1_macro_landscape/scripts/run_04_epab_fulltext_and_bertopic.py",
-  "timestamp_utc": "2026-12-13T10:32:17.021377+00:00"
+  "timestamp_utc": "2026-12-13T10:36:59.286055+00:00"
 }
