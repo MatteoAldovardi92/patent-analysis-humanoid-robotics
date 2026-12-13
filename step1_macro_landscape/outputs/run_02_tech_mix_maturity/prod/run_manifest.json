@@ -10,12 +10,12 @@
   ],
   "env": "PROD",
   "metrics": {
-    "distinct_cpc4_subclasses": 129,
-    "emerging_cpc4_subclasses": "G06T, G06V",
-    "hot_cpc4_subclasses": "B25J, G05D, Y02P",
-    "sector_relative_recency_R": 0.7317,
+    "distinct_cpc4_subclasses": 133,
+    "emerging_cpc4_subclasses": "G06T, G06V, G09B",
+    "hot_cpc4_subclasses": "B25J, G05D, G06F, Y02P",
+    "sector_relative_recency_R": 0.7222,
     "top_cpc4": "B25J",
-    "top_cpc4_share_pct": 58.283
+    "top_cpc4_share_pct": 56.206
   },
   "parameters": {
     "cpc_zip": "/tmp/CPCTitleList202608.zip",
@@ -25,5 +25,5 @@
   },
   "run_id": "STEP1-RUN02-PROD",
   "script": "step1_macro_landscape/scripts/run_02_technology_mix_and_maturity.py",
-  "timestamp_utc": "2026-11-30T08:33:19.470604+00:00"
+  "timestamp_utc": "2026-12-13T10:12:51.642991+00:00"
 }

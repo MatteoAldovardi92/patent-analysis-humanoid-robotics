@@ -7,15 +7,15 @@
   ],
   "env": "PROD",
   "metrics": {
-    "applicant_borrowed_located_share": 0.2353,
-    "applicant_raw_located_share": 0.2353,
-    "applicant_rescued_appln_rows": 439,
-    "applicant_total_families": 3791,
-    "inventor_borrowed_located_share": 0.2221,
-    "inventor_raw_located_share": 0.2221,
-    "inventor_rescued_appln_rows": 556,
-    "inventor_total_families": 3791,
-    "ip5_combined_appln_share_pct": 77.59
+    "applicant_borrowed_located_share": 0.2534,
+    "applicant_raw_located_share": 0.2534,
+    "applicant_rescued_appln_rows": 530,
+    "applicant_total_families": 4025,
+    "inventor_borrowed_located_share": 0.2398,
+    "inventor_raw_located_share": 0.2398,
+    "inventor_rescued_appln_rows": 651,
+    "inventor_total_families": 4025,
+    "ip5_combined_appln_share_pct": 78.11
   },
   "parameters": {
     "ip5_offices": [
@@ -29,5 +29,5 @@
   },
   "run_id": "STEP1-RUN03-PROD",
   "script": "step1_macro_landscape/scripts/run_03_geography_markets_vs_origin.py",
-  "timestamp_utc": "2026-11-30T08:33:33.913056+00:00"
+  "timestamp_utc": "2026-12-13T10:13:13.580850+00:00"
 }

@@ -1,6 +1,6 @@
 # Feedback Packet — `STEP1-RUN03-PROD`
 
-- **Date (UTC):** `2026-11-30 08:33 UTC`
+- **Date (UTC):** `2026-12-13 10:13 UTC`
 - **Environment:** `PROD`
 - **Script:** `step1_macro_landscape/scripts/run_03_geography_markets_vs_origin.py`
 
@@ -10,15 +10,15 @@
 | :--- | :--- |
 | `param.ip5_offices` | `['CN', 'EP', 'JP', 'KR', 'US']` |
 | `param.last_complete_year` | `2022` |
-| `metric.applicant_borrowed_located_share` | `0.2353` |
-| `metric.applicant_raw_located_share` | `0.2353` |
-| `metric.applicant_rescued_appln_rows` | `439` |
-| `metric.applicant_total_families` | `3791` |
-| `metric.inventor_borrowed_located_share` | `0.2221` |
-| `metric.inventor_raw_located_share` | `0.2221` |
-| `metric.inventor_rescued_appln_rows` | `556` |
-| `metric.inventor_total_families` | `3791` |
-| `metric.ip5_combined_appln_share_pct` | `77.59` |
+| `metric.applicant_borrowed_located_share` | `0.2534` |
+| `metric.applicant_raw_located_share` | `0.2534` |
+| `metric.applicant_rescued_appln_rows` | `530` |
+| `metric.applicant_total_families` | `4025` |
+| `metric.inventor_borrowed_located_share` | `0.2398` |
+| `metric.inventor_raw_located_share` | `0.2398` |
+| `metric.inventor_rescued_appln_rows` | `651` |
+| `metric.inventor_total_families` | `4025` |
+| `metric.ip5_combined_appln_share_pct` | `78.11` |
 
 ## 2. Generated Artifacts
 
@@ -33,52 +33,52 @@
 
 | office_bucket | applications | appln_share_pct | families_overlapping |
 | :--- | :--- | :--- | :--- |
-| CN | 1379 | 40.12 | 1367 |
-| Other | 498 | 14.49 | 227 |
-| JP | 459 | 13.35 | 455 |
-| US | 399 | 11.61 | 371 |
-| WO | 272 | 7.91 | 283 |
-| KR | 263 | 7.65 | 258 |
-| EP | 167 | 4.86 | 163 |
+| CN | 1465 | 37.08 | 1450 |
+| JP | 575 | 14.55 | 558 |
+| Other | 538 | 13.62 | 254 |
+| US | 500 | 12.66 | 464 |
+| WO | 327 | 8.28 | 335 |
+| KR | 323 | 8.18 | 309 |
+| EP | 223 | 5.64 | 198 |
 
 ### Top 15 Countries: Applicant HQ vs. Inventor Origin (Raw vs. DOCDB Borrowed)
 
 | ctry | applicant_raw_share_pct | applicant_borrowed_share_pct | inventor_raw_share_pct | inventor_borrowed_share_pct | inventor_borrowing_delta_pp |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| CN | 20.65 | 20.65 | 21.71 | 21.71 | 0.0 |
-| KR | 23.09 | 23.09 | 20.99 | 20.99 | 0.0 |
-| JP | 16.16 | 16.16 | 16.14 | 16.14 | 0.0 |
-| US | 14.55 | 14.55 | 15.41 | 15.41 | 0.0 |
-| FR | 7.18 | 7.18 | 6.73 | 6.73 | 0.0 |
-| PL | 2.11 | 2.11 | 2.36 | 2.36 | 0.0 |
-| IT | 2.22 | 2.22 | 2.23 | 2.23 | 0.0 |
-| TW | 1.83 | 1.83 | 1.77 | 1.77 | 0.0 |
-| GB | 1.59 | 1.59 | 1.77 | 1.77 | 0.0 |
-| RU | 1.41 | 1.41 | 1.65 | 1.65 | 0.0 |
-| DE | 1.54 | 1.54 | 1.55 | 1.55 | 0.0 |
-| AU | 0.7 | 0.7 | 0.76 | 0.76 | 0.0 |
-| MX | 0.56 | 0.56 | 0.59 | 0.59 | 0.0 |
-| TR | 0.56 | 0.56 | 0.59 | 0.59 | 0.0 |
-| ES | 0.7 | 0.7 | 0.57 | 0.57 | 0.0 |
+| CN | 20.56 | 20.56 | 21.57 | 21.57 | 0.0 |
+| KR | 23.51 | 23.51 | 21.46 | 21.46 | 0.0 |
+| JP | 19.6 | 19.6 | 19.54 | 19.54 | 0.0 |
+| US | 13.85 | 13.85 | 14.63 | 14.63 | 0.0 |
+| FR | 6.18 | 6.18 | 5.82 | 5.82 | 0.0 |
+| PL | 1.82 | 1.82 | 2.03 | 2.03 | 0.0 |
+| IT | 1.91 | 1.91 | 1.91 | 1.91 | 0.0 |
+| GB | 1.61 | 1.61 | 1.74 | 1.74 | 0.0 |
+| TW | 1.58 | 1.58 | 1.52 | 1.52 | 0.0 |
+| RU | 1.21 | 1.21 | 1.42 | 1.42 | 0.0 |
+| DE | 1.32 | 1.32 | 1.33 | 1.33 | 0.0 |
+| AU | 0.61 | 0.61 | 0.66 | 0.66 | 0.0 |
+| TR | 0.48 | 0.48 | 0.51 | 0.51 | 0.0 |
+| MX | 0.48 | 0.48 | 0.51 | 0.51 | 0.0 |
+| ES | 0.61 | 0.61 | 0.49 | 0.49 | 0.0 |
 
 ### Missing `person_ctry_code` Audit by Office (`T10 [cell 64]`)
 
 | appln_auth | role | person_rows | missing_ctry_pct |
 | :--- | :--- | :--- | :--- |
-| CN | inventor | 12195 | 98.65 |
-| CN | applicant | 3120 | 97.66 |
-| US | inventor | 1732 | 0.0 |
-| JP | inventor | 1165 | 100.0 |
-| WO | inventor | 1127 | 2.57 |
-| US | applicant | 1005 | 1.0 |
-| KR | inventor | 724 | 35.36 |
-| WO | applicant | 656 | 1.52 |
-| EP | inventor | 571 | 0.0 |
-| JP | applicant | 478 | 100.0 |
-| KR | applicant | 290 | 1.38 |
-| DE | inventor | 262 | 0.0 |
-| EP | applicant | 214 | 0.0 |
-| AU | inventor | 188 | 100.0 |
+| CN | inventor | 12690 | 98.5 |
+| CN | applicant | 3234 | 97.46 |
+| US | inventor | 2108 | 0.0 |
+| JP | inventor | 1389 | 100.0 |
+| WO | inventor | 1361 | 2.2 |
+| US | applicant | 1230 | 0.81 |
+| KR | inventor | 844 | 33.53 |
+| WO | applicant | 829 | 1.33 |
+| EP | inventor | 761 | 0.0 |
+| JP | applicant | 589 | 100.0 |
+| DE | inventor | 355 | 0.0 |
+| KR | applicant | 332 | 1.81 |
+| EP | applicant | 283 | 0.0 |
+| AU | inventor | 191 | 100.0 |
 
 ## 4. Decision Checklist Before Next Run
 

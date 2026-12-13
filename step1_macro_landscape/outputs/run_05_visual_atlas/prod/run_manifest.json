@@ -10,12 +10,12 @@
   ],
   "env": "PROD",
   "metrics": {
-    "countries_in_world_table": 46,
-    "ep_supranational_share_pct": 4.86,
-    "umap_documents_mapped": 3767,
+    "countries_in_world_table": 49,
+    "ep_supranational_share_pct": 5.64,
+    "umap_documents_mapped": 4025,
     "umap_projection_method": "UMAP, cosine",
     "used_world_choropleth_polygons": true,
-    "wo_supranational_share_pct": 7.91
+    "wo_supranational_share_pct": 8.28
   },
   "parameters": {
     "last_complete_year": 2022,
@@ -24,5 +24,5 @@
   },
   "run_id": "STEP1-RUN05-PROD",
   "script": "step1_macro_landscape/scripts/run_05_maps_and_visual_atlas.py",
-  "timestamp_utc": "2026-11-30T08:44:44.434185+00:00"
+  "timestamp_utc": "2026-12-13T10:22:38.253204+00:00"
 }
