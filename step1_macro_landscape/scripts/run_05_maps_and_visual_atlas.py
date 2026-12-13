@@ -252,13 +252,13 @@ def plot_temporal_stacked_panels(
     """Plot 3-panel T02 / Lecture 12 100% stacked temporal trajectories (CPC4, IP5, Origin Countries)."""
     from matplotlib.ticker import MaxNLocator
 
-    fig, axes = plt.subplots(1, 3, figsize=(17, 4.8))
+    fig, axes = plt.subplots(1, 3, figsize=(16.5, 5.6))
     cmap = plt.get_cmap("tab10")
 
     specs = [
         (cpc_piv, "A. CPC4 Subclass Mix Over Time (100% Stacked)"),
         (ip5_piv, "B. Target Filing Offices Over Time (IP5 + WO)"),
-        (orig_piv, "C. Located Inventor Origin Over Time (100% Stacked)"),
+        (orig_piv, "C. Located Inventor Origin (22.2% Located; Small-n Spikes)"),
     ]
     for ax, (piv, title) in zip(axes, specs):
         if piv.empty:
@@ -284,18 +284,8 @@ def plot_temporal_stacked_panels(
         ax.set_xlabel("Year")
         ax.set_ylabel("Annual Share (%)")
         ax.set_title(title, fontsize=10, fontweight="bold")
-        if title.startswith("C."):
-            ax.text(
-                0.02,
-                0.04,
-                "22.2% located families; single-year spikes reflect small-n counts",
-                transform=ax.transAxes,
-                fontsize=7.2,
-                color="#37474F",
-                bbox={"boxstyle": "round,pad=0.25", "facecolor": "white", "edgecolor": "#CFD8DC", "alpha": 0.88},
-            )
         ax.grid(axis="y", alpha=0.25)
-        ax.legend(loc="upper left", bbox_to_anchor=(0.0, -0.18), ncol=4, frameon=False, fontsize=7.8)
+        ax.legend(loc="upper left", bbox_to_anchor=(0.0, -0.15), ncol=4, frameon=False, fontsize=8.2)
 
     fig.suptitle("Humanoid Robotics — Longitudinal Technology & Geographic Mix", fontsize=12, fontweight="bold", y=1.02)
     fig.tight_layout()
@@ -334,7 +324,7 @@ def plot_umap_density_and_clusters(
     """Plot 2-panel 2D Semantic Density Heatmap (KDE) & Labeled BERTopic Clusters (Lecture 12)."""
     from scipy.stats import gaussian_kde
 
-    fig, axes = plt.subplots(1, 2, figsize=(16.2, 5.8), gridspec_kw={"wspace": 0.28})
+    fig, axes = plt.subplots(1, 2, figsize=(15.6, 6.3))
     x = coords_df["x"].values
     y = coords_df["y"].values
 
@@ -396,8 +386,8 @@ def plot_umap_density_and_clusters(
     ax1.grid(alpha=0.2)
     ax1.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), frameon=False, fontsize=7.8, markerscale=2.0)
 
-    fig.suptitle("Humanoid Robotics — 2D Semantic Patent Landscape & White-Space Heatmap", fontsize=12.5, fontweight="bold", y=1.01)
-    fig.tight_layout(w_pad=3.2)
+    fig.suptitle("Humanoid Robotics — 2D Semantic Patent Landscape & White-Space Heatmap", fontsize=12.5, fontweight="bold", y=0.97)
+    fig.subplots_adjust(left=0.05, right=0.83, top=0.89, bottom=0.10, wspace=0.18)
     return save_matplotlib_figure(fig, out_path)
 
 
