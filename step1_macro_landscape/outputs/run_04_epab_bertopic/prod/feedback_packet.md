@@ -1,6 +1,6 @@
 # Feedback Packet — `STEP1-RUN04-PROD`
 
-- **Date (UTC):** `2026-12-13 10:21 UTC`
+- **Date (UTC):** `2026-12-13 10:32 UTC`
 - **Environment:** `PROD`
 - **Script:** `step1_macro_landscape/scripts/run_04_epab_fulltext_and_bertopic.py`
 
@@ -8,18 +8,18 @@
 
 | Key | Value |
 | :--- | :--- |
-| `param.include_patstat_abstracts` | `True` |
-| `param.min_cluster_size` | `15` |
+| `param.include_patstat_abstracts` | `False` |
+| `param.min_cluster_size` | `12` |
 | `param.model_name` | `graziasveva93/sbert-adapt-ub` |
 | `param.random_state` | `42` |
 | `metric.embedding_dim` | `384` |
 | `metric.ep_documents_with_claims_cached` | `201` |
 | `metric.max_seq_length` | `512` |
 | `metric.median_tokens` | `234.0` |
-| `metric.min_cluster_size_used` | `15` |
+| `metric.min_cluster_size_used` | `12` |
 | `metric.n_documents_encoded` | `4025` |
-| `metric.n_substantive_topics` | `34` |
-| `metric.outlier_topic_minus1_share` | `0.3406` |
+| `metric.n_substantive_topics` | `51` |
+| `metric.outlier_topic_minus1_share` | `0.362` |
 | `metric.truncation_share` | `0.003` |
 
 ## 2. Generated Artifacts
@@ -37,48 +37,48 @@
 
 | Topic | Count | Name |
 | :--- | :--- | :--- |
-| -1 | 1371 | -1_joint_arm_control_structure |
-| 0 | 314 | 0_finger_hand_fingers_thumb |
-| 1 | 240 | 1_control_joint_motion_according |
-| 2 | 207 | 2_leg_joint_wheel_driving |
-| 3 | 184 | 3_user_interaction_voice_emotion |
-| 4 | 183 | 4_walking_leg_foot_legs |
-| 5 | 183 | 5_data_action_motion_model |
-| 6 | 136 | 6_control_moment_according_center |
-| 7 | 128 | 7_foot_bone_ankle_toe |
-| 8 | 96 | 8_image_camera_head_information |
-| 9 | 75 | 9_head_eyeball_mouth_eye |
-| 10 | 68 | 10_walking_control_leg_walking control |
-| 11 | 62 | 11_hydraulic_valve_oil_cylinder |
-| 12 | 60 | 12_battery_charging_storage battery_mounting |
-| 13 | 59 | 13_delivery_meal_picking_food |
-| 14 | 58 | 14_motor_output_speed_shaft |
-| 15 | 54 | 15_arm_shoulder_shoulder joint_joint |
-| 16 | 50 | 16_hip_hip joint_joint_assembly |
-| 17 | 49 | 17_gait_walking_pattern_leg |
-| 18 | 41 | 18_motor_gear_screw_speed |
+| -1 | 1457 | -1_control_joint_arm_structure |
+| 0 | 315 | 0_finger_hand_fingers_thumb |
+| 1 | 247 | 1_control_joint_motion_arm |
+| 2 | 182 | 2_data_action_model_motion |
+| 3 | 170 | 3_walking_leg_foot_legs |
+| 4 | 122 | 4_motor_output_shaft_gear |
+| 5 | 74 | 5_head_eyeball_mouth_eye |
+| 6 | 73 | 6_image_camera_human body_target |
+| 7 | 72 | 7_walking_control_leg_walking control |
+| 8 | 61 | 8_leg_joint_hip_connecting |
+| 9 | 61 | 9_motor_output_rotor_shaft |
+| 10 | 60 | 10_arm_shoulder_shoulder joint_mechanical arm |
+| 11 | 56 | 11_hip_hip joint_joint_assembly |
+| 12 | 53 | 12_gait_walking_pattern_walking pattern |
+| 13 | 52 | 13_battery_charging_storage battery_mounting |
+| 14 | 47 | 14_hydraulic_valve_oil_cylinder |
+| 15 | 45 | 15_delivery_meal_picking_food |
+| 16 | 45 | 16_bone_metatarsal_toe_tarsal |
+| 17 | 39 | 17_teaching_playing_dance_piano |
+| 18 | 38 | 18_gait_model_zmp_position |
 
 ### Topic Maturity Matrix ($R$ vs. $\log_{10} N$)
 
 | topic | cumulative_n_frac | log10_volume | relative_recency_R | recency_ratio_vs_sector | quadrant | Topic | Name | Count |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| 0 | 220.0 | 2.3424 | 0.6279 | 0.9631 | 3. Mature Sectors | 0 | 0_finger_hand_fingers_thumb | 314 |
-| 4 | 173.0 | 2.238 | 0.5019 | 0.7699 | 3. Mature Sectors | 4 | 4_walking_leg_foot_legs | 183 |
-| 2 | 138.0 | 2.1399 | 0.6156 | 0.9443 | 3. Mature Sectors | 2 | 2_leg_joint_wheel_driving | 207 |
-| 6 | 109.0 | 2.0374 | 0.6717 | 1.0304 | 1. Current Hot Topics | 6 | 6_control_moment_according_center | 136 |
-| 1 | 103.0 | 2.0128 | 0.7294 | 1.1189 | 1. Current Hot Topics | 1 | 1_control_joint_motion_according | 240 |
-| 3 | 103.0 | 2.0128 | 0.7463 | 1.1448 | 1. Current Hot Topics | 3 | 3_user_interaction_voice_emotion | 184 |
-| 7 | 79.0 | 1.8976 | 0.7105 | 1.0899 | 1. Current Hot Topics | 7 | 7_foot_bone_ankle_toe | 128 |
-| 10 | 66.0 | 1.8195 | 0.4447 | 0.6821 | 3. Mature Sectors | 10 | 10_walking_control_leg_walking control | 68 |
-| 8 | 47.0 | 1.6721 | 0.7382 | 1.1323 | 1. Current Hot Topics | 8 | 8_image_camera_head_information | 96 |
-| 17 | 43.0 | 1.6335 | 0.5774 | 0.8856 | 3. Mature Sectors | 17 | 17_gait_walking_pattern_leg | 49 |
-| 9 | 42.0 | 1.6232 | 0.7257 | 1.1131 | 1. Current Hot Topics | 9 | 9_head_eyeball_mouth_eye | 75 |
-| 5 | 40.0 | 1.6021 | 0.7098 | 1.0888 | 1. Current Hot Topics | 5 | 5_data_action_motion_model | 183 |
-| 12 | 38.0 | 1.5798 | 0.4634 | 0.7108 | 3. Mature Sectors | 12 | 12_battery_charging_storage battery_mounting | 60 |
-| 11 | 36.0 | 1.5563 | 0.7645 | 1.1727 | 1. Current Hot Topics | 11 | 11_hydraulic_valve_oil_cylinder | 62 |
-| 13 | 35.0 | 1.5441 | 0.7466 | 1.1452 | 1. Current Hot Topics | 13 | 13_delivery_meal_picking_food | 59 |
+| 0 | 220.0 | 2.3424 | 0.6279 | 0.9609 | 3. Mature Sectors | 0 | 0_finger_hand_fingers_thumb | 315 |
+| 3 | 161.0 | 2.2068 | 0.4939 | 0.7559 | 3. Mature Sectors | 3 | 3_walking_leg_foot_legs | 170 |
+| 1 | 108.0 | 2.0334 | 0.7275 | 1.1133 | 1. Current Hot Topics | 1 | 1_control_joint_motion_arm | 247 |
+| 7 | 70.0 | 1.8451 | 0.4484 | 0.6863 | 3. Mature Sectors | 7 | 7_walking_control_leg_walking control | 72 |
+| 12 | 47.0 | 1.6721 | 0.555 | 0.8494 | 3. Mature Sectors | 12 | 12_gait_walking_pattern_walking pattern | 53 |
+| 4 | 42.0 | 1.6232 | 0.6977 | 1.0678 | 1. Current Hot Topics | 4 | 4_motor_output_shaft_gear | 122 |
+| 5 | 41.0 | 1.6128 | 0.7232 | 1.1068 | 1. Current Hot Topics | 5 | 5_head_eyeball_mouth_eye | 74 |
+| 2 | 41.0 | 1.6128 | 0.6935 | 1.0614 | 1. Current Hot Topics | 2 | 2_data_action_model_motion | 182 |
+| 8 | 40.0 | 1.6021 | 0.6228 | 0.9532 | 3. Mature Sectors | 8 | 8_leg_joint_hip_connecting | 61 |
+| 16 | 38.0 | 1.5798 | 0.7323 | 1.1206 | 1. Current Hot Topics | 16 | 16_bone_metatarsal_toe_tarsal | 45 |
+| 6 | 37.0 | 1.5682 | 0.7192 | 1.1006 | 1. Current Hot Topics | 6 | 6_image_camera_human body_target | 73 |
+| 18 | 34.0 | 1.5315 | 0.6061 | 0.9276 | 3. Mature Sectors | 18 | 18_gait_model_zmp_position | 38 |
+| 13 | 32.0 | 1.5051 | 0.4579 | 0.7007 | 3. Mature Sectors | 13 | 13_battery_charging_storage battery_mounting | 52 |
+| 9 | 32.0 | 1.5051 | 0.7092 | 1.0854 | 1. Current Hot Topics | 9 | 9_motor_output_rotor_shaft | 61 |
+| 20 | 32.0 | 1.5051 | 0.6114 | 0.9357 | 3. Mature Sectors | 20 | 20_zmp_control_track_target | 35 |
 
-_Showing first 15 of 34 rows (see CSV for full table)._
+_Showing first 15 of 50 rows (see CSV for full table)._
 
 ## 4. Decision Checklist Before Next Run
 
