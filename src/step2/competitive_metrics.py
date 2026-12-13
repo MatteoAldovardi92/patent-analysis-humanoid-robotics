@@ -32,6 +32,23 @@ _DOTTED_LEGAL_RE = re.compile(
     flags=re.IGNORECASE,
 )
 
+# Deterministic CJK legal-form & missing `psn_sector` inference patterns (V2 hygiene upgrade)
+_CJK_RE = re.compile(r"[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]")
+_CJK_LEGAL_SUFFIX_RE = re.compile(
+    r"(?:集团股份有限公司|股份有限公司|有限责任公司|集团有限公司|有限公司|株式会社|有限会社|合同会社|주식회사|유한회사)+"
+)
+_CORP_LEGAL_FORM_RE = re.compile(
+    r"\b(?:INC|INCORPORATED|CORP|CORPORATION|LTD|LIMITED|LLC|LP|PLC|GMBH|AG|KG|MBH|SE|"
+    r"SAS|SPA|SRL|BV|NV|AB|OY|OYJ|KK|KABUSHIKI|KAISHA|LTDA|PTY|AKTIENGESELLSCHAFT|GESELLSCHAFT|COMPANY)\b|"
+    r"\bCO\.?\s*$",
+    flags=re.IGNORECASE,
+)
+_UNIV_NAME_RE = re.compile(r"\b(?:UNIVERSITY|UNIV|POLYTECHNIC|COLLEGE)\b|大学|学院", flags=re.IGNORECASE)
+_GOV_LAB_NAME_RE = re.compile(
+    r"\b(?:ACADEMY OF SCIENCES|NATIONAL LAB|LABORATORY|LAB)\b|科学院|实验室",
+    flags=re.IGNORECASE,
+)
+
 # Robotics-specific CPC subgroup prefixes preserved intact before 2-digit fallback (`T11 [cell 52]`)
 ROBOTICS_SUBFIELD_PREFIXES: tuple[str, ...] = (
     "B62D57/032",
@@ -61,8 +78,14 @@ ROBOTICS_SUBFIELD_PREFIXES: tuple[str, ...] = (
 
 
 def clean_with_dictionary(name: Any) -> str:
-    """Legal-form dictionary cleaner from `T11 [cell 7]`."""
-    words = re.sub(r"[^A-Z0-9 ]", " ", str(name or "").upper()).split()
+    """Legal-form dictionary cleaner from `T11 [cell 7]` with CJK legal-suffix preservation."""
+    raw = str(name or "").strip().upper()
+    if _CJK_RE.search(raw):
+        cleaned_cjk = _CJK_LEGAL_SUFFIX_RE.sub(" ", raw)
+        cleaned_cjk = re.sub(r"[^\w ]", " ", cleaned_cjk).replace("_", " ")
+        words = cleaned_cjk.split()
+    else:
+        words = re.sub(r"[^A-Z0-9 ]", " ", raw).split()
     while words and words[-1] in LEGAL_FORMS:
         words.pop()
     while words and words[0] in LEGAL_FORMS:
@@ -129,6 +152,35 @@ def applicant_type(psn_sector: Any) -> str:
     return "unknown"
 
 
+def infer_unknown_applicant_type(
+    raw_psn_name: Any,
+    consolidated_applicant: str,
+    *,
+    groups_map: dict[str, str] | None = None,
+) -> str:
+    """Deterministically infer institutional type when PATSTAT `psn_sector` is blank/unknown.
+
+    Priority:
+      1. Verified corporate group in `config/groups_map.yaml` -> `firm`
+      2. Explicit university keyword -> `university`
+      3. Explicit corporate legal suffix (Latin or CJK) -> `firm`
+      4. Explicit public lab / academy keyword -> `government / non-profit`
+      5. Otherwise remain `unknown`
+    """
+    if groups_map and consolidated_applicant in groups_map:
+        return "firm"
+    raw = str(raw_psn_name or "").strip()
+    if not raw:
+        return "unknown"
+    if _UNIV_NAME_RE.search(raw):
+        return "university"
+    if _CORP_LEGAL_FORM_RE.search(raw) or _DOTTED_LEGAL_RE.search(raw) or _CJK_LEGAL_SUFFIX_RE.search(raw):
+        return "firm"
+    if _GOV_LAB_NAME_RE.search(raw):
+        return "government / non-profit"
+    return "unknown"
+
+
 def prepare_applicants(
     raw_df: pd.DataFrame,
     *,
@@ -148,6 +200,12 @@ def prepare_applicants(
     name_map = {n: harmonize_name(n, method=method, groups_map=groups_map) for n in unique_psn}
     df["applicant"] = df["psn_name"].map(name_map).fillna("UNKNOWN")
     df["type"] = df["psn_sector"].map(applicant_type)
+    unk_mask = df["type"] == "unknown"
+    if unk_mask.any():
+        df.loc[unk_mask, "type"] = [
+            infer_unknown_applicant_type(psn, app, groups_map=groups_map)
+            for psn, app in zip(df.loc[unk_mask, "psn_name"], df.loc[unk_mask, "applicant"])
+        ]
     df["ctry"] = df["ctry"].fillna("").astype(str).str.strip().replace("", np.nan)
 
     # Audit every applicant group merging >= 2 distinct `psn_name` strings (`T40 [cell 11]` check)

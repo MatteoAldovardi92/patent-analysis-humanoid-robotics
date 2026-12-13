@@ -188,7 +188,7 @@ def main() -> int:
         tables=tables,
         decision_questions=[
             "Inspect `top_200_assignees_for_groups_review.csv` for split corporate parents/subsidiaries or Chinese/English aliases.",
-            "Add verified parent -> regex rules to `config/groups_map.yaml` and re-run `make step2-run01-cache ENV=PROD` to audit merges.",
+            "Add verified parent -> regex rules to `config/groups_map.yaml` and re-run `make step2-run01 ENV=PROD CACHE=1` to audit merges.",
             "Once `merged_subsidiary_variants_audit.csv` has zero false-positive merges, launch Step 2 Run 02 (`make step2-run02 ENV=PROD`).",
         ],
         report_filename=f"run_01_{env_label.lower()}_report.md",

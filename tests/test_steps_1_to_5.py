@@ -30,8 +30,10 @@ from src.step2.competitive_metrics import (
     compute_epsg3035_distance_decay,
     deduplicate_tls215_categories,
     extract_npl_years_and_lags,
+    infer_unknown_applicant_type,
     locate_modal_inventor_regions,
     precision_recall_f1,
+    prepare_applicants,
     resolve_inventors_with_docdb_borrowing,
     run_jth_localisation_suite,
     six_measures,
@@ -218,6 +220,27 @@ class TestSteps1To5Pipeline(unittest.TestCase):
     def test_step2_harmonization_concentration_citations_and_jth(self) -> None:
         self.assertEqual(clean_with_dictionary("KABUSHIKI KAISHA TOSHIBA"), "TOSHIBA")
         self.assertEqual(clean_with_cleanco("FIAT S.p.A."), "FIAT")
+        # CJK legal-suffix preservation
+        self.assertEqual(clean_with_dictionary("优必选科技股份有限公司"), "优必选科技")
+        self.assertEqual(clean_with_dictionary("本田技研工业株式会社"), "本田技研工业")
+        # Deterministic unknown psn_sector fallback
+        gmap = {"FIGURE AI": r"\bFIGURE AI\b", "LIMX DYNAMICS (ZHUJI POWER)": r"\bZHUJI POWER\b|\bLIMX DYNAMICS\b"}
+        self.assertEqual(infer_unknown_applicant_type("FIGURE AI INC.", "FIGURE AI", groups_map=gmap), "firm")
+        self.assertEqual(infer_unknown_applicant_type("ZHUJI POWER", "LIMX DYNAMICS (ZHUJI POWER)", groups_map=gmap), "firm")
+        self.assertEqual(infer_unknown_applicant_type("RENXING ROBOT SHANGHAI CO., LTD.", "RENXING ROBOT SHANGHAI"), "firm")
+        self.assertEqual(infer_unknown_applicant_type("ZHEJIANG LAB", "ZHEJIANG LAB"), "government / non-profit")
+        self.assertEqual(infer_unknown_applicant_type("SOME UNKNOWN PERSON", "SOME UNKNOWN PERSON"), "unknown")
+
+        raw_mock = pd.DataFrame(
+            [
+                {"unit_id": 1, "year": 2024, "psn_name": "FIGURE AI INC.", "psn_sector": "", "ctry": "US", "psn_id": 1},
+                {"unit_id": 2, "year": 2024, "psn_name": "ZHEJIANG LAB", "psn_sector": "", "ctry": "CN", "psn_id": 2},
+            ]
+        )
+        clean_mock, _ = prepare_applicants(raw_mock, method="cleanco", groups_map=gmap)
+        tmap = dict(zip(clean_mock["applicant"], clean_mock["type"]))
+        self.assertEqual(tmap["FIGURE AI"], "firm")
+        self.assertEqual(tmap["ZHEJIANG LAB"], "government / non-profit")
 
         prf = precision_recall_f1([1, 1, 2], ["A", "A", "A"])
         self.assertAlmostEqual(float(prf["precision"]), 1.0 / 3.0, places=3)
