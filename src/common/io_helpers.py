@@ -137,7 +137,7 @@ def write_step_feedback_packet(
     )
 
 
-def save_matplotlib_figure(fig: Any, path: Path, dpi: int = 180) -> str:
+def save_matplotlib_figure(fig: Any, path: Path, dpi: int = 300) -> str:
     """Save a matplotlib figure cleanly and close it, returning path relative to PROJECT_ROOT."""
     import matplotlib.pyplot as plt
 

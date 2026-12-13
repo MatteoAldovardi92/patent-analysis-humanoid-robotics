@@ -384,10 +384,10 @@ def plot_umap_density_and_clusters(
     ax1.set_xlabel("Dimension 1")
     ax1.set_ylabel("Dimension 2")
     ax1.grid(alpha=0.2)
-    ax1.legend(loc="upper left", bbox_to_anchor=(1.01, 1.0), frameon=False, fontsize=7.8, markerscale=2.0)
+    ax1.legend(loc="upper left", bbox_to_anchor=(1.02, 1.0), frameon=False, fontsize=9.5, labelspacing=0.55, markerscale=2.2)
 
     fig.suptitle("Humanoid Robotics — 2D Semantic Patent Landscape & White-Space Heatmap", fontsize=12.5, fontweight="bold", y=0.97)
-    fig.subplots_adjust(left=0.05, right=0.83, top=0.89, bottom=0.10, wspace=0.18)
+    fig.subplots_adjust(left=0.05, right=0.81, top=0.89, bottom=0.10, wspace=0.18)
     return save_matplotlib_figure(fig, out_path)
 
 
