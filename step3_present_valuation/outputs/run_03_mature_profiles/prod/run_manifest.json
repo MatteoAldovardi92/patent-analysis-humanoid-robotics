@@ -23,5 +23,5 @@
   },
   "run_id": "STEP3-RUN03-PROD",
   "script": "step3_present_valuation/scripts/run_03_mature_22_indicators_and_polito_profiles.py",
-  "timestamp_utc": "2026-12-13T14:41:02.875037+00:00"
+  "timestamp_utc": "2026-12-13T15:16:03.614627+00:00"
 }

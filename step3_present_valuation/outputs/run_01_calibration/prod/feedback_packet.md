@@ -1,6 +1,6 @@
 # Feedback Packet — `STEP3-RUN01-PROD`
 
-- **Date (UTC):** `2026-12-13 14:38 UTC`
+- **Date (UTC):** `2026-12-13 15:15 UTC`
 - **Environment:** `PROD`
 - **Script:** `step3_present_valuation/scripts/run_01_grant_lag_and_panel_calibration.py`
 
@@ -14,7 +14,7 @@
 | `param.suggested_empirical_window` | `[2010, 2018]` |
 | `metric.scored_corporate_panel_firms` | `8` |
 | `metric.total_families_in_configured_window` | `957` |
-| `metric.young_startup_watchlist_firms` | `16` |
+| `metric.young_startup_watchlist_firms` | `42` |
 
 ## 2. Generated Artifacts
 
@@ -74,22 +74,26 @@
 
 | firm | first_sector_year | families_present_window | families_future_window |
 | :--- | :--- | :--- | :--- |
-| FOURIER INTELLIGENCE | 2023 | 0 | 75 |
+| FOURIER INTELLIGENCE | 2023 | 0 | 91 |
+| LIMX DYNAMICS (ZHUJI POWER) | 2023 | 0 | 58 |
 | GUANGZHOU LIGONG INDUSTRIAL | 2024 | 0 | 55 |
-| NANJING TETRA ELECTRONIC TECHNOLOGY | 2024 | 0 | 14 |
+| FIGURE AI | 2023 | 0 | 51 |
+| RENXING ROBOT SHANGHAI | 2025 | 0 | 27 |
+| JINGSHI TECHNOLOGY SHANGHAI | 2024 | 0 | 16 |
 | LEJU ROBOTICS | 2020 | 0 | 14 |
+| JIANGSU YUNMU ZHIZAO TECHNOLOGY | 2023 | 0 | 14 |
+| NANJING TETRA ELECTRONIC TECHNOLOGY | 2024 | 0 | 14 |
+| SONGYAN POWER BEIJING TECHNOLOGY | 2024 | 0 | 13 |
+| BEIJING RENXING ROBOT INNOVATION CENTER | 2024 | 0 | 11 |
+| SHENZHEN ZHONGQING ROBOT TECHNOLOGY | 2025 | 0 | 10 |
+| XIAOMI ROBOTICS | 2022 | 0 | 10 |
 | XPENG ROBOTICS | 2024 | 0 | 9 |
-| SHENZHEN SANKATEC TECHNOLOGY | 2024 | 0 | 8 |
-| APPTRONIK | 2021 | 0 | 7 |
-| NANJING BIO INSPIRED INTELLIGENT TECHNOLOGY | 2025 | 0 | 7 |
-| ABB SCHWEIZ | 2021 | 0 | 6 |
-| QINGDAO CHOHO INDUSTRIAL | 2024 | 0 | 5 |
-| SHENZHEN EVERWIN PRECISION TECHNOLOGY | 2025 | 0 | 5 |
-| BEIJING ZHONGLIAN GUOCHENG TECHNOLOGY | 2024 | 0 | 5 |
-| BEIJING INSPIRE ROBOTS TECHNOLOGY | 2018 | 1 | 5 |
-| RENZULLI EDUTAINMENT | 2023 | 0 | 5 |
-| WANDERCRAFT | 2020 | 0 | 5 |
-| TENCENT TECHNOLOGY SHENZHEN | 2020 | 0 | 5 |
+| BEIJING DONGYI ARTIFICIAL INTELLIGENCE TECHNOLOGY | 2025 | 0 | 9 |
+| SHANGHAI QINGYUN ROBOT | 2021 | 0 | 9 |
+| SHANGHAI XINFU TECHNOLOGY | 2025 | 0 | 9 |
+| QITENG ROBOT | 2024 | 0 | 8 |
+| JIUGUANG INTELLIGENT BEIJING TECHNOLOGY | 2024 | 0 | 8 |
+| AGIBOT (ZHIYUAN ROBOTICS) | 2023 | 0 | 8 |
 
 ## 4. Decision Checklist Before Next Run
 
