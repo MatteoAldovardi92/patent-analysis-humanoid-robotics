@@ -290,7 +290,7 @@ def combine_scores(
         return (100.0 * (t.divide(denom) * w).sum(axis=1)).round(2)
     if method == "rrf":
         c = int(rrf_c) if rrf_c is not None else len(t)
-        pos = t.rank(ascending=False, method="min")  # 1 = best on each indicator
+        pos = t.rank(ascending=False, method="average")  # 1 = best; average prevents zero-tie rank inflation
         return (100.0 * (w * (c + 1.0) / (c + pos)).sum(axis=1)).round(2)
     raise ValueError(f"Aggregation method must be 'mean' or 'rrf', got {method!r}")
 

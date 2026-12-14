@@ -121,7 +121,7 @@ step4:
   future_window: [2020, 2025]
   future_prior_window: [2015, 2019]
   econometric_mature_window: [2005, 2019]
-  min_recent_families: 5             # Minimum recent families gate for company-level Future Score
+  min_recent_families: 8             # Raised 5 -> 8 (aligns w/ Step 3, reduces small-sample variance; Agibot stays in, 5-7 move to Watchlist)
   recomb_burn_in_year: 2005          # Historical burn-in cutoff for Novelty in Recombination (NR)
   future_weights:
     novelty_recomb: 0.25

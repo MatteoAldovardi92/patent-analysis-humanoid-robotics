@@ -124,7 +124,8 @@ def fetch_cpc_neighbor_transfer_cohort(
         cf.priority_year,
         cf.first_publn_year,
         COUNT(DISTINCT IF(a.appln_filing_year <= cf.priority_year + 1, a.appln_id, NULL)) AS early_family_size_t0,
-        MAX(IF(TRIM(a.appln_auth) = 'WO' AND STARTS_WITH(TRIM(a.appln_kind), 'W'), 1, 0)) AS is_pct
+        MAX(IF(TRIM(a.appln_auth) = 'WO' AND STARTS_WITH(TRIM(a.appln_kind), 'W'), 1, 0)) AS is_pct,
+        MAX(IF(TRIM(a.appln_auth) = 'EP', 1, 0)) AS has_ep_app
       FROM cand_fams AS cf
       JOIN tls201_appln AS a
         ON a.docdb_family_id = cf.docdb_family_id
@@ -159,6 +160,7 @@ def fetch_cpc_neighbor_transfer_cohort(
       COALESCE(fc.cpc4, 'B25J') AS cpc4,
       GREATEST(fa.early_family_size_t0, 1) AS early_family_size_t0,
       fa.is_pct,
+      fa.has_ep_app,
       COALESCE(fi.n_inventors, 1) AS n_inventors,
       COALESCE(fc.n_cpc4, 1) AS n_cpc4
     FROM fam_apps AS fa
@@ -246,8 +248,9 @@ def fetch_cpc_neighbor_transfer_cohort(
     tr_df = tr_df.merge(back_df, on="docdb_family_id", how="left")
     tr_df["n_backward_pat_cites"] = tr_df["n_backward_pat_cites"].fillna(0).astype(int)
     tr_df["n_npl_cites"] = tr_df["n_npl_cites"].fillna(0).astype(int)
-    tr_df["has_xy_search"] = tr_df["has_xy_search"].fillna(0).astype(int)
-    tr_df["no_xy_vulnerability"] = 1 - tr_df["has_xy_search"]
+    ep_mask = tr_df["has_ep_app"] == 1
+    tr_df["has_xy_search"] = np.where(ep_mask, tr_df["has_xy_search"].fillna(0.0), np.nan)
+    tr_df["no_xy_vulnerability"] = np.where(ep_mask, 1.0 - tr_df["has_xy_search"], np.nan)
     tr_df["originality"] = tr_df["docdb_family_id"].map(orig_s).fillna(0.0)
 
     fwd_s = forward_citations_with_completeness(tr_df, fcit_df, w=horizon_years, last_year=last_citation_year)

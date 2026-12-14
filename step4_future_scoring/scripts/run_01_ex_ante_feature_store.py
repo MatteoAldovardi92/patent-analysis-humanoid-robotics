@@ -235,8 +235,10 @@ def main() -> int:
         base_fams["first_publn_year"] = base_fams["docdb_family_id"].map(fam_pub)
         early_sz = apps_df[apps_df["is_early_t0"] == 1].groupby("docdb_family_id")["appln_id"].nunique()
         pct_flag = apps_df.groupby("docdb_family_id")["is_pct_row"].max()
+        ep_flag = (apps_df["appln_auth"].fillna("").str.strip() == "EP").groupby(apps_df["docdb_family_id"]).max().astype(int)
         base_fams["early_family_size_t0"] = base_fams["docdb_family_id"].map(early_sz).fillna(1).astype(int)
         base_fams["is_pct"] = base_fams["docdb_family_id"].map(pct_flag).fillna(0).astype(int)
+        base_fams["has_ep_app"] = base_fams["docdb_family_id"].map(ep_flag).fillna(0).astype(int)
         base_fams = base_fams[base_fams["priority_year"].between(year_min, year_max)].reset_index(drop=True)
         valid_fams = base_fams["docdb_family_id"].astype(int).tolist()
 
@@ -440,8 +442,18 @@ def main() -> int:
         patent_df["n_npl_cites"] = patent_df["docdb_family_id"].map(npl_cnt_s).fillna(0).astype(int)
         patent_df["originality"] = patent_df["docdb_family_id"].map(orig_s).fillna(0.0)
         patent_df["novel_recomb"] = patent_df["docdb_family_id"].map(novel_s).fillna(0).astype(int)
-        patent_df["has_xy_search"] = patent_df["docdb_family_id"].map(xy_s).fillna(0).astype(int)
-        patent_df["no_xy_vulnerability"] = 1 - patent_df["has_xy_search"]
+        # Mask non-EP families to NaN so missing EP search reports are neutral rather than falsely coded as 0.0
+        ep_mask = patent_df["has_ep_app"] == 1
+        patent_df["has_xy_search"] = np.where(
+            ep_mask,
+            patent_df["docdb_family_id"].map(xy_s).fillna(0.0),
+            np.nan,
+        )
+        patent_df["no_xy_vulnerability"] = np.where(
+            ep_mask,
+            1.0 - patent_df["has_xy_search"],
+            np.nan,
+        )
 
         if not claims_ind_df.empty:
             patent_df = patent_df.merge(claims_ind_df.drop_duplicates("docdb_family_id"), on="docdb_family_id", how="left")
@@ -479,7 +491,10 @@ def main() -> int:
     patent_df["n_co_applicants"] = patent_df["docdb_family_id"].map(co_app_s).fillna(1).astype(int)
 
     # Enforce strict Zero-Leakage validation on exported t0 feature table!
-    t0_cols = ["docdb_family_id", "priority_year", "cpc4", "has_xy_search"] + EX_ANTE_FEATURE_COLUMNS
+    meta_cols = ["docdb_family_id", "priority_year", "cpc4"]
+    if "has_ep_app" in patent_df.columns:
+        meta_cols.append("has_ep_app")
+    t0_cols = meta_cols + ["has_xy_search"] + EX_ANTE_FEATURE_COLUMNS
     ex_ante_out_df = patent_df[t0_cols].copy()
     assert_zero_leakage(ex_ante_out_df, EX_ANTE_FEATURE_COLUMNS)
 

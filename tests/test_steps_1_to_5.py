@@ -54,6 +54,7 @@ from src.step3.valuation_metrics import (
 )
 from src.step4.future_scoring import (
     FORBIDDEN_EX_POST_COLUMNS,
+    aggregate_patent_predictions_to_firms,
     assert_zero_leakage,
     build_magic_quadrant_table,
     compute_company_future_scorecard,
@@ -512,6 +513,67 @@ class TestSteps1To5Pipeline(unittest.TestCase):
         mq_df, _ = build_magic_quadrant_table(pres_df, future_scores)
         q_map = dict(zip(mq_df["firm"], mq_df["quadrant"]))
         self.assertEqual(q_map["STARTUP_VIS"], "Emerging Visionaries (Startup Watchlist)")
+
+    def test_step4_rrf_average_ties_and_non_ep_xy_masking(self) -> None:
+        # 1. Family A RRF: 1 leader + 4 tied zeros -> tied zeros must get average rank 3.5 (not min rank 2.0)
+        tied_tbl = pd.DataFrame({"dim_a": [1.0, 0.0, 0.0, 0.0, 0.0]}, index=["LEAD", "Z1", "Z2", "Z3", "Z4"])
+        rrf_s = combine_scores(tied_tbl, {"dim_a": 1.0}, method="rrf")
+        # c = 5: rank 1 -> 100.0; average rank 3.5 -> 100 * 6 / 8.5 = 70.59 (min rank 2 would inflate to 85.71)
+        self.assertAlmostEqual(float(rrf_s["LEAD"]), 100.0, places=2)
+        self.assertAlmostEqual(float(rrf_s["Z1"]), round(100.0 * 6.0 / 8.5, 2), places=2)
+
+        # 2. Family B RRF: tied zero top_decile_share must also use average rank
+        pred_df = pd.DataFrame(
+            {
+                "docdb_family_id": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+                "pred_breakthrough_prob": [0.95, 0.90, 0.10, 0.10, 0.10, 0.10, 0.10, 0.10, 0.10, 0.10],
+            }
+        )
+        ff_df = pd.DataFrame(
+            {
+                "docdb_family_id": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+                "firm": ["TOP_FIRM", "TOP_FIRM", "Z1", "Z1", "Z2", "Z2", "Z3", "Z3", "Z4", "Z4"],
+            }
+        )
+        firm_pred, _ = aggregate_patent_predictions_to_firms(pred_df, ff_df, min_recent_families=2)
+        score_map = dict(zip(firm_pred["firm"], firm_pred["score_top_decile_share"]))
+        self.assertAlmostEqual(score_map["TOP_FIRM"], 100.0, places=2)
+        self.assertAlmostEqual(score_map["Z1"], round(100.0 * 6.0 / 8.5, 2), places=2)
+
+        # 3. Non-EP firms (has_xy_search=NaN, claim_1_breadth_inv=NaN) must be exact 1.0 neutral on legal quality
+        pat_ex_ante = pd.DataFrame(
+            {
+                "docdb_family_id": [101, 102, 103],
+                "priority_year": [2023, 2023, 2023],
+                "cpc4": ["B25J", "B25J", "B25J"],
+                "novel_recomb": [1, 0, 0],
+                "originality": [0.5, 0.5, 0.0],
+                "n_npl_cites": [1, 1, 0],
+                "claim_1_breadth_inv": [1.2, 0.8, np.nan],
+                "has_xy_search": [0.0, 1.0, np.nan],
+                "semantic_novelty_t0": [0.5, 0.5, 0.5],
+            }
+        )
+        ff_legal = pd.DataFrame({"docdb_family_id": [101, 102, 103], "firm": ["EP_CLEAN", "EP_RISKY", "CN_ONLY"]})
+        sc_df, _ = compute_company_future_scorecard(
+            pat_ex_ante,
+            ff_legal,
+            future_window=(2020, 2025),
+            prior_window=(2015, 2019),
+            hot_subfields=["B25J"],
+            future_weights={
+                "novelty_recomb": 0.25,
+                "originality_top10": 0.20,
+                "science_closeness": 0.15,
+                "hot_subfield_growth": 0.25,
+                "claim1_breadth_and_legal": 0.15,
+            },
+            min_recent_families=1,
+        )
+        legal_map = dict(zip(sc_df["firm"], sc_df["claim1_breadth_and_legal"]))
+        self.assertAlmostEqual(legal_map["CN_ONLY"], 1.0, places=3)
+        self.assertGreater(legal_map["EP_CLEAN"], legal_map["CN_ONLY"])
+        self.assertLess(legal_map["EP_RISKY"], legal_map["CN_ONLY"])
 
     def test_step5_lifecycle_targets_and_e3value_reciprocity(self) -> None:
         diag = diagnose_lifecycle_phase(hh_firm=0.018, entrant_family_share_recent=42.0, sector_recency_r=0.71)

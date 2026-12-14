@@ -376,7 +376,7 @@ def compute_company_future_scorecard(
     hot_subfields: Sequence[str],
     future_weights: dict[str, float],
     econometric_feature_weights: dict[str, float] | None = None,
-    min_recent_families: int = 5,
+    min_recent_families: int = 8,
     method: str = "rrf",
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Build Lecture 29's *ex ante* Econometric & Rule-Based Company Future Scorecard + Startup Watchlist.
@@ -446,9 +446,10 @@ def compute_company_future_scorecard(
         sc["hot_subfield_growth"] = ((r_h + 1.0) / (p_h + 1.0)).round(3)
 
         breadth_ratio = _ratio_to_mean(agg["claim1_breadth_mean"])
-        xy_s = agg["xy_search_share"].fillna(agg["xy_search_share"].mean() if agg["xy_search_share"].notna().any() else 0.0)
-        xy_mean = float(xy_s.mean())
-        few_xy_inv = (xy_mean / xy_s.clip(lower=0.05)) if xy_mean > 0 else pd.Series(1.0, index=agg.index)
+        # Keep non-EP NaNs intact until after inversion so missing EP search reports stay exact 1.0 neutral
+        xy_obs = agg["xy_search_share"]
+        xy_mean = float(xy_obs.mean()) if xy_obs.notna().any() else 0.0
+        few_xy_inv = (xy_mean / xy_obs.clip(lower=0.05)) if xy_mean > 0 else pd.Series(1.0, index=agg.index)
         sc["claim1_breadth_and_legal"] = (0.5 * breadth_ratio + 0.5 * _ratio_to_mean(few_xy_inv)).round(3)
 
         sc["future_rule_mean"] = combine_scores(sc, future_weights, method="mean")
@@ -772,7 +773,7 @@ def aggregate_patent_predictions_to_firms(
     predict_scored_df: pd.DataFrame,
     fam_firm_all_df: pd.DataFrame,
     *,
-    min_recent_families: int = 5,
+    min_recent_families: int = 8,
     primary_operator: str = "top_decile_share",
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Aggregate patent breakthrough probabilities $\\hat{p}_i$ to firms across all 4 Lecture 29 operators:
@@ -825,7 +826,7 @@ def aggregate_patent_predictions_to_firms(
     # Convert each operator into a comparable [0, 100] RRF-scaled score (`100 = rank 1`)
     c = len(agg)
     for op_name, col in op_col_map.items():
-        pos = agg[col].rank(ascending=False, method="min")
+        pos = agg[col].rank(ascending=False, method="average")
         agg[f"score_{op_name}"] = (100.0 * (c + 1.0) / (c + pos)).round(2)
 
     agg["future_score_predictive_primary"] = agg[f"score_{primary_operator if primary_operator in op_col_map else 'top_decile_share'}"]
