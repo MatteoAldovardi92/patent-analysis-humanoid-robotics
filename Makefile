@@ -14,7 +14,7 @@ GOLD_CSV ?= step0_sector_delimitation/outputs/run_02_gold_labels/validation_samp
 	step3-run01 step3-run02 step3-run03 \
 	step4-run01 step4-run02 step4-run03 step4-run04 \
 	step5-run01 step5-run02 step5-run03 \
-	commit-step0 commit-step1 commit-step2 commit-step3 commit-step4 commit-step5 commit-all
+	commit-step0 commit-step1 commit-step2 commit-step3 commit-step4 commit-step5 commit-all split-figures
 
 help:
 	@echo "Available targets:"
@@ -25,6 +25,7 @@ help:
 	@echo "  make cpc-search Q=\"...\"           Search official CPC descriptions"
 	@echo "  make audit-cpc YAML=<path>        Audit YAML file against CPCTitleList zip (STRICT=1 optional)"
 	@echo "  make test                         Run unit tests"
+	@echo "  make split-figures                Split multi-panel Step 1-5 PNGs into standalone panels (local)"
 	@echo ""
 	@echo "  --- Step 0: Sector Delimitation (DONE: 3,801 families frozen) ---"
 	@echo "  make step0-run00                  Step 0 Run 00: Verify Query v1.2 CPC classes from CPC_ZIP"
@@ -210,3 +211,7 @@ commit-step5:
 
 commit-all:
 	bash scripts/commit_results.sh all "$(MSG)"
+
+# Split multi-panel Step 1-5 PNG figures into standalone single-panel PNGs (local, no TIP needed)
+split-figures:
+	$(PYTHON) scripts/split_figures.py $(if $(OUT_DIR),--out-dir "$(OUT_DIR)",)

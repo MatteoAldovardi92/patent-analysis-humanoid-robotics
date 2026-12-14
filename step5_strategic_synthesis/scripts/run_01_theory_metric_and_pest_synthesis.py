@@ -102,6 +102,7 @@ def harvest_upstream_metrics(env: str) -> dict[str, Any]:
         "best_ml_test_pr_auc": m4_3.get("best_test_pr_auc"),
         "best_ml_pr_auc_lift": m4_3.get("best_pr_auc_lift_vs_random"),
         "future_paradigm_concordance_r": m4_4.get("concordance_spearman_r"),
+        "scored_on_both_axes": m4_4.get("scored_on_both_axes"),
         "vision_execution_spearman_r": m4_4.get("vision_execution_spearman_r"),
     }
 

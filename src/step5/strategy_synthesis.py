@@ -155,7 +155,8 @@ def build_empirical_theory_synthesis_table(step_metrics: dict[str, Any]) -> pd.D
         {
             "theoretical_framework": "March (1991) Ambidexterity & Post-M&A Integration Paradox 2x2 (L18, L31)",
             "observed_empirical_signal": (
-                f"Present-Future Spearman r_s={_fmt('vision_execution_spearman_r')}; "
+                f"Present-Future Spearman r_s="
+                f"{_fmt('vision_execution_spearman_r') if step_metrics.get('vision_execution_spearman_r') is not None else ('N/A (n=' + str(step_metrics.get('scored_on_both_axes', 2)) + ' dual-axis: generational discontinuity)' if step_metrics.get('future_paradigm_concordance_r') is not None else 'PENDING_EXECUTION')}; "
                 f"Mean-vs-RRF r_s={_fmt('mean_vs_rrf_spearman_r')}; "
                 f"Econometric-vs-ML Future r_s={_fmt('future_paradigm_concordance_r')}"
             ),
