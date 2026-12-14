@@ -21,10 +21,10 @@
     "mean_vs_rrf_spearman_r": 0.9524,
     "blocking_families": 178,
     "median_claim_1_words": 81.0,
-    "boutique_startups_watchlist": 161,
-    "best_ml_test_pr_auc": 0.3645,
-    "best_ml_pr_auc_lift": 1.765,
-    "future_paradigm_concordance_r": 0.0689,
+    "boutique_startups_watchlist": 182,
+    "best_ml_test_pr_auc": 0.3555,
+    "best_ml_pr_auc_lift": 1.721,
+    "future_paradigm_concordance_r": 0.4808,
     "vision_execution_spearman_r": null
   },
   "phase_diagnosis": {

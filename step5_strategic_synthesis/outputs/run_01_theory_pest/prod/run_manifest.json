@@ -14,5 +14,5 @@
   },
   "run_id": "STEP5-RUN01-PROD",
   "script": "step5_strategic_synthesis/scripts/run_01_theory_metric_and_pest_synthesis.py",
-  "timestamp_utc": "2026-12-13T15:58:24.020343+00:00"
+  "timestamp_utc": "2026-12-14T10:20:04.497744+00:00"
 }

@@ -15,5 +15,5 @@
   },
   "run_id": "STEP5-RUN03-PROD",
   "script": "step5_strategic_synthesis/scripts/run_03_compile_report_and_deck_scaffold.py",
-  "timestamp_utc": "2026-12-13T15:58:41.110070+00:00"
+  "timestamp_utc": "2026-12-14T10:20:22.012668+00:00"
 }
