@@ -205,13 +205,14 @@ def plot_magic_quadrant(mq_df: pd.DataFrame, mq_stats: dict, out_path: Path) -> 
         # Pair left-half (0..4) with right-half (5..9) across the 5 lanes so horizontal gap is maximized
         y_pos = [float(lanes[i % n_lanes]) for i in range(n_f)]
         ax_bot.scatter(fut["future_score_primary"], y_pos, s=85, color=POLITO_COLORS["teal"], marker="^", alpha=0.9, zorder=4)
+        x_span = max(xmax - xmin, 1.0)
         for i, (_, r) in enumerate(fut.iterrows()):
             xv = float(r["future_score_primary"])
             yv = y_pos[i]
-            # Place left-half labels to the LEFT of their markers (into the empty 75..81 space!) and right-half to the RIGHT (except far-right Wandercraft)
+            # Keep every label strictly inside [xmin, xmax]: flip near-left markers to the RIGHT and near-right markers to the LEFT
             if i < n_lanes:
-                dx, ha = (-7, "right")
-            elif xv > xmax - 5.0:
+                dx, ha = (7, "left") if (xv - xmin) < 0.28 * x_span else (-7, "right")
+            elif (xmax - xv) < 0.25 * x_span:
                 dx, ha = (-7, "right")
             else:
                 dx, ha = (7, "left")
