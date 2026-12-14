@@ -9,9 +9,9 @@
   ],
   "env": "PROD",
   "metrics": {
-    "best_pr_auc_lift_vs_random": 1.765,
-    "best_test_pr_auc": 0.3645,
-    "firms_scored_family_b": 44,
+    "best_pr_auc_lift_vs_random": 1.721,
+    "best_test_pr_auc": 0.3555,
+    "firms_scored_family_b": 23,
     "predict_recent_rows": 2292,
     "test_humanoid_rows": 518,
     "train_humanoid_rows": 1226,
@@ -39,5 +39,5 @@
   },
   "run_id": "STEP4-RUN03-PROD",
   "script": "step4_future_scoring/scripts/run_03_predictive_ml_and_multimodal.py",
-  "timestamp_utc": "2026-12-14T09:52:38.830474+00:00"
+  "timestamp_utc": "2026-12-14T10:03:54.431530+00:00"
 }
