@@ -7,13 +7,15 @@
   ],
   "env": "PROD",
   "metrics": {
-    "claim_1_coverage_pct": 0.31,
-    "claim_1_valid_families": 3,
-    "commercial_blockbuster_patents": 9,
-    "legal_fortress_patents": 30,
+    "claim_1_coverage_pct": 6.58,
+    "claim_1_ep_coverage_pct": 100.0,
+    "claim_1_valid_families": 63,
+    "commercial_blockbuster_patents": 10,
+    "ep_mature_families_with_claims": 63,
+    "legal_fortress_patents": 36,
     "mature_patents_profiled": 957,
-    "median_claim_1_words": 81.0,
-    "rd_pioneer_patents": 100
+    "median_claim_1_words": 211.0,
+    "rd_pioneer_patents": 92
   },
   "parameters": {
     "present_window": [
@@ -23,5 +25,5 @@
   },
   "run_id": "STEP3-RUN03-PROD",
   "script": "step3_present_valuation/scripts/run_03_mature_22_indicators_and_polito_profiles.py",
-  "timestamp_utc": "2026-12-13T15:20:45.093371+00:00"
+  "timestamp_utc": "2026-12-15T07:32:21.335998+00:00"
 }

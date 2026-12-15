@@ -1,6 +1,6 @@
 # Feedback Packet — `STEP2-RUN04-PROD`
 
-- **Date (UTC):** `2026-12-13 14:12 UTC`
+- **Date (UTC):** `2026-12-15 07:32 UTC`
 - **Environment:** `PROD`
 - **Script:** `step2_competitive_landscape/scripts/run_04_jth_spatial_spillovers.py`
 
@@ -38,7 +38,7 @@
 | UKI4 | 2 | Inner London — East | SHADOW ROBOT (2) |
 | UKH2 | 2 | Bedfordshire and Hertfordshire | SHADOW ROBOT (2) |
 | DE71 | 1 | Darmstadt | HONDA (1) |
-| ES22 | 1 | Comunidad Foral de Navarra | LOXIN 2002 (1) |
+| ES22 | 1 | Comunidad Foral de Navarra | LOXIN 2002 S L (1) |
 | DE21 | 1 | Oberbayern | BRAINLAB (1) |
 | DE13 | 1 | Freiburg | ALBERT LUDWIGS UNIVERSITAET FREIBURG (1) |
 | ITC4 | 1 | Lombardia | IBANEZ VIGNOLO CARLOS ALBERTO (1) |

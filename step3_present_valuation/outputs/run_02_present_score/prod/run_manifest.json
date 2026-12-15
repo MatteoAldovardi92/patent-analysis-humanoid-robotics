@@ -9,7 +9,7 @@
   "env": "PROD",
   "metrics": {
     "mean_vs_rrf_spearman_r": 0.9524,
-    "min_sensitivity_spearman_r": 0.4762,
+    "min_sensitivity_spearman_r": 0.6905,
     "scored_firms": 8,
     "sector_blocking_families_flagged": 178
   },
@@ -29,5 +29,5 @@
   },
   "run_id": "STEP3-RUN02-PROD",
   "script": "step3_present_valuation/scripts/run_02_clarivate_4d_present_score.py",
-  "timestamp_utc": "2026-12-13T15:20:37.387292+00:00"
+  "timestamp_utc": "2026-12-15T07:32:12.170453+00:00"
 }

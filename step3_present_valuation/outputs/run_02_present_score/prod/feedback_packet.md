@@ -1,6 +1,6 @@
 # Feedback Packet — `STEP3-RUN02-PROD`
 
-- **Date (UTC):** `2026-12-13 15:20 UTC`
+- **Date (UTC):** `2026-12-15 07:32 UTC`
 - **Environment:** `PROD`
 - **Script:** `step3_present_valuation/scripts/run_02_clarivate_4d_present_score.py`
 
@@ -13,7 +13,7 @@
 | `param.primary_method` | `rrf` |
 | `param.weights` | `{'influence': 0.4, 'globalization': 0.25, 'success': 0.2, 'volume': 0.15}` |
 | `metric.mean_vs_rrf_spearman_r` | `0.9524` |
-| `metric.min_sensitivity_spearman_r` | `0.4762` |
+| `metric.min_sensitivity_spearman_r` | `0.6905` |
 | `metric.scored_firms` | `8` |
 | `metric.sector_blocking_families_flagged` | `178` |
 
@@ -34,11 +34,11 @@
 | DISNEY | 12 | 0.01254 | 2.6085 | 1.0 | 1.25 | 120.84 | 2 | 85.71 | 1 | 85.71 |
 | SOFTBANK / ALDEBARAN | 31 | 0.03239 | 1.6949 | 0.7241 | 10.355 | 188.54 | 1 | 85.58 | 2 | 85.58 |
 | SAMSUNG | 14 | 0.01463 | 2.3128 | 0.6 | 2.571 | 115.7 | 3 | 80.88 | 3 | 80.88 |
-| UBTECH ROBOTICS | 20 | 0.0209 | 1.6446 | 0.85 | 1.7 | 101.65 | 4 | 75.81 | 4 | 75.81 |
+| UBTECH ROBOTICS | 20 | 0.0209 | 1.6446 | 0.85 | 1.7 | 101.65 | 4 | 74.56 | 4 | 74.56 |
 | HONDA | 17 | 0.01776 | 1.0326 | 0.9412 | 1.706 | 84.75 | 6 | 73.71 | 5 | 73.71 |
-| UNION BROTHER MACHINERY | 10 | 0.01045 | 1.4993 | 0.9 | 2.1 | 93.73 | 5 | 73.51 | 6 | 73.51 |
-| TOYOTA | 20 | 0.0209 | 0.7285 | 0.85 | 1.2 | 72.0 | 7 | 67.5 | 7 | 67.5 |
-| CHENGDU VONXAN AUTOMATION SCIENCE TECHNOLOGY | 10 | 0.01045 | 0.1716 | 0.0 | 1.0 | 22.79 | 8 | 56.81 | 8 | 56.81 |
+| UNION BROTHER MACHINERY | 10 | 0.01045 | 1.4993 | 0.9 | 2.1 | 93.73 | 5 | 73.22 | 6 | 73.22 |
+| TOYOTA | 20 | 0.0209 | 0.7285 | 0.85 | 1.2 | 72.0 | 7 | 66.26 | 7 | 66.26 |
+| CHENGDU VONXAN AUTOMATION SCIENCE TECHNOLOGY | 10 | 0.01045 | 0.1716 | 0.0 | 1.0 | 22.79 | 8 | 56.52 | 8 | 56.52 |
 
 ### Refinement Indicators (`blocking_share`, `ep_states`, `quadrilateral_share`)
 
@@ -58,14 +58,14 @@
 | variant | aggregation_method | spearman_r_vs_baseline | p_value | rank_1_firm | max_rank_shift_positions |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | baseline_impact_first | rrf | 1.0 | 0.0 | DISNEY | 0 |
-| equal_weights | rrf | 0.9701 | 0.0001 | SOFTBANK / ALDEBARAN | 1 |
+| equal_weights | rrf | 0.9524 | 0.0003 | SOFTBANK / ALDEBARAN | 1 |
 | size_first | rrf | 0.8095 | 0.0149 | SOFTBANK / ALDEBARAN | 3 |
 | LOO_without_volume | rrf | 0.9048 | 0.002 | DISNEY | 2 |
-| LOO_without_influence | rrf | 0.4762 | 0.2329 | SOFTBANK / ALDEBARAN | 4 |
+| LOO_without_influence | rrf | 0.6905 | 0.058 | SOFTBANK / ALDEBARAN | 3 |
 | LOO_without_success | rrf | 0.9048 | 0.002 | SOFTBANK / ALDEBARAN | 2 |
-| LOO_without_globalization | rrf | 0.9762 | 0.0 | DISNEY | 1 |
+| LOO_without_globalization | rrf | 1.0 | 0.0 | DISNEY | 0 |
 | refinement_quadrilateral_instead_of_offices | rrf | 1.0 | 0.0 | DISNEY | 0 |
-| refinement_plus_blocking_patents | rrf | 0.9048 | 0.002 | SOFTBANK / ALDEBARAN | 2 |
+| refinement_plus_blocking_patents | rrf | 0.881 | 0.0039 | SOFTBANK / ALDEBARAN | 2 |
 
 ## 4. Decision Checklist Before Next Run
 

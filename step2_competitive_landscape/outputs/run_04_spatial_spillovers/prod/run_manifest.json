@@ -31,5 +31,5 @@
   },
   "run_id": "STEP2-RUN04-PROD",
   "script": "step2_competitive_landscape/scripts/run_04_jth_spatial_spillovers.py",
-  "timestamp_utc": "2026-12-13T14:12:00.470750+00:00"
+  "timestamp_utc": "2026-12-15T07:32:04.353824+00:00"
 }
