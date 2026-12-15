@@ -91,34 +91,79 @@ def load_nuts2021_points_and_ids(spatial_cfg: dict) -> tuple[set[str], set[str],
 
 
 def plot_jth_and_decay(jth_df: pd.DataFrame, decay_df: pd.DataFrame, out_path: Path) -> str:
-    """Plot JTH Localisation Bar Comparison & 5-Band `EPSG:3035` Distance Decay (`T31 [cell 50, 53]`)."""
-    fig, axes = plt.subplots(1, 2, figsize=(13.5, 4.9))
+    """Plot JTH Localisation (All vs. Excl. Self-Citations) & 5-Band `EPSG:3035` Distance Decay (`T31 [cell 50, 53]`)."""
+    fig, axes = plt.subplots(1, 3, figsize=(16.5, 5.0), gridspec_kw={"width_ratios": [1.05, 1.05, 1.15]})
 
-    base_jth = jth_df[~jth_df["exclude_same_firm"]] if not jth_df.empty else pd.DataFrame()
-    if not base_jth.empty:
-        x = np.arange(len(base_jth))
+    base_jth = jth_df[~jth_df["exclude_same_firm"]].reset_index(drop=True) if not jth_df.empty else pd.DataFrame()
+    ext_jth = jth_df[jth_df["exclude_same_firm"]].reset_index(drop=True) if not jth_df.empty else pd.DataFrame()
+
+    ymax_jth = 78.0
+    if not jth_df.empty:
+        max_pct = float(
+            jth_df[["applicant_obs_pct", "examiner_obs_pct", "applicant_chance_pct"]].max().max()
+        )
+        ymax_jth = max(75.0, max_pct * 1.18)
+
+    def _draw_jth_panel(ax, sub_df: pd.DataFrame, title: str, show_ylabel: bool = True) -> None:
+        if sub_df.empty:
+            return
+        x = np.arange(len(sub_df))
         w = 0.26
-        axes[0].bar(x - w, base_jth["applicant_obs_pct"], width=w, color=POLITO_COLORS["orange"], label="Applicant (APP)")
-        axes[0].bar(x, base_jth["examiner_obs_pct"], width=w, color=POLITO_COLORS["blue"], label="Examiner (SEA/ISR)")
-        axes[0].bar(x + w, base_jth["applicant_chance_pct"], width=w, color=POLITO_COLORS["grey"], label="By chance (Same-Yr Cohort)")
-        axes[0].set_xticks(x)
-        axes[0].set_xticklabels(base_jth["level"].str.upper())
-        axes[0].set_ylabel("Co-Located Citation Share (%)")
-        axes[0].set_title("JTH (1993) Geographic Localisation Test", fontweight="bold")
-        axes[0].legend(frameon=False, fontsize=8.5)
-        axes[0].grid(axis="y", alpha=0.25)
+        b_app = ax.bar(x - w, sub_df["applicant_obs_pct"], width=w, color=POLITO_COLORS["orange"], label="Applicant (APP)")
+        ax.bar(x, sub_df["examiner_obs_pct"], width=w, color=POLITO_COLORS["blue"], label="Examiner (SEA/ISR)")
+        ax.bar(x + w, sub_df["applicant_chance_pct"], width=w, color=POLITO_COLORS["grey"], label="By chance (Cohort)")
+        for bar, val in zip(b_app, sub_df["applicant_obs_pct"]):
+            v = float(val)
+            ax.text(
+                bar.get_x() + bar.get_width() / 2.0,
+                v + 1.4,
+                f"{v:.1f}%",
+                ha="center",
+                va="bottom",
+                fontsize=7.6,
+                fontweight="bold",
+                color="#8B3A00",
+            )
+        if "applicant_citations_used" in sub_df.columns:
+            xlabels = [
+                f"{str(lv).upper()}\n(n={int(n)})"
+                for lv, n in zip(sub_df["level"], sub_df["applicant_citations_used"])
+            ]
+        else:
+            xlabels = sub_df["level"].str.upper().tolist()
+        ax.set_xticks(x)
+        ax.set_xticklabels(xlabels, fontsize=8.5)
+        ax.set_ylim(0, ymax_jth)
+        if show_ylabel:
+            ax.set_ylabel("Co-Located Citation Share (%)")
+        ax.set_title(title, fontweight="bold")
+        ax.legend(frameon=False, fontsize=7.8, loc="upper right")
+        ax.grid(axis="y", alpha=0.25)
+
+    _draw_jth_panel(axes[0], base_jth, "JTH Localisation: All APP Citations", show_ylabel=True)
+    _draw_jth_panel(axes[1], ext_jth, "JTH Localisation: Excl. Self-Citations", show_ylabel=False)
 
     if not decay_df.empty:
         x2 = np.arange(len(decay_df))
         w2 = 0.36
-        axes[1].bar(x2 - w2 / 2, decay_df["applicant_obs_pct"], width=w2, color=POLITO_COLORS["navy"], label="Observed (APP)")
-        axes[1].bar(x2 + w2 / 2, decay_df["by_chance_pct"], width=w2, color=POLITO_COLORS["grey"], label="By chance (Cohort)")
-        axes[1].set_xticks(x2)
-        axes[1].set_xticklabels(decay_df["distance_band"], rotation=18, ha="right", fontsize=8.5)
-        axes[1].set_ylabel("Share of Located European Citations (%)")
-        axes[1].set_title("Distance Decay Across 5 Bands (EPSG:3035)", fontweight="bold")
-        axes[1].legend(frameon=False, fontsize=8.5)
-        axes[1].grid(axis="y", alpha=0.25)
+        axes[2].bar(x2 - w2 / 2, decay_df["applicant_obs_pct"], width=w2, color=POLITO_COLORS["navy"], label="Observed (APP)")
+        axes[2].bar(x2 + w2 / 2, decay_df["by_chance_pct"], width=w2, color=POLITO_COLORS["grey"], label="By chance (Cohort)")
+        axes[2].set_xticks(x2)
+        axes[2].set_xticklabels(decay_df["distance_band"], rotation=18, ha="right", fontsize=8.5)
+        axes[2].set_ylabel("Share of Located EU Citations (%)")
+        n_nuts3 = (
+            int(base_jth.loc[base_jth["level"] == "nuts3", "applicant_citations_used"].iloc[0])
+            if (not base_jth.empty and "applicant_citations_used" in base_jth.columns and (base_jth["level"] == "nuts3").any())
+            else None
+        )
+        decay_title = (
+            f"Distance Decay (EPSG:3035, All APP n={n_nuts3})"
+            if n_nuts3 is not None
+            else "Distance Decay Across 5 Bands (EPSG:3035)"
+        )
+        axes[2].set_title(decay_title, fontweight="bold")
+        axes[2].legend(frameon=False, fontsize=7.8, loc="upper right")
+        axes[2].grid(axis="y", alpha=0.25)
 
     fig.tight_layout()
     return save_matplotlib_figure(fig, out_path)

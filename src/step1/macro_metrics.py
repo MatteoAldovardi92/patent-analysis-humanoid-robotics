@@ -8,6 +8,7 @@ Grounded in Official Course Tutorials `T02` (`02_step1_general_description.ipynb
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
 from pathlib import Path
 import re
 from typing import Any, Iterable
@@ -795,12 +796,24 @@ def fetch_epab_cohort_corpus(
             epab_rows.extend(df_batch.to_dict(orient="records"))
 
     # Consolidate `A1`/`A2` (abstract) and `B1` (trilingual claims) per base application number
+    def _serialize_raw_claims(val: Any) -> str:
+        if val is None:
+            return ""
+        if hasattr(val, "tolist") and not isinstance(val, (str, bytes)):
+            val = val.tolist()
+        if isinstance(val, (list, dict)):
+            return json.dumps(val, ensure_ascii=False)
+        return str(val)
+
     by_app: dict[str, dict[str, str]] = {}
     for rec in epab_rows:
         app_no = str(rec.get("app_number", "")).split(".")[0].strip()
         if not app_no:
             continue
-        slot = by_app.setdefault(app_no, {"epab_title": "", "epab_abstract": "", "epab_claims": "", "pub_kinds": ""})
+        slot = by_app.setdefault(
+            app_no,
+            {"epab_title": "", "epab_abstract": "", "epab_claims": "", "epab_claims_raw": "", "pub_kinds": ""},
+        )
         t_en = text_in(rec.get("title"), language="EN")
         a_en = text_in(rec.get("abstract"), language="EN")
         c_en = text_in(rec.get("claims"), language="EN")
@@ -812,7 +825,7 @@ def fetch_epab_cohort_corpus(
         # Prefer granted B1 English claims if available, else A1/A2 claims
         if c_en and (kind.startswith("B") or not slot["epab_claims"]):
             slot["epab_claims"] = c_en
-            slot["epab_claims_raw"] = rec.get("claims")
+            slot["epab_claims_raw"] = _serialize_raw_claims(rec.get("claims"))
         slot["pub_kinds"] = ",".join(sorted(set(filter(None, slot["pub_kinds"].split(",") + [kind]))))
 
     ep_apps["app_base"] = ep_apps["appln_nr"].fillna("").astype(str).str.split(".").str[0].str.strip()

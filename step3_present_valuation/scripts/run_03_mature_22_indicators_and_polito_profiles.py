@@ -72,7 +72,46 @@ from src.step3.valuation_metrics import (
 )
 
 
-def plot_polito_profiles_and_claims(patent_df: pd.DataFrame, out_path: Path) -> str:
+CLAIM_INDICATOR_COLS = ("n_claims", "claim_1_words", "claim_1_breadth_inv", "smog_index", "coleman_liau_index")
+
+
+def _extract_claim_indicators_from_epab(epab_df: pd.DataFrame, valid_fams: list[int]) -> tuple[pd.DataFrame, int]:
+    """Compute legal claim indicators preferring XML-intact `epab_claims_raw` over stripped `epab_claims`."""
+    if epab_df.empty or "docdb_family_id" not in epab_df.columns:
+        return pd.DataFrame(), 0
+    sub = epab_df[epab_df["docdb_family_id"].isin(valid_fams)].copy()
+    if sub.empty:
+        return pd.DataFrame(), 0
+
+    has_raw = "epab_claims_raw" in sub.columns
+    has_flat = "epab_claims" in sub.columns
+    if not has_raw and not has_flat:
+        return pd.DataFrame(), 0
+
+    claim_rows: list[dict[str, object]] = []
+    ep_with_claims = 0
+    for _, r in sub.iterrows():
+        raw_val = r.get("epab_claims_raw", "") if has_raw else ""
+        flat_val = r.get("epab_claims", "") if has_flat else ""
+        raw_ok = pd.notna(raw_val) and bool(str(raw_val).strip())
+        flat_ok = pd.notna(flat_val) and bool(str(flat_val).strip())
+        if raw_ok or flat_ok:
+            ep_with_claims += 1
+        cm = compute_legal_claim_indicators(raw_val, language="EN") if raw_ok else None
+        if cm is None or (cm.get("claim_1_words") is None and flat_ok):
+            cm_flat = compute_legal_claim_indicators(flat_val, language="EN") if flat_ok else None
+            if cm is None or (cm_flat is not None and cm_flat.get("claim_1_words") is not None):
+                cm = cm_flat
+            elif cm_flat is not None and pd.isna(cm.get("smog_index")) and pd.notna(cm_flat.get("smog_index")):
+                cm = cm_flat
+        if cm is not None:
+            claim_rows.append({"docdb_family_id": int(r["docdb_family_id"]), **cm})
+    return pd.DataFrame(claim_rows), ep_with_claims
+
+
+def plot_polito_profiles_and_claims(
+    patent_df: pd.DataFrame, out_path: Path, *, n_ep_claims: int | None = None
+) -> str:
     """Plot PoliTo-Leonardo `S_Tech` vs. `S_Legal` Archetypes & Independent Claim 1 Word-Count Distribution."""
     fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.2))
 
@@ -110,7 +149,13 @@ def plot_polito_profiles_and_claims(patent_df: pd.DataFrame, out_path: Path) -> 
         axes[1].set_ylim(0, max(1.28, float(axes[1].get_ylim()[1]) * 1.22))
         axes[1].set_xlabel("Independent Claim 1 Word Length (Shorter = Broader Scope)")
         axes[1].set_ylabel("Mature EP Patent Families")
-        axes[1].set_title(f"Legal Breadth: Claim 1 Word Length (Verified n={len(c1)})", fontweight="bold")
+        if n_ep_claims and n_ep_claims > 0:
+            ep_pct = 100.0 * len(c1) / n_ep_claims
+            glob_pct = 100.0 * len(c1) / max(len(patent_df), 1)
+            c1_title = f"Legal Breadth: Claim 1 (n={len(c1)}/{n_ep_claims} EP = {ep_pct:.0f}%, {glob_pct:.1f}% global)"
+        else:
+            c1_title = f"Legal Breadth: Claim 1 Word Length (Verified n={len(c1)})"
+        axes[1].set_title(c1_title, fontweight="bold")
         axes[1].legend(frameon=False, fontsize=8.5, loc="upper right")
         axes[1].grid(alpha=0.25)
 
@@ -143,9 +188,22 @@ def main() -> int:
     pat_raw_cache = out_dir / "raw_mature_patent_indicators.csv"
     owners_cache = out_dir / "raw_mature_owners.csv"
 
+    s1_epab_csv = ensure_step_run_dir(STEP1_DIR, "run_04_epab_bertopic", env=env) / "epab_en_corpus.csv"
+    ep_mature_claims_n = 0
+
     if args.from_cache and pat_raw_cache.exists() and owners_cache.exists():
         patent_df = pd.read_csv(pat_raw_cache)
         owners_df = pd.read_csv(owners_cache)
+        if s1_epab_csv.exists():
+            epab_df = pd.read_csv(s1_epab_csv)
+            valid_fams = patent_df["docdb_family_id"].astype(int).tolist()
+            claims_ind_df, ep_mature_claims_n = _extract_claim_indicators_from_epab(epab_df, valid_fams)
+            if not claims_ind_df.empty:
+                patent_df = patent_df.drop(columns=[c for c in CLAIM_INDICATOR_COLS if c in patent_df.columns])
+                patent_df = patent_df.merge(
+                    claims_ind_df.drop_duplicates("docdb_family_id"), on="docdb_family_id", how="left"
+                )
+                patent_df.to_csv(pat_raw_cache, index=False)
     else:
         print(f"[Step 3 Run 03] Connecting to PATSTAT & EPAB ({env}) for mature 22-indicator profiles ...")
         patstat, db = connect_patstat(env=env)
@@ -351,19 +409,13 @@ def main() -> int:
         ren_s = ren_df.set_index("docdb_family_id")["max_renewal_year"] if not ren_df.empty else pd.Series(dtype=float)
 
         # EPAB Claims (`Step 1 Run 04` cache reuse if available, else live `EPABClient`)
-        s1_epab_csv = ensure_step_run_dir(STEP1_DIR, "run_04_epab_bertopic", env=env) / "epab_en_corpus.csv"
         if s1_epab_csv.exists():
             epab_df = pd.read_csv(s1_epab_csv)
         else:
             epab = connect_epab(env=env)
             epab_df = fetch_epab_cohort_corpus(epab, patstat, db, valid_fams, strict_pi=strict_pi)
 
-        claim_rows = []
-        if not epab_df.empty and "epab_claims" in epab_df.columns:
-            for _, r in epab_df[epab_df["docdb_family_id"].isin(valid_fams)].iterrows():
-                cm = compute_legal_claim_indicators(r.get("epab_claims", ""), language="EN")
-                claim_rows.append({"docdb_family_id": int(r["docdb_family_id"]), **cm})
-        claims_ind_df = pd.DataFrame(claim_rows)
+        claims_ind_df, ep_mature_claims_n = _extract_claim_indicators_from_epab(epab_df, valid_fams)
 
         patent_df = base_fams.copy()
         patent_df["cpc4"] = patent_df["docdb_family_id"].map(modal_cpc4).fillna("B25J")
@@ -446,11 +498,14 @@ def main() -> int:
     firm_profiles_df.to_csv(fprof_out, index=False)
 
     fig3_rel = plot_polito_profiles_and_claims(
-        patent_scored_df, out_dir / "fig_03_polito_subscores_and_claim1_breadth.png"
+        patent_scored_df,
+        out_dir / "fig_03_polito_subscores_and_claim1_breadth.png",
+        n_ep_claims=ep_mature_claims_n if ep_mature_claims_n > 0 else None,
     )
 
     c1_valid = int(patent_scored_df["claim_1_words"].notna().sum())
     c1_cov_pct = round(100.0 * c1_valid / max(len(patent_scored_df), 1), 2)
+    c1_ep_cov_pct = round(100.0 * c1_valid / ep_mature_claims_n, 2) if ep_mature_claims_n > 0 else None
     c1_med = float(patent_scored_df["claim_1_words"].dropna().median()) if c1_valid > 0 else None
     arch_counts = patent_scored_df["patent_archetype"].value_counts().to_dict()
 
@@ -463,7 +518,9 @@ def main() -> int:
         parameters={"present_window": list(win)},
         metrics={
             "mature_patents_profiled": len(patent_scored_df),
+            "ep_mature_families_with_claims": ep_mature_claims_n,
             "claim_1_valid_families": c1_valid,
+            "claim_1_ep_coverage_pct": c1_ep_cov_pct,
             "claim_1_coverage_pct": c1_cov_pct,
             "median_claim_1_words": round(c1_med, 1) if c1_med is not None else None,
             "legal_fortress_patents": int(arch_counts.get("Legal Fortress", 0)),

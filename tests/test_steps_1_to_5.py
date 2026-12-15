@@ -153,6 +153,24 @@ class TestSteps1To5Pipeline(unittest.TestCase):
         self.assertTrue(np.isnan(ind_uncertain["claim_1_breadth_inv"]))
         self.assertGreater(float(ind_uncertain["smog_index"]), 3.0)
 
+        # JSON-serialized and Python-repr-serialized epab_claims_raw loaded from CSV must filter EN & parse <claim> XML
+        raw_payload = [
+            {"language": "DE", "text": "<claim num='0001'>Ein humanoider Roboter.</claim>"},
+            {
+                "language": "EN",
+                "text": (
+                    "<claim num='0001'>A bipedal robot with two articulated legs.</claim>"
+                    "<claim num='0002'>The robot of claim 1 with a torque sensor.</claim>"
+                ),
+            },
+        ]
+        import json as _json
+
+        for serialized in (_json.dumps(raw_payload), repr(raw_payload)):
+            parsed_ser = parse_claims_structure(serialized, language="EN")
+            self.assertEqual(parsed_ser["n_claims"], 2)
+            self.assertEqual(parsed_ser["claim_1_words"], 7)
+
     def test_step1_growth_fractional_srta_maturity_and_borrowing(self) -> None:
         annual = pd.DataFrame(
             [

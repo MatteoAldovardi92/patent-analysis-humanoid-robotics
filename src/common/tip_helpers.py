@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import ast
 import html
+import json
 import re
 from pathlib import Path
 from typing import Any, Callable, Iterable
@@ -168,15 +170,41 @@ def text_in(value: Any, language: str = "EN") -> str:
 _CLAIM_SPLIT_RE = re.compile(r"(?:^|\s)(\d{1,3})\s*\.\s+(?=[A-Z])")
 
 
+def _coerce_raw_claims(raw_claims: Any) -> Any:
+    """Deserialize JSON or Python-literal claim payloads (and numpy arrays) loaded from CSV caches."""
+    if raw_claims is None:
+        return ""
+    if hasattr(raw_claims, "tolist") and not isinstance(raw_claims, (str, bytes)):
+        return raw_claims.tolist()
+    if isinstance(raw_claims, float) and pd.isna(raw_claims):
+        return ""
+    if isinstance(raw_claims, str):
+        s = raw_claims.strip()
+        if not s or s.lower() == "nan":
+            return ""
+        if s.startswith(("[", "{")) and s.endswith(("]", "}")):
+            for parser in (json.loads, ast.literal_eval):
+                try:
+                    parsed = parser(s)
+                    if isinstance(parsed, (list, dict)):
+                        return parsed
+                except (ValueError, SyntaxError, TypeError):
+                    continue
+        return s
+    return raw_claims
+
+
 def parse_claims_structure(raw_claims: Any, language: str = "EN") -> dict[str, Any]:
     """Extract English claims text, claim count, and Independent Claim 1 text & word count.
 
-    Handles both XML-tagged `<claim num="0001">...</claim>` blocks from EPAB and plain numbered text.
+    Handles both XML-tagged `<claim num="0001">...</claim>` blocks from EPAB (including JSON or
+    Python-literal serialized `epab_claims_raw` read back from CSV) and plain numbered text.
     When neither `<claim>` tags nor sequential numbered claim boundaries (`1. ... 2. ...`) can be
     reliably identified in flattened text, returns `claim_1_words=None` and `n_claims=None` rather
     than miscounting the entire claims section as Claim 1.
     Under the All-Elements Rule (Lecture 22), shorter Independent Claim 1 word count = broader scope.
     """
+    raw_claims = _coerce_raw_claims(raw_claims)
     raw_en_xml = ""
     if isinstance(raw_claims, list):
         en_blocks = [

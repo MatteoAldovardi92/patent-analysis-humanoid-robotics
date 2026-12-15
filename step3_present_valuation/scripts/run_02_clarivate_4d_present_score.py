@@ -83,41 +83,58 @@ def _short_firm_label(name: str, max_len: int = 24) -> str:
 
 
 def plot_mean_vs_rrf(scores_df: pd.DataFrame, out_path: Path) -> str:
-    """Plot side-by-side comparison of Engine A (`mean`) vs. Engine B (`rrf`) Present Scores."""
-    fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.2))
+    """Plot separated-scale comparison of Engine B (`rrf`, bounded <=100) vs. Engine A (`mean`, unbounded) & Rank Scatter."""
+    fig, axes = plt.subplots(1, 3, figsize=(16.5, 5.2), gridspec_kw={"width_ratios": [1.10, 1.00, 1.15]})
     if not scores_df.empty:
         sub = scores_df.sort_values("present_score_rrf", ascending=True)
         y = np.arange(len(sub))
-        h = 0.38
-        axes[0].barh(y + h / 2, sub["present_score_rrf"], height=h, color=POLITO_COLORS["navy"], label="Engine B: RRF (100 = Rank 1)")
-        axes[0].barh(y - h / 2, sub["present_score_mean"], height=h, color=POLITO_COLORS["orange"], label="Engine A: Ratio-to-Mean (100 = Avg)")
+        firm_labels = [_short_firm_label(f, 24) for f in sub["firm"]]
+
+        # Panel A: Engine B — RRF (bounded [0, 100], 100 = Rank #1 on all 4D)
+        axes[0].barh(y, sub["present_score_rrf"], height=0.62, color=POLITO_COLORS["navy"], alpha=0.90)
+        axes[0].axvline(100.0, ls="--", lw=1.0, color=POLITO_COLORS["grey"], label="Rank #1 ceiling (100)")
+        for yi, val in zip(y, sub["present_score_rrf"]):
+            axes[0].text(float(val) + 1.5, yi, f"{val:.1f}", va="center", ha="left", fontsize=8.0, color=POLITO_COLORS["navy"])
         axes[0].set_yticks(y)
-        axes[0].set_yticklabels([_short_firm_label(f, 24) for f in sub["firm"]], fontsize=8.5)
-        axes[0].set_xlabel("Present Value Score")
-        axes[0].set_title("Present Score Leaderboard: RRF vs. Weighted Mean", fontweight="bold")
-        axes[0].legend(frameon=False, fontsize=8)
+        axes[0].set_yticklabels(firm_labels, fontsize=8.5)
+        axes[0].set_xlim(0, 114)
+        axes[0].set_xlabel("RRF Score (Bounded 0-100; 100 = Rank #1)")
+        axes[0].set_title("Engine B: RRF (Balanced Quality)", fontweight="bold")
+        axes[0].legend(frameon=False, fontsize=7.8, loc="lower right")
         axes[0].grid(axis="x", alpha=0.25)
 
-        axes[1].scatter(scores_df["rank_mean"], scores_df["rank_rrf"], s=75, color=POLITO_COLORS["blue"], alpha=0.88, zorder=3)
+        # Panel B: Engine A — Ratio-to-Mean (unbounded; 100 = Panel Average)
+        max_mean = max(float(sub["present_score_mean"].max()), 120.0)
+        axes[1].barh(y, sub["present_score_mean"], height=0.62, color=POLITO_COLORS["orange"], alpha=0.90)
+        axes[1].axvline(100.0, ls="--", lw=1.2, color=POLITO_COLORS["navy"], label="Panel Avg (100)")
+        for yi, val in zip(y, sub["present_score_mean"]):
+            axes[1].text(float(val) + max_mean * 0.018, yi, f"{val:.1f}", va="center", ha="left", fontsize=8.0, color="#8B3A00")
+        axes[1].set_yticks(y)
+        axes[1].set_yticklabels([])
+        axes[1].set_xlim(0, max_mean * 1.18)
+        axes[1].set_xlabel("Ratio-to-Mean Score (Unbounded; 100 = Avg)")
+        axes[1].set_title("Engine A: Ratio-to-Mean (Scale Outliers)", fontweight="bold")
+        axes[1].legend(frameon=False, fontsize=7.8, loc="lower right")
+        axes[1].grid(axis="x", alpha=0.25)
+
+        # Panel C: Rank Concordance Scatter
+        rho_val = float(scores_df["present_score_mean"].corr(scores_df["present_score_rrf"], method="spearman"))
+        axes[2].scatter(scores_df["rank_mean"], scores_df["rank_rrf"], s=75, color=POLITO_COLORS["blue"], alpha=0.88, zorder=3)
         m_rk = max(int(scores_df["rank_mean"].max()), 2)
-        axes[1].plot([1, m_rk], [1, m_rk], ls="--", color=POLITO_COLORS["grey"], lw=1.0, zorder=1)
+        axes[2].plot([1, m_rk], [1, m_rk], ls="--", color=POLITO_COLORS["grey"], lw=1.0, zorder=1)
         for _, r in scores_df.iterrows():
             rk_m = int(r["rank_mean"])
             rk_r = int(r["rank_rrf"])
             lbl = _short_firm_label(str(r["firm"]), 22)
             if rk_m <= 2 and rk_r > rk_m:
-                # Below-diagonal top-right point (e.g., SoftBank / Aldebaran): place below-left, clear of diagonal
                 dx, dy, ha, va = (-8, -5, "right", "top")
             elif rk_m <= 2:
-                # Above-diagonal top-right point (e.g., Disney): place left, clear of diagonal
                 dx, dy, ha, va = (-8, 2, "right", "center")
             elif rk_r < rk_m:
-                # Above-diagonal point (e.g., Honda): place above-left, clear of diagonal
                 dx, dy, ha, va = (-8, 4, "right", "bottom")
             else:
-                # On-diagonal or below-diagonal points: place below-right, completely off the diagonal
                 dx, dy, ha, va = (8, -5, "left", "top")
-            axes[1].annotate(
+            axes[2].annotate(
                 lbl,
                 (r["rank_mean"], r["rank_rrf"]),
                 xytext=(dx, dy),
@@ -126,12 +143,13 @@ def plot_mean_vs_rrf(scores_df: pd.DataFrame, out_path: Path) -> str:
                 va=va,
                 fontsize=7.8,
             )
-        axes[1].set_xlim(m_rk + 0.55, 0.45)
-        axes[1].set_ylim(m_rk + 0.55, 0.45)
-        axes[1].set_xlabel("Rank under Engine A (Ratio-to-Mean)")
-        axes[1].set_ylabel("Rank under Engine B (RRF)")
-        axes[1].set_title("Scale Giants vs. Specialists Rank Divergence", fontweight="bold")
-        axes[1].grid(alpha=0.25)
+        axes[2].set_xlim(m_rk + 0.55, 0.45)
+        axes[2].set_ylim(m_rk + 0.55, 0.45)
+        axes[2].set_xlabel("Rank under Engine A (Ratio-to-Mean)")
+        axes[2].set_ylabel("Rank under Engine B (RRF)")
+        rho_txt = f"r_s = {rho_val:.3f}" if pd.notna(rho_val) else "Rank Comparison"
+        axes[2].set_title(f"Rank Concordance ({rho_txt})", fontweight="bold")
+        axes[2].grid(alpha=0.25)
     fig.tight_layout()
     return save_matplotlib_figure(fig, out_path)
 
