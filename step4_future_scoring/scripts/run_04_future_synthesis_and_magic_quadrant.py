@@ -159,7 +159,7 @@ def plot_magic_quadrant(mq_df: pd.DataFrame, mq_stats: dict, out_path: Path) -> 
 
     # Quadrant corner watermarks
     ax_main.text(0.02, 0.97, "CHALLENGERS\n(Strong Legacy Execution)", transform=ax_main.transAxes, ha="left", va="top", fontsize=8.5, color=POLITO_COLORS["blue"], alpha=0.75, fontweight="bold")
-    ax_main.text(0.98, 0.97, "LEADERS\n(Empty — Generational Discontinuity)", transform=ax_main.transAxes, ha="right", va="top", fontsize=8.5, color=POLITO_COLORS["navy"], alpha=0.75, fontweight="bold")
+    ax_main.text(0.98, 0.97, "LEADERS\n(0 Dual-Axis Eligible Firms)", transform=ax_main.transAxes, ha="right", va="top", fontsize=8.5, color=POLITO_COLORS["navy"], alpha=0.75, fontweight="bold")
     ax_main.text(0.02, 0.03, "NICHE PLAYERS", transform=ax_main.transAxes, ha="left", va="bottom", fontsize=8.5, color=POLITO_COLORS["grey"], alpha=0.8, fontweight="bold")
     ax_main.text(0.98, 0.03, "VISIONARIES\n(High Future Momentum)", transform=ax_main.transAxes, ha="right", va="bottom", fontsize=8.5, color=POLITO_COLORS["orange"], alpha=0.8, fontweight="bold")
 

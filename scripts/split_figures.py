@@ -29,6 +29,7 @@ class FigureSpec:
     rel_path: str
     out_names: tuple[str, ...]
     has_suptitle: bool = False
+    split_bounds: tuple[float, float] = (0.30, 0.70)
 
 
 # Complete Step 1 -> Step 5 production figure manifest (`len(out_names)` = 1, 2, or 3 panels)
@@ -97,6 +98,7 @@ FIGURE_SPECS: tuple[FigureSpec, ...] = (
     FigureSpec(
         "step2_competitive_landscape/outputs/run_04_spatial_spillovers/prod/fig_04_jth_localisation_and_decay.png",
         ("s2_fig_04a_jth_same_region_localisation", "s2_fig_04b_jth_distance_decay"),
+        split_bounds=(0.58, 0.74),
     ),
     # Step 3: Present Valuation
     FigureSpec(
@@ -106,6 +108,7 @@ FIGURE_SPECS: tuple[FigureSpec, ...] = (
     FigureSpec(
         "step3_present_valuation/outputs/run_02_present_score/prod/fig_02_present_score_mean_vs_rrf.png",
         ("s3_fig_02a_present_score_mean_vs_rrf", "s3_fig_02b_present_score_sensitivity"),
+        split_bounds=(0.58, 0.74),
     ),
     FigureSpec(
         "step3_present_valuation/outputs/run_03_mature_profiles/prod/fig_03_polito_subscores_and_claim1_breadth.png",
@@ -225,6 +228,7 @@ def split_figure_file(
     out_names: Sequence[str],
     *,
     has_suptitle: bool = False,
+    split_bounds: tuple[float, float] = (0.30, 0.70),
     pad_px: int = 24,
 ) -> list[tuple[Path, tuple[int, int]]]:
     """Split a 1x1, 1x2, or 1x3 PNG figure into standalone padded PNG files."""
@@ -249,7 +253,7 @@ def split_figure_file(
         w, h = rgb.size
 
         if n_panels == 2:
-            split_x = _widest_white_gutter_center(col_has_ink, 0.30, 0.70)
+            split_x = _widest_white_gutter_center(col_has_ink, split_bounds[0], split_bounds[1])
             x_ranges = [(0, split_x), (split_x, w)]
         elif n_panels == 3:
             s1 = _widest_white_gutter_center(col_has_ink, 0.22, 0.45)
@@ -301,6 +305,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             out_dir,
             spec.out_names,
             has_suptitle=spec.has_suptitle,
+            split_bounds=spec.split_bounds,
             pad_px=args.pad_px,
         )
         for dst, (pw, ph) in written:

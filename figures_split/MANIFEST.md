@@ -1,0 +1,42 @@
+# Single-Panel Figures Manifest (Auto-Generated)
+
+| Output File | Dimensions (px) | Source Figure |
+| :--- | :---: | :--- |
+| `s1_fig_01a_annual_families.png` | `1176x797` | `step1_macro_landscape/outputs/run_01_temporal_baseline/prod/fig_01_volume_and_pct_dual.png` |
+| `s1_fig_01b_annual_applications.png` | `1175x797` | `step1_macro_landscape/outputs/run_01_temporal_baseline/prod/fig_01_volume_and_pct_dual.png` |
+| `s1_fig_02a_cumulative_growth_families.png` | `1170x797` | `step1_macro_landscape/outputs/run_01_temporal_baseline/prod/fig_02_cumulative_growth_vs_patstat.png` |
+| `s1_fig_02b_cumulative_growth_applications.png` | `1186x797` | `step1_macro_landscape/outputs/run_01_temporal_baseline/prod/fig_02_cumulative_growth_vs_patstat.png` |
+| `s1_fig_03a_top_cpc4_fractional.png` | `1108x839` | `step1_macro_landscape/outputs/run_02_tech_mix_maturity/prod/fig_03_cpc4_and_wipo_sectors.png` |
+| `s1_fig_03b_wipo_sectors_fractional.png` | `1337x839` | `step1_macro_landscape/outputs/run_02_tech_mix_maturity/prod/fig_03_cpc4_and_wipo_sectors.png` |
+| `s1_fig_04_innovation_maturity_matrix.png` | `1635x1096` | `step1_macro_landscape/outputs/run_02_tech_mix_maturity/prod/fig_04_innovation_maturity_matrix.png` |
+| `s1_fig_05a_ip5_protection_markets.png` | `1238x839` | `step1_macro_landscape/outputs/run_03_geography/prod/fig_05_ip5_offices_and_origins.png` |
+| `s1_fig_05b_rd_inventive_origins.png` | `1208x839` | `step1_macro_landscape/outputs/run_03_geography/prod/fig_05_ip5_offices_and_origins.png` |
+| `s1_fig_06_bertopic_share_evolution.png` | `2105x970` | `step1_macro_landscape/outputs/run_04_epab_bertopic/prod/fig_06_bertopic_share_evolution.png` |
+| `s1_fig_07a_world_map_protection_markets.png` | `2385x1291` | `step1_macro_landscape/outputs/run_05_visual_atlas/prod/fig_07_world_choropleth_markets_vs_origin.png` |
+| `s1_fig_07b_world_map_rd_origin.png` | `2385x1312` | `step1_macro_landscape/outputs/run_05_visual_atlas/prod/fig_07_world_choropleth_markets_vs_origin.png` |
+| `s1_fig_08a_stacked_cpc4_shares.png` | `1632x1492` | `step1_macro_landscape/outputs/run_05_visual_atlas/prod/fig_08_temporal_stacked_cpc4_and_geo.png` |
+| `s1_fig_08b_stacked_ip5_shares.png` | `1632x1499` | `step1_macro_landscape/outputs/run_05_visual_atlas/prod/fig_08_temporal_stacked_cpc4_and_geo.png` |
+| `s1_fig_08c_stacked_origin_shares.png` | `1632x1492` | `step1_macro_landscape/outputs/run_05_visual_atlas/prod/fig_08_temporal_stacked_cpc4_and_geo.png` |
+| `s1_fig_09a_umap_kde_density.png` | `1837x1719` | `step1_macro_landscape/outputs/run_05_visual_atlas/prod/fig_09_umap_semantic_density_heatmap.png` |
+| `s1_fig_09b_umap_semantic_clusters.png` | `2576x1719` | `step1_macro_landscape/outputs/run_05_visual_atlas/prod/fig_09_umap_semantic_density_heatmap.png` |
+| `s2_fig_01a_lorenz_concentration.png` | `1898x1396` | `step2_competitive_landscape/outputs/run_02_concentration_entry/prod/fig_01_lorenz_and_rolling_hh.png` |
+| `s2_fig_01b_rolling_cr4_hh.png` | `2020x1396` | `step2_competitive_landscape/outputs/run_02_concentration_entry/prod/fig_01_lorenz_and_rolling_hh.png` |
+| `s2_fig_02a_entry_exit_dynamics.png` | `2036x1456` | `step2_competitive_landscape/outputs/run_02_concentration_entry/prod/fig_02_entry_exit_and_subfields.png` |
+| `s2_fig_02b_fastest_growing_cpc_subfields.png` | `2059x1453` | `step2_competitive_landscape/outputs/run_02_concentration_entry/prod/fig_02_entry_exit_and_subfields.png` |
+| `s2_fig_03_inter_firm_citation_balance.png` | `3028x1168` | `step2_competitive_landscape/outputs/run_03_citations_npl/prod/fig_03_inter_firm_citation_balance.png` |
+| `s2_fig_04a_jth_same_region_localisation.png` | `3186x1421` | `step2_competitive_landscape/outputs/run_04_spatial_spillovers/prod/fig_04_jth_localisation_and_decay.png` |
+| `s2_fig_04b_jth_distance_decay.png` | `1729x1449` | `step2_competitive_landscape/outputs/run_04_spatial_spillovers/prod/fig_04_jth_localisation_and_decay.png` |
+| `s3_fig_01_ep_grant_lag_and_window.png` | `3117x1408` | `step3_present_valuation/outputs/run_01_calibration/prod/fig_01_ep_grant_lag_and_window.png` |
+| `s3_fig_02a_present_score_mean_vs_rrf.png` | `3338x1516` | `step3_present_valuation/outputs/run_02_present_score/prod/fig_02_present_score_mean_vs_rrf.png` |
+| `s3_fig_02b_present_score_sensitivity.png` | `1578x1516` | `step3_present_valuation/outputs/run_02_present_score/prod/fig_02_present_score_mean_vs_rrf.png` |
+| `s3_fig_03a_polito_leonardo_subscores.png` | `2021x1517` | `step3_present_valuation/outputs/run_03_mature_profiles/prod/fig_03_polito_subscores_and_claim1_breadth.png` |
+| `s3_fig_03b_claim1_breadth_distribution.png` | `1993x1516` | `step3_present_valuation/outputs/run_03_mature_profiles/prod/fig_03_polito_subscores_and_claim1_breadth.png` |
+| `s4_fig_01a_ex_ante_novelty_trend.png` | `2005x1456` | `step4_future_scoring/outputs/run_01_ex_ante_features/prod/fig_01_ex_ante_novelty_and_subfield_surge.png` |
+| `s4_fig_01b_hot_cpc4_subfield_surge.png` | `2008x1456` | `step4_future_scoring/outputs/run_01_ex_ante_features/prod/fig_01_ex_ante_novelty_and_subfield_surge.png` |
+| `s4_fig_02a_econometric_ols_logit_effects.png` | `2049x1696` | `step4_future_scoring/outputs/run_02_econometric_future/prod/fig_02_econometric_effects_and_rule_scorecard.png` |
+| `s4_fig_02b_family_a_future_scorecard.png` | `2233x1696` | `step4_future_scoring/outputs/run_02_econometric_future/prod/fig_02_econometric_effects_and_rule_scorecard.png` |
+| `s4_fig_03a_ml_temporal_pr_auc_benchmark.png` | `2140x1576` | `step4_future_scoring/outputs/run_03_predictive_ml/prod/fig_03_predictive_ml_lift_and_explainability.png` |
+| `s4_fig_03b_ml_permutation_explainability.png` | `2169x1576` | `step4_future_scoring/outputs/run_03_predictive_ml/prod/fig_03_predictive_ml_lift_and_explainability.png` |
+| `s4_fig_04_magic_quadrant_2d.png` | `3911x2588` | `step4_future_scoring/outputs/run_04_magic_quadrant/prod/fig_04_magic_quadrant_2d.png` |
+| `s4_fig_05_subdimension_profile_heatmap.png` | `3130x1410` | `step4_future_scoring/outputs/run_04_magic_quadrant/prod/fig_05_subdimension_profile_heatmap.png` |
+| `s5_fig_01_e3value_surplus_comparison.png` | `3195x1453` | `step5_strategic_synthesis/outputs/run_02_targets_e3value/prod/fig_01_e3value_surplus_comparison.png` |

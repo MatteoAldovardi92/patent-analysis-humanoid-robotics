@@ -1,0 +1,344 @@
+---
+title: "Humanoid Robotics Patent Landscape & Strategic Valuation"
+subtitle: "Complete Technical Report & Methodological Appendix (Electrolux AB Mandate — V3 PROD)"
+author: "Matteo Aldovardi & Team | Politecnico di Torino — Innovation Management"
+date: "2026-12-20"
+date-format: "MMMM D, YYYY"
+format:
+  pdf:
+    documentclass: article
+    geometry:
+      - margin=2.2cm
+    fontsize: 10.5pt
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    colorlinks: true
+    linkcolor: NavyBlue
+    urlcolor: NavyBlue
+    fig-pos: "H"
+    include-in-header:
+      text: |
+        \usepackage{float}
+        \usepackage{booktabs}
+        \usepackage{longtable}
+        \usepackage{amsmath}
+        \usepackage{amssymb}
+---
+
+\newpage
+
+# Dataset and Search Strategy (Step 0)
+
+## Data Sources and Platform Release
+All primary patent metadata, legal events, citations, classifications, and applicant/inventor records were extracted on the **European Patent Office (EPO) Technology Intelligence Platform (TIP)** using:
+
+- **PATSTAT Global (`epo.tipdata.patstat`, `PROD` environment):** Relational bibliographic database (`TLS201_APPLN`, `TLS202_APPLN_TITLE`, `TLS203_APPLN_ABSTR`, `TLS206_PERSON`, `TLS207_PERS_APPLN`, `TLS209_APPLN_IPC`, `TLS211_PAT_PUBLN`, `TLS212_CITATION`, `TLS214_NPL_PUBLN`, `TLS215_CITN_CATEG`, `TLS224_APPLN_CPC`, `TLS228_DOCDB_FAM_CITN`, `TLS230_APPLN_TECHN_FIELD`, `TLS231_INPADOC_LEGAL_EVENT`, `TLS901_TECHN_FIELD_IPC`).
+- **EPAB Full-Text (`epo.tipdata.epab`, `PROD` environment):** European Patent Application Body XML corpus used for English full-text BERTopic modeling (Step 1 Run 04) and raw `<claim>` XML Independent Claim 1 extraction (Step 3 Run 03).
+- **Official CPC Scheme Register:** `CPCTitleList202608.zip` (`254,314` verified symbols; `0` missing or drifted codes verified via `scripts/cpc_tools.py`).
+
+## Population Hygiene and Perimeter Construction
+Every PATSTAT query enforces four mandatory hygiene rules:
+
+1. **Invention Patents Only (`strict_pi: true`):** `TLS201_APPLN.ipr_type = 'PI'` (excluding utility models and industrial designs).
+2. **Real Applications Only:** `TLS201_APPLN.appln_id < 900000000` (excluding artificial PATSTAT placeholder records).
+3. **Space-Stripped Classification Matching:** `REPLACE(cpc_class_symbol, ' ', '')` and `REPLACE(ipc_class_symbol, ' ', '')` to eliminate PATSTAT's variable fixed-width whitespace padding.
+4. **DOCDB Family Consolidation & Priority Dating:** All macro and valuation counts are consolidated at the `docdb_family_id` level (`earliest_filing_year` with sentinel `9999` excluded, `2000 <= earliest_filing_year <= 2025`). Because of the 18-month confidentiality window (`EPC Art. 93`) plus PATSTAT ingestion lag, the complete analytical window is locked at **2000–2022** (`2,307` families), while **2023–2025** (`1,729` families) is explicitly flagged and shaded as right-truncated.
+
+## Full SQL Search Strategy (`Query v2.0`)
+The frozen sector perimeter (`config/sector.yaml`, `query_version: v2.0`) unions a baseline `CPC ∪ IPC` robotics query (`v1.2`, `3,801` families) with two class-scoped high-precision expansion blocks (`zmp_stability` and `biped_upper_anatomy`, adding `+235` families) and propagates family membership across all `docdb_family_id` equivalents. Broad noisy keywords (`"two leg"`, `"legged"`, `"whole-body"`, `"walking robot"`, `"human-like"` unscoped) were empirically tested and rejected due to quadruped, exoskeleton, and industrial-arm contamination.
+
+```sql
+-- Reproducible SQL Representation of Step 0 Query v2.0 (config/sector.yaml)
+-- Executed via SQLAlchemy ORM in src/step0/patstat_queries.py (PATSTAT PROD)
+WITH class_hits AS (
+    -- Branch 1: CPC classifications (whitespace-stripped)
+    SELECT DISTINCT c.appln_id, 'baseline' AS block_name
+    FROM tls224_appln_cpc c
+    WHERE REPLACE(c.cpc_class_symbol, ' ', '') LIKE 'B25J%'
+       OR REPLACE(c.cpc_class_symbol, ' ', '') LIKE 'B62D57/032%'
+    UNION
+    -- Branch 2: IPC classifications (recovers +1,342 Asian/non-CPC families)
+    SELECT DISTINCT i.appln_id, 'baseline' AS block_name
+    FROM tls209_appln_ipc i
+    WHERE REPLACE(i.ipc_class_symbol, ' ', '') LIKE 'B25J%'
+       OR REPLACE(i.ipc_class_symbol, ' ', '') LIKE 'B62D57/032%'
+),
+b62d_only_hits AS (
+    SELECT DISTINCT c.appln_id FROM tls224_appln_cpc c
+    WHERE REPLACE(c.cpc_class_symbol, ' ', '') LIKE 'B62D57/032%'
+    UNION
+    SELECT DISTINCT i.appln_id FROM tls209_appln_ipc i
+    WHERE REPLACE(i.ipc_class_symbol, ' ', '') LIKE 'B62D57/032%'
+),
+text_corpus AS (
+    SELECT a.appln_id, a.docdb_family_id, a.earliest_filing_year,
+           LOWER(COALESCE(t.appln_title, '') || ' ' || COALESCE(ab.appln_abstract, '')) AS txt
+    FROM tls201_appln a
+    LEFT JOIN tls202_appln_title t ON a.appln_id = t.appln_id
+    LEFT JOIN tls203_appln_abstr ab ON a.appln_id = ab.appln_id
+    WHERE a.ipr_type = 'PI'
+      AND a.appln_id < 900000000
+      AND a.earliest_filing_year BETWEEN 2000 AND 2025
+),
+matched_families AS (
+    -- Block A: Baseline v1.2 (B25J or B62D57/032) AND core lexical anchors
+    SELECT DISTINCT tc.docdb_family_id
+    FROM text_corpus tc
+    JOIN class_hits ch ON tc.appln_id = ch.appln_id
+    WHERE tc.txt LIKE '%humanoid%'
+       OR tc.txt LIKE '%biped%'
+       OR tc.txt LIKE '%anthropomorphic%'
+       OR tc.txt LIKE '%two-legged%'
+       OR tc.txt LIKE '%two-leg%'
+    UNION
+    -- Block B: Expansion zmp_stability (B25J or B62D57/032) AND ZMP anchors
+    SELECT DISTINCT tc.docdb_family_id
+    FROM text_corpus tc
+    JOIN class_hits ch ON tc.appln_id = ch.appln_id
+    WHERE tc.txt LIKE '%zero moment point%'
+       OR tc.txt LIKE '%zmp%'
+    UNION
+    -- Block C: Expansion biped_upper_anatomy (strictly scoped to B62D57/032)
+    SELECT DISTINCT tc.docdb_family_id
+    FROM text_corpus tc
+    JOIN b62d_only_hits b62 ON tc.appln_id = b62.appln_id
+    WHERE tc.txt LIKE '%torso%'
+       OR tc.txt LIKE '%upper body%'
+       OR tc.txt LIKE '%human-like%'
+       OR tc.txt LIKE '%humanlike%'
+)
+SELECT docdb_family_id FROM matched_families;
+```
+
+## Manual Audit Design and Precision Estimates
+A stratified blind human audit (`n = 130` families total: `n = 100` random baseline `v1.2` families double-labeled across 5 team packages + `n = 30` `v2.0` delta families, `random_seed = 42`) classified each family into `core` (explicit full/upper-body humanoid), `borderline` (relevant bipedal/humanoid subsystem), or `no` (false positive).
+
+| Audit Stratum | Population $N$ | Sample $n$ | Core | Borderline | No | Broad Precision (`Core+Borderline`) | 95% Wilson CI |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Baseline `v1.2` | 3,801 | 100 | 28 | 63 | 9 | **91.00%** | `[83.77%, 95.19%]` |
+| Expansion Delta `v2.0` | 235 | 30 | 11 | 11 | 8 | **73.33%** | `[55.55%, 85.82%]` |
+| **Stratified Frozen Cohort (`v20_only`)** | **4,036** | **130** | **39** | **74** | **17** | **89.97%** | **`[84.61%, 95.33%]`** |
+
+Strict precision (`Core` only) is **28.50%** (`[20.16%, 36.85%]`). Seed patent recall reached **9/10** core seeds (recovering Sony's `EP2017042B1` via `zmp_stability`) and **13/15** broad seeds. Contrastive semantic residual expansion (`BM25Okapi` + `graziasveva93/sbert-adapt-ub`) was tested and explicitly rejected (`0` residual rows added) because out-of-Boolean candidates predominantly captured quadrupeds and industrial arms.
+
+---
+
+# Data Cleaning and Entity Resolution (Step 1 Run 03 & Step 2 Run 01)
+
+## Role Separation and Sector Hygiene
+- **Strict Role Separation (`TLS207_PERS_APPLN`):** Applicants are selected strictly via `applt_seq_nr > 0` and inventors via `invt_seq_nr > 0`, avoiding PATSTAT's `nb_applicants = 0` non-Latin trap.
+- **Deterministic `psn_sector` Rescue:** Unclassified `UNKNOWN` entities were audited and deterministically mapped where legal entity suffixes or verified corporate status existed, reducing `UNKNOWN` sector rows from `132` to `43` (rescuing Figure AI `51`, LimX Dynamics `58`, and Renxing Robot Shanghai `27` into `COMPANY`).
+
+## Organization-Name Harmonization and CJK Handling
+Organization names (`TLS206_PERSON.psn_name`) were normalized using `cleanco` legal-suffix stripping with **CJK legal-suffix preservation** (preventing destructive stripping of Chinese/Japanese/Korean corporate roots), benchmarked against the course gold standard (`PATSTAT_500_label_datav4.csv`), and consolidated via **20 empirically audited regex rules** in `config/groups_map.yaml` (`2,004` raw assignees $\to$ `1,923` harmonized applicants; `47` multi-variant corporate merges; `0` false-positive merges). Key regex consolidation groups include:
+
+- `UBTECH ROBOTICS`: `\bUBTECH\b|优必选`
+- `SOFTBANK / ALDEBARAN`: `\bALDEBARAN\b|\bSOFTBANK\b|软银机器人|奥尔德巴伦`
+- `LIMX DYNAMICS (ZHUJI POWER)`: `\bZHUJI POWER\b|\bLIMX DYNAMICS\b`
+- `AGIBOT (ZHIYUAN ROBOTICS)`: `\bZHIYUAN XINCHUANG\b|\bAGIBOT\b`
+- `KAWASAKI HEAVY INDUSTRIES`: `\bKAWASAKI HEAVY\b|\bKAWASAKI JUKOGYO\b`
+- `GENERAL MOTORS`: `\bGM GLOBAL TECHNOLOGY\b|\bGENERAL MOTORS\b`
+
+## Country-Code Cleanup and DOCDB Family Borrowing
+PATSTAT's `person_ctry_code` is trimmed via `TRIM(person_ctry_code)` and audited by filing office: domestic Chinese (`CN`: `98.5%` inventor / `97.5%` applicant) and Japanese (`JP`: `100.0%`) filings frequently omit `person_ctry_code`. Applying **DOCDB Family Borrowing** (propagating known country codes from international/EP/US equivalents within the same `docdb_family_id`) rescued **`651` inventor application rows** and **`530` applicant application rows** across the `4,025` dated V2/V3 families (note: the archived V1 `3,791`-family baseline rescued `556` / `439` rows; the V3 QA pass reconciled this historical discrepancy). Overall, `23.98%` of families have located inventor countries and `25.34%` have located applicant HQ countries.
+
+---
+
+# Patent Landscaping (Step 1)
+
+## Temporal Growth and Global PATSTAT Benchmark
+Over the complete `2000–2022` window (`2,307` DOCDB families; `3,951` applications), humanoid robotics outpaced global PATSTAT (`ipr_type='PI'`) invention patenting:
+
+- **Cumulative Family Growth (`2000–2022`):** **+334.15%** (`41` $\to$ `178` families/yr; **6.90% CAGR**) vs. **+174.17%** (**4.69% CAGR**) for global PATSTAT (`30.99M` families).
+- **Internationalization & Grant Quality:** PCT route share is **14.52%** (vs. `13.74%` global); complete-window grant rate is **65.11%** and mature-window (`2010–2017`) grant rate is **62.55%** (vs. `54.35%` global).
+- **Right-Truncated Surge (`2023–2025`):** `243` (`2023`), `529` (`2024`), and `957` (`2025`) families (`1,729` total = `42.8%` of the corpus) have already appeared before the 18-month confidentiality lag clears. *Caveat:* surging filings demonstrate intense R&D investment, not direct proof of commercial deployment or mass-market adoption.
+
+![Sector Cumulative Growth vs. Global PATSTAT Baseline (2000–2022)](../figures_split/s1_fig_02a_cumulative_growth_families.png){width=82%}
+
+## Geography: Destination Markets vs. R&D Origin
+- **Destination Markets (`appln_auth`, complete window):** The IP5 offices capture **78.11%** of applications: **CN (37.08%)**, **JP (14.55%)**, **US (12.66%)**, **KR (8.18%)**, and **EP (5.64%)**, plus **WO (8.28%)** and Other (`13.62%`).
+- **R&D Inventive Origins (DOCDB-borrowed fractional shares):** Far more balanced across **CN (21.57%)**, **KR (21.46%)**, **JP (19.54%)**, and **US (14.63%)**, with European pockets in **FR (5.82%)**, **PL (2.03%)**, **IT (1.91%)**, **GB (1.74%)**, and **DE (1.33%)**.
+
+## Fractional CPC Counting, SRTA, and Innovation Maturity Matrix
+To prevent double-counting multi-classified families, each family with $K$ distinct `CPC4` subclasses contributes fractional weight $w_k = 1/K$ per subclass; WIPO `TLS230` technology weights are rescaled by `weight / w_total` so every family sums to `1.0`. Across `133` distinct `CPC4` subclasses:
+
+- **Dominant Subclasses:** `B25J` (`56.21%`, $\text{SRTA} = +0.989$) and `B62D` (`22.99%`, $\text{SRTA} = +0.969$), followed by `G05B` (`2.54%`), `G05D` (`2.13%`), `Y10S` (`1.92%`), and `G06N` (`1.16%`).
+- **WIPO 5 Macro Sectors (Family level):** **Mechanical Engineering (85.51%)**, Instruments (`6.28%`), Electrical Engineering (`4.81%`), Other (`3.19%`), Chemistry (`0.21%`).
+- **Relative Recency ($R$):** Defined over $n$ complete years ($i = 1, \dots, n$) as:
+$$R = \frac{\sum_{i=1}^{n} w_i \cdot i}{n \sum_{i=1}^{n} w_i}$$
+The sector achieves $R = \mathbf{0.7222}$ (strongly recent). Hot Topics (`High Volume, High R`) are `B25J` (`0.743`), `G05D` (`0.741`), `G06F` (`0.727`), and `Y02P` (`0.870`); Emerging Interest (`Low Volume, High R`) subclasses are `G06T` (`0.805`), `G06V` (`0.732`), and `G09B`.
+- **Electrolux 5 Capability Pillars (CPC-classified families):** P2 Morphology & Control (`38.53%`), P1 Bipedal Locomotion (`31.07%`), P3 Joints & Dexterous Hands (`29.17%`), P5 Service & Indoor SLAM (`27.65%`), and **P4 Tactile & Safe Sensing (`15.23%`, lowest share)**. *Caveat:* a low filing share in P4 is an empirical signal of lower patenting density, not proof of an unoccupied or legally accessible commercial white space without dedicated FTO and market validation.
+
+## EPAB + PATSTAT Full-Text BERTopic Modeling
+English titles, abstracts, and EPAB claims across **`4,025 / 4,036` (`99.7%`)** families (median `234` tokens; `0.30%` truncation at `max_seq_length = 512`) were embedded with `graziasveva93/sbert-adapt-ub` (`384`-dim, $L_2$-normalized natural text), reduced via `UMAP(n_neighbors=15, n_components=5, min_dist=0.0, metric="cosine", random_state=42)`, and clustered with `HDBSCAN(min_cluster_size=15)`. Post-clustering `c-TF-IDF` (removing `ENGLISH_STOP_WORDS | PATENT_STOP_WORDS | sector_stop_words` with no `min_df`) extracted **`34` substantive topics** alongside **`34.06%` Topic `-1` HDBSCAN outliers** (`1,371` heterogeneous documents preserved as unclustered noise rather than forced into spurious clusters). High-recency domestic/HRI clusters include `T13 delivery/meal/picking/food` ($R = 0.747$) and `T3 user/interaction/voice/emotion` ($R = 0.746$), while `T0 finger/hand/thumb` (`314` docs) forms a distinct modular cluster.
+
+---
+
+# Competition, Citations, and Spatial Spillovers (Step 2)
+
+## Market Concentration and Patenting-Cohort Turnover
+Across `468` corporate firms (`1,096` distinct complete-window families; `1,186` firm-family assignments; compared against `915` university families), all six Liston-Heyes & Pilkington (2008) concentration metrics confirm a fragmented **Fluid Phase**:
+
+| Scope (`2000–2022`) | Distinct Families | Entities | $CR_4$ | $CR_8$ | $HH$ | $1/HH$ | $CV$ | Gini | Lotka $L$ ($p$) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Corporate Firms Only** | 1,096 | 468 | **26.81%** | 37.77% | **0.02491** | **40.15** | 3.268 | **0.5644** | **$-1.0622$** (`<0.001`) |
+| All Applicants | 2,296 | 1,324 | 11.45% | 17.69% | 0.00612 | 163.41 | 2.666 | 0.5322 | $-1.3700$ (`<0.001`) |
+
+- **Measurement Definition for "60–73% Turnover":** Annual disappearance rates (`56.7%–73.0%` across `2009–2019`; `60.6%–73.0%` excluding `2013`'s `56.7%`) measure the share of applicants active in year $t$ who record zero subsequent humanoid patent filings in our cohort. Years `2020–2022` are masked (`disappearance_mask_years: 3`) to prevent right-censoring bias. **Crucial caveat:** patenting inactivity measures exit from the observed patenting cohort, *not* confirmed company bankruptcy, closure, or commercial market exit.
+
+## Controlled EP Citation Bridge and NPL Reliance
+To eliminate US Duty-of-Candor citation inflation, backward citations were restricted to **`EP` citing applications** (`223` EP apps; `1,280` deduplicated backward citation pairs via `TLS201 -> TLS211 -> TLS212` union deduplication):
+
+- **Citation Origins:** Examiner-added citations (`ISR` `42.49%` + `SEA` `33.89%` = **`76.38%`**) carry all `423` `X/I/Y` novelty/inventive-step prior-art hits; applicant-given citations (`APP`) represent `22.25%` (`308` rows).
+- **Inter-Firm `APP` Network & Upstream Screen:** Only **1** cross-firm `APP` edge (`BIA -> Samsung`) and **0** "Tchibo Anomaly" upstream specialists (`in_degree_others >= 3`, `out/in <= 0.25`) appear in this `223`-application EP sample. **Crucial caveat:** sparse citations in a 223-app EP sample *cannot* prove the global industry is free of patent thickets or upstream bottlenecks, nor guarantee Freedom to Operate (FTO). Legal FTO always requires jurisdiction-specific, claim-by-claim analysis of active patents.
+- **Non-Patent Literature (`TLS214`, `cited_npl_publn_id != '0'`):** **`49.78%`** of the `223` controlled EP citing applications reference NPL (median lag narrowing from `7–9` yrs in `2013–2016` to `3–4` yrs in `2021–2022`). **Caveat:** this share applies strictly to the `223` EP citing applications (not all `4,036` global families) and encompasses all non-patent literature (scientific papers, standards, technical disclosures) rather than exclusively verified peer-reviewed academic journals.
+
+## JTH (1993) Spatial Localization and Small-Sample Limitations
+Modal-inventor `NUTS 2021` (`EPSG:3035`, `representative_point()` centroids, `0` level-4 REGPAT rows retained) localization tests compare observed same-region `APP` citations against same-year cohort chance controls:
+
+| Spatial Level | Exclude Self-Cites? | `APP` Pairs ($n$) | Observed Share | Cohort Chance | Lift Ratio |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| Country (`CTRY`) | No | 160 | 56.25% | 40.32% | 1.39$\times$ |
+| `NUTS 2` | No | 27 | 66.67% | 56.32% | 1.18$\times$ |
+| `NUTS 3` | No | 27 | 37.04% | 34.43% | 1.08$\times$ |
+| **Country (`CTRY`)** | **Yes** | **88** | **20.45%** | **17.15%** | **1.19$\times$** |
+| **`NUTS 2`** | **Yes** | **9** | **0.00%** | **8.55%** | **0.00$\times$** |
+| **`NUTS 3`** | **Yes** | **9** | **0.00%** | **0.85%** | **0.00$\times$** |
+
+Observed regional hubs are led by `FR10` Île-de-France (`36` EP apps: SoftBank/Aldebaran `31`, BIA `4`, CEA `1`), with smaller pockets in `DE71` Darmstadt (`Honda Europe`), `UKI4`/`UKH2` London/Hertfordshire (`Shadow Robot`), and `ITC3` Liguria (`IIT`). **Statistical power caveat:** regional sample sizes (`n = 27` raw; `n = 9` excluding intra-firm self-citations; `n = 88` country-level excl.-self) are small and have limited statistical power; the drop to `0.0%` at `NUTS 2/3` indicates that observed regional co-citation in this sample is driven by intra-firm self-citations rather than statistically established inter-firm regional spillovers.
+
+---
+
+# Present Valuation, Robustness, and V3 Claim 1 XML Validation (Step 3)
+
+## Clarivate 4D Formulas, Eligibility, and V3 Average-Tie Reconciliation
+Step 3 Run 01 calibrated the mature valuation window to **2010–2018** (`957` families, achieving `100%` 5-year forward citation completeness vs. `87.9%` in `2019`). Eligibility requires `min_families >= 8` corporate families in `2010–2018`, yielding **8 scored corporate portfolios** (`42` younger startups move to Step 4). Four dimensions are weighted at $w = (\text{Influence } 0.40, \text{Globalization } 0.25, \text{Success } 0.20, \text{Volume } 0.15)$:
+
+- **Engine A — Ratio-to-Mean (Unbounded; `100` = panel average):**
+$$S_f^{\text{mean}} = 100 \sum_{k=1}^{4} w_k \frac{x_{f,k}}{\bar{x}_k}$$
+- **Engine B — Reciprocal Rank Fusion (`RRF`, Bounded `[0, 100]`; `100` = Rank #1 ceiling, $c = 8$):**
+$$S_f^{\text{RRF}} = 100 \sum_{k=1}^{4} w_k \frac{c + 1}{c + \text{pos}_{f,k}}$$
+
+**Root Cause of V2 $\to$ V3 RRF Reconciliation (`commit f3dde5b2`):** In V2 (`2026-12-13`), `combine_scores()` used `rank(method="min")`, inflating tied firms on `volume` and `success`. Commit `f3dde5b2` (`2026-12-14`) corrected this to `rank(method="average")`. Re-running Step 3 Run 02 in V3 (`2026-12-15 07:32 UTC`) left all four raw pillars and `present_score_mean` 100% unchanged while shifting only the 4 tied firms (`UBTECH 75.81 -> 74.56`, `Union Brother 73.51 -> 73.22`, `Toyota 67.50 -> 66.26`, `Chengdu Vonxan 56.81 -> 56.52`) and improving minimum Leave-One-Out Spearman stability from `0.4762` to `0.6905`.
+
+| Rank (RRF) | Firm (`2010–2018` Mature Panel) | Fam. | Vol. | Infl. | Succ. | Glob. | Mean Score | **V3 RRF Score** | Own `X/I` Share (`blocking_share`) | Share of 178 Sector `X/I` | Quad Share |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 1 | **DISNEY** | 12 | 0.0125 | 2.609 | 1.000 | 1.250 | 120.84 | **85.71** | 16.67% | 1.12% | 0.00% |
+| 2 | **SOFTBANK / ALDEBARAN** | 31 | 0.0324 | 1.695 | 0.724 | 10.355 | 188.54 | **85.58** | **35.48%** | **6.18%** | **93.55%** |
+| 3 | **SAMSUNG** | 14 | 0.0146 | 2.313 | 0.600 | 2.571 | 115.70 | **80.88** | 7.14% | 0.56% | 7.14% |
+| 4 | **UBTECH ROBOTICS** | 20 | 0.0209 | 1.645 | 0.850 | 1.700 | 101.65 | **74.56** | 5.00% | 0.56% | 0.00% |
+| 5 | **HONDA** | 17 | 0.0178 | 1.033 | 0.941 | 1.706 | 84.75 | **73.71** | 5.88% | 0.56% | 0.00% |
+| 6 | **UNION BROTHER MACHINERY** | 10 | 0.0105 | 1.499 | 0.900 | 2.100 | 93.73 | **73.22** | 10.00% | 0.56% | 0.00% |
+| 7 | **TOYOTA** | 20 | 0.0209 | 0.729 | 0.850 | 1.200 | 72.00 | **66.26** | 5.00% | 0.56% | 0.00% |
+| 8 | **CHENGDU VONXAN** | 10 | 0.0105 | 0.172 | 0.000 | 1.000 | 22.79 | **56.52** | 10.00% | 0.56% | 0.00% |
+
+![Clarivate 4D Present Score: Separated RRF (0–100) and Ratio-to-Mean (100 = Mean) Panels](../figures_split/s3_fig_02a_present_score_mean_vs_rrf.png){width=92%}
+
+- **Robustness & LOO Spearman $r_s$:** Engine A vs. Engine B Spearman $r_s = \mathbf{0.9524}$ ($p = 0.0003$). Leave-One-Out ablations: Equal weights `0.9524`, No Globalization `1.0000`, No Volume `0.9048`, No Success `0.9048`, Size-First `0.8095`, Plus Blocking `0.8810`, No Influence `0.6905` (confirming citation impact is the decisive discriminator).
+- **FTO Clarification:** The **`178`** top-decile `X|I` families are *prior-art/FTO screening candidates*, not confirmed blocking patents or infringement findings. SoftBank/Aldebaran holds `11` of these (`35.48%` of its own `31` mature families, and `6.18%` of the `178` sector-wide candidates), with `93.55%` quadrilateral filing reach (`13.33` average validated EP states).
+
+## V3 Claim 1 Raw EPAB XML Methodology and Validation
+In V2, `Step 3 Run 03` parsed pre-stripped flat text (`epab_claims`), yielding only `3 / 957` parsed families (an unrepresentative `81`-word median that was inadvertently carried onto Slide 17). In V3 (`commit 3e90347` & `fa966cb`), `parse_claims_structure()` in `src/common/tip_helpers.py` was upgraded to deserialize raw XML (`epab_claims_raw`) and extract `<claim\b[^>]*>(.*?)</claim>` blocks **before** calling `strip_tags()`, filtering strictly for `language == "EN"`, deduplicating 1:1 on `docdb_family_id`, stripping leading `1. `, and tokenizing with `[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*`.
+
+- **Verified V3 Coverage:** **`63 / 63` (`100.0%`)** of eligible mature EP families with EPAB claims were parsed cleanly, representing **`6.58%`** of the full `957`-family global mature cohort.
+- **Verified Median & Scope Caveats:** Median Independent Claim 1 length is **`211.0` words** (examples from `step3_run03` feedback packet: `docdb_family_id = 51894269` Engineering Future Technologies `89` words; `50628738` SoftBank `106` words; `44359864` SoftBank `129` words; `51625212` Ekso Bionics `157` words; `43707816` SoftBank `176` words; `51022794` SoftBank `198` words; `43829315` SoftBank `211` words; `43739001` Univ. `273` words; `50628742` SoftBank `321` words; `51167815` SoftBank `327` words). **Crucial caveats:** (1) `211` words characterizes the 63-family EP subset (`6.58%` of global) and is **not** claimed to be representative of the entire 957-family global cohort; (2) Claim 1 word length is strictly a **rough textual proxy** under the All-Elements Rule, *not* a legal measure of enforceable patent claim scope.
+
+---
+
+# Future Scoring and Predictive Machine Learning (Step 4)
+
+## Breakthrough Target and Zero-Leakage Safeguards
+To predict future technological breakthroughs for recent `2020–2025` filings (`2,292` families) before forward citations materialize, Step 4 builds a strictly *ex ante* ($t_0$) feature store guarded by four zero-leakage controls:
+
+1. **Programmatic $t_0$ Firewall (`assert_zero_leakage`):** Blocks any post-filing column (`grant`, `renewal`, `forward_citations`, `EXA`/`OPP`/`3RD` post-filing citations) from entering $X_{t_0}$; non-EP `has_xy_search` is masked to `NaN`.
+2. **Strict Chronological Split:** Models train exclusively on **`2000–2016`** (`n = 1,226` humanoid families) and evaluate strictly out-of-time on **`2017–2019`** (`n = 518` humanoid families; `20.66%` breakthrough base rate).
+3. **Train-Only Preprocessing:** Standardization and `PCA(n_components=16)` on `sbert-adapt-ub` embeddings are fit exclusively on the training window and applied to test/predict windows.
+4. **Causal Pre-$t_0$ Novelty:** Recombinant CPC novelty (`114` novel pairs) and semantic novelty (`3,985` families) compare each filing strictly against prior years $< t_0$.
+
+- **Breakthrough Target ($y_i$):** Binary indicator equal to `1` if a family lies in the top `20%` (`target_top_quantile = 0.80`) of cohort-normalized (`cpc4 × priority_year`) 3-year forward citations (`fwd3_norm > 0`), masked unless `pub_yr + 3 <= 2025`.
+
+## Model Benchmarks and Cross-Paradigm Concordance
+Two independent paradigms score `23` recent firms (`min_recent_families = 8` in `2020–2025`, plus `182` boutique startups tracked separately):
+
+- **Family A (Econometric & Rule-Based):** OLS (`within-R^2 = 0.1804`) and Logit (`pseudo-R^2 = 0.0775`) on `1,464` mature families confirm `n_cpc4`, `n_inventors`, `n_npl_cites`, and `originality` are statistically significant ($p \le 0.016$). Expert vs. Econometric concordance $r_s = 0.9397$.
+- **Family B (Supervised Predictive ML, Out-of-Time `2017–2019`, `n = 518`):**
+
+| Track | Model | PR-AUC | Lift vs. Random (`0.2066`) | Precision@10 | Precision@25 | Precision@50 |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **Multimodal (`Tabular + SBERT PCA-16`)** | **Random Forest** | **0.3555** | **1.721$\times$** | **70.0%** | **64.0%** | **48.0%** |
+| Within-Cohort Tabular Only | Random Forest | 0.3200 | 1.549$\times$ | 50.0% | 52.0% | 44.0% |
+| CPC-Neighbor Transfer (`6,000` rows) | L2 Linear Logit/SVM | 0.3134 | 1.517$\times$ | 50.0% | 56.0% | 42.0% |
+| Within-Cohort Tabular Only | HistGradientBoosting | 0.3119 | 1.510$\times$ | 50.0% | 40.0% | 40.0% |
+| Single-Feature Baseline | `n_inventors` | 0.3006 | 1.455$\times$ | 30.0% | 32.0% | 42.0% |
+| Single-Feature Baseline | `n_npl_cites` | 0.2647 | 1.281$\times$ | 30.0% | 44.0% | 38.0% |
+
+Top permutation PR-AUC drivers are `n_inventors` (`+0.0241`), `sbert_pca_9` (`+0.0220`), `early_family_size_t0` (`+0.0144`), `n_cpc4` (`+0.0134`), and `originality` (`+0.0123`). Family A and Family B firm scores (aggregated via `top_decile_share` primary operator) agree at **Spearman $r_s = 0.4808$ ($p = 0.0202$)** across `23` firms and are blended 50/50 into the consensus Future Score.
+
+![Held-Out Temporal ML Benchmark (2017–2019): PR-AUC & Lift vs. Baselines](../figures_split/s4_fig_03a_ml_temporal_pr_auc_benchmark.png){width=85%}
+
+---
+
+# Strategy, Magic Quadrant, and Illustrative $e^3\text{value}$ Model (Step 5)
+
+## Magic Quadrant Eligibility and Small-Sample Caveat
+Combining the 8 mature Present-scored firms and 23 recent Future-scored firms yields **29 unique scored companies**, of which **only `n = 2` firms** meet both eligibility thresholds simultaneously (`SoftBank/Aldebaran`: `85.58` Present / `76.21` Future $\to$ *Challengers*; `UBTECH Robotics`: V3 `74.56` Present / `87.83` Future $\to$ *Visionaries*; V3 median cutoffs $\tau_X = 82.02$, $\tau_Y = 80.07$). Single-axis companies (`6` Present-only Legacy Challengers and `21` Future-only entrants led by `Figure AI` `85.78`, `Xiaomi Robotics` `83.50`, `Leju` `81.13`, and `Fourier` `79.24`) are plotted on separate marginal rails. **Caveat:** "0 Leaders" applies strictly to the `n = 2` dual-axis eligible subset—it is an indicator of generational turnover between `2010–2018` and `2020–2025` patenting cohorts, not a market-wide proof.
+
+## Innovation Management Frameworks, FTO, and Regulatory Caveats
+- **Abernathy–Utterback & Henderson–Clark:** Low concentration ($HH = 0.0249$), high patenting turnover, and modular separation of dexterous-hand topics support staged minority CVC real options and modular subsystem evaluation rather than full-stack humanoid M&A.
+- **FTO & Licensing:** Portfolio metrics (`178` top-decile `X|I` candidates; SoftBank's `35.5%` within-firm rate / `6.2%` sector share; `93.6%` IP4 filing reach) motivate a **structured FTO review** prior to H1 deployment, followed by selective licensing or technical design-around *only if* legal analysis confirms relevant enforceable rights—not automatic mandatory cross-licensing.
+- **Regulatory & Interoperability Accuracy:**
+  - **EU AI Act (Regulation (EU) 2024/1689):** Risk-tiered framework; humanoid deployments are *not* uniformly classified—high-risk obligations (Annex I / III) depend on whether the AI acts as a regulated product safety component or falls under specific high-risk use cases.
+  - **EU Machinery Regulation (EU) 2023/1230:** Replaces Directive 2006/42/EC and applies across the EU from **January 20, 2027**, explicitly addressing autonomous/AI-driven machinery safety.
+  - **ISO 13482:** International safety standard for personal care robots (mobile servant, physical assistant, person carrier robots).
+  - **Matter & Appliance APIs:** **Matter** (Connectivity Standards Alliance) is an established smart-home IP/application-layer interoperability protocol—it is **not** an existing humanoid physical-docking standard. Electrolux's opportunity is to bridge Matter-compatible appliance APIs with co-developed physical dock/ergonomic interfaces.
+
+## Illustrative $e^3\text{value}$ Unit-Economics Parameters and Arithmetic
+All $e^3\text{value}$ figures are **illustrative scenario assumptions** defined in `config/pipeline_config.yaml` (`step5.e3value_scenarios`) and verified programmatically in `src/step5/strategy_synthesis.py` (`evaluate_e3value_ecosystem_reciprocity`)—they are **not** audited Electrolux financial forecasts and do not claim guaranteed zero implementation CapEx or commercially validated profitability. The positive-surplus condition ($\Pi_i > 0\;\forall i$) holds across all actors in the two proposed viable scenarios (H1 and H2 Recommended), contrasted against the negative H2 Dashboard Trap counterfactual:
+
+| Scenario & Illustrative Scale | Actor | Exact Formula (`config/pipeline_config.yaml`) | Net Surplus ($\Pi_i$) | $\Pi_i > 0$? |
+| :--- | :--- | :--- | :---: | :---: |
+| **H1: Factory RaaS** (`50` units/yr) | Electrolux AB | $50 \times (€72{,}000 - €48{,}000)$ | **$+€1{,}200{,}000$** | Yes |
+| **H1: Factory RaaS** (`50` units/yr) | Robotics Integrator | $50 \times (€48{,}000 - €18{,}000 - €12{,}000)$ | **$+€900{,}000$** | Yes |
+| **H1: Factory RaaS** (`50` units/yr) | Upstream Specialist | $50 \times (€12{,}000 - €6{,}500)$ | **$+€275{,}000$** | Yes |
+| **H2: Recommended** (`10,000` HH/yr) | Electrolux AB | $10{,}000 \times (€420 + €95 - €210 - €85)$ | **$+€2{,}200{,}000$** | Yes |
+| **H2: Recommended** (`10,000` HH/yr) | Modular Specialist | $10{,}000 \times (€85 - €35)$ | **$+€500{,}000$** | Yes |
+| **H2: Dashboard Trap** (`10,000` HH/yr) | Electrolux AB | $10{,}000 \times (0.45 \times €420 - €210)$ | **$-€210{,}000$** | **No** |
+
+---
+
+# Reproducibility, Provenance, and Known Limitations
+
+## Repository Structure and Environment
+- **Analysis Repository:** `patent-analysis-humanoid-robotics` (active QA branch `matteo_branch_Version3_QA`, branched cleanly from frozen `matteo_branch_Version3` at commit `fa966cb`; V2 preserved on `matteo_branch_Version2`; V1 preserved on `matteo_branch`).
+- **Presentation Repository:** `patent-analysis-humanoid-robotics-slides` (active QA branch `qa_v3_final`, branched cleanly from `main` at commit `3276c48`).
+- **Runtime Dependencies:** Python 3.10+, `pandas`, `numpy`, `scipy`, `scikit-learn`, `statsmodels`, `matplotlib`, `seaborn`, `cleanco`, `bertopic`, `umap-learn`, `hdbscan`, `sentence-transformers` (`graziasveva93/sbert-adapt-ub`), `geopandas`, and EPO TIP `epo.tipdata` (`patstat`, `epab`). Document compilation uses `quarto`, `pandoc`, and `xelatex`.
+
+## Exact Commands to Reproduce Each Stage (EPO TIP)
+```bash
+# Step 0 — CPC Taxonomy, Query v2.0 Extraction & Cohort Freeze (4,036 families)
+make step0-run00 && make step0-run01 ENV=PROD && make step0-run04-freeze ENV=PROD
+
+# Step 1 — Macro Landscape, Maturity, Geography & EPAB BERTopic
+make step1-run01 ENV=PROD && make step1-run02 ENV=PROD && make step1-run03 ENV=PROD
+make step1-run04 ENV=PROD INCLUDE_PATSTAT=1 && make step1-run05 ENV=PROD
+
+# Step 2 — Harmonization, Concentration, EP Citations & JTH Spatial Spillovers (V3)
+make step2-run01 ENV=PROD && make step2-run02 ENV=PROD && make step2-run03 ENV=PROD
+make step2-run04 ENV=PROD CACHE=1
+
+# Step 3 — Calibration, Clarivate 4D Average-Tie RRF & V3 Claim 1 Raw XML (63/63 EP)
+make step3-run01 ENV=PROD && make step3-run02 ENV=PROD CACHE=1
+make step3-run03 ENV=PROD CACHE=1
+
+# Step 4 & Step 5 — Ex-Ante ML, Synced V3 Magic Quadrant & Electrolux Synthesis
+make step4-run01 ENV=PROD && make step4-run02 ENV=PROD && make step4-run03 ENV=PROD
+make step4-run04 ENV=PROD
+make step5-run01 ENV=PROD && make step5-run02 ENV=PROD && make step5-run03 ENV=PROD
+python3 scripts/split_figures.py
+```
+
+## Known Limitations and Unresolved Sync Items
+1. **EPO TIP Downstream Re-Run Required for PNG Sync:** Because git-ignored PATSTAT/EPAB CSV caches reside on EPO TIP, re-running `make step3-run03 ENV=PROD CACHE=1` (to export `claim1_xml_validation_examples.csv`), `make step4-run04 ENV=PROD` (to update `fig_04_magic_quadrant_2d.png` with UBTECH's V3 `74.56` Present Score and $\tau_Y = 80.07$), and `make step5-run01..03 ENV=PROD` + `python3 scripts/split_figures.py` must be executed on EPO TIP to sync the Magic Quadrant PNG and `collected_empirical_metrics.json`. All slide text, tables, notes, and this report already reflect the verified V3 PROD numbers.
+2. **Geographic Missingness:** Domestic `CN` (`98.5%`) and `JP` (`100%`) PATSTAT records omit `person_ctry_code`, bounding located R&D origin coverage to `24.0%` of families even after DOCDB borrowing.
+3. **Sample-Size Constraints:** EP citation (`n = 223`), JTH excl.-self regional (`n = 9`), EP Claim 1 (`n = 63`, `6.58%` global), and dual-axis Magic Quadrant (`n = 2`) analyses have limited statistical power and are scoped accordingly throughout.
