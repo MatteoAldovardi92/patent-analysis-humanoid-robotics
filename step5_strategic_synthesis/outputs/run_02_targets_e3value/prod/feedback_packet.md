@@ -1,6 +1,6 @@
 # Feedback Packet — `STEP5-RUN02-PROD`
 
-- **Date (UTC):** `2026-12-14 10:20 UTC`
+- **Date (UTC):** `2026-12-15 08:42 UTC`
 - **Environment:** `PROD`
 - **Script:** `step5_strategic_synthesis/scripts/run_02_electrolux_shortlist_and_e3value.py`
 
@@ -25,7 +25,7 @@
 
 | firm | quadrant | present_score | future_score | blocking_share | is_tchibo_specialist | target_horizon | recommended_entry_mode | post_deal_governance_and_ip | strategic_rationale |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| UBTECH ROBOTICS | Visionaries | 75.81 | 87.83 | 0.05 | False | H2 (Domestic 3-8 yrs) | CVC Minority Equity Stake (Real Option) + Domestic Field-of-Use Licensing | Board observer + Milestone Co-Development Agreement (Background/Foreground/Sideground I... | High Completeness of Vision (novelty & hot-subfield momentum) without bloated legacy M&... |
+| UBTECH ROBOTICS | Visionaries | 74.56 | 87.83 | 0.05 | False | H2 (Domestic 3-8 yrs) | CVC Minority Equity Stake (Real Option) + Domestic Field-of-Use Licensing | Board observer + Milestone Co-Development Agreement (Background/Foreground/Sideground I... | High Completeness of Vision (novelty & hot-subfield momentum) without bloated legacy M&... |
 | FIGURE AI | Emerging Visionaries (Startup Watchlist) |  | 85.78 |  | False | H2 (Domestic 3-8 yrs) | CVC Minority Equity Stake (Real Option) + Domestic Field-of-Use Licensing | Board observer + Milestone Co-Development Agreement (Background/Foreground/Sideground I... | High Completeness of Vision (novelty & hot-subfield momentum) without bloated legacy M&... |
 | XIAOMI ROBOTICS | Emerging Visionaries (Startup Watchlist) |  | 83.5 |  | False | H2 (Domestic 3-8 yrs) | CVC Minority Equity Stake (Real Option) + Domestic Field-of-Use Licensing | Board observer + Milestone Co-Development Agreement (Background/Foreground/Sideground I... | High Completeness of Vision (novelty & hot-subfield momentum) without bloated legacy M&... |
 | SOFTBANK / ALDEBARAN | Challengers | 85.58 | 76.21 | 0.3548 | False | H1 / Selective H2 | Selective Non-Exclusive Patent Licensing or Distressed IP Carve-Out | Targeted asset license (no organizational integration overhead) | Mature granted estate with slower recent vision momentum — cost-effective IP access. |

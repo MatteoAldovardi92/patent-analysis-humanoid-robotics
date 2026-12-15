@@ -1,6 +1,6 @@
 # Feedback Packet — `STEP4-RUN04-PROD`
 
-- **Date (UTC):** `2026-12-14 10:10 UTC`
+- **Date (UTC):** `2026-12-15 08:42 UTC`
 - **Environment:** `PROD`
 - **Script:** `step4_future_scoring/scripts/run_04_future_synthesis_and_magic_quadrant.py`
 
@@ -18,7 +18,7 @@
 | `metric.quadrant_counts` | `{'Early Entrants (Watchlist)': 19, 'Challengers (Legacy Only)': 6, 'Emerging Visionaries (Startup Watchlist)': 2, 'Visionaries': 1, 'Challengers': 1}` |
 | `metric.scored_on_both_axes` | `2` |
 | `metric.tau_future_x` | `82.02` |
-| `metric.tau_present_y` | `80.69` |
+| `metric.tau_present_y` | `80.07` |
 | `metric.vision_execution_pearson_r` | `None` |
 | `metric.vision_execution_spearman_p` | `None` |
 | `metric.vision_execution_spearman_r` | `None` |
@@ -39,11 +39,11 @@
 | DISNEY | Challengers (Legacy Only) | 85.71 |  |  |  | False | 0.1667 | 0.0 |
 | SOFTBANK / ALDEBARAN | Challengers | 85.58 | 72.42 | 80.0 | 76.21 | False | 0.3548 | 0.9355 |
 | SAMSUNG | Challengers (Legacy Only) | 80.88 |  |  |  | False | 0.0714 | 0.0714 |
-| UBTECH ROBOTICS | Visionaries | 75.81 | 75.66 | 100.0 | 87.83 | False | 0.05 | 0.0 |
+| UBTECH ROBOTICS | Visionaries | 74.56 | 75.66 | 100.0 | 87.83 | False | 0.05 | 0.0 |
 | HONDA | Challengers (Legacy Only) | 73.71 |  |  |  | False | 0.0588 | 0.0 |
-| UNION BROTHER MACHINERY | Challengers (Legacy Only) | 73.51 |  |  |  | False | 0.1 | 0.0 |
-| TOYOTA | Challengers (Legacy Only) | 67.5 |  |  |  | False | 0.05 | 0.0 |
-| CHENGDU VONXAN AUTOMATION SCIENCE TECHNOLOGY | Challengers (Legacy Only) | 56.81 |  |  |  | False | 0.1 | 0.0 |
+| UNION BROTHER MACHINERY | Challengers (Legacy Only) | 73.22 |  |  |  | False | 0.1 | 0.0 |
+| TOYOTA | Challengers (Legacy Only) | 66.26 |  |  |  | False | 0.05 | 0.0 |
+| CHENGDU VONXAN AUTOMATION SCIENCE TECHNOLOGY | Challengers (Legacy Only) | 56.52 |  |  |  | False | 0.1 | 0.0 |
 | FIGURE AI | Emerging Visionaries (Startup Watchlist) |  | 82.68 | 88.89 | 85.78 | False |  |  |
 | XIAOMI ROBOTICS | Emerging Visionaries (Startup Watchlist) |  | 70.99 | 96.0 | 83.5 | False |  |  |
 | LEJU ROBOTICS | Early Entrants (Watchlist) |  | 69.95 | 92.31 | 81.13 | False |  |  |

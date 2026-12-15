@@ -21,7 +21,7 @@
     },
     "scored_on_both_axes": 2,
     "tau_future_x": 82.02,
-    "tau_present_y": 80.69,
+    "tau_present_y": 80.07,
     "vision_execution_pearson_r": null,
     "vision_execution_spearman_p": null,
     "vision_execution_spearman_r": null
@@ -35,5 +35,5 @@
   },
   "run_id": "STEP4-RUN04-PROD",
   "script": "step4_future_scoring/scripts/run_04_future_synthesis_and_magic_quadrant.py",
-  "timestamp_utc": "2026-12-14T10:10:24.669456+00:00"
+  "timestamp_utc": "2026-12-15T08:42:06.051185+00:00"
 }

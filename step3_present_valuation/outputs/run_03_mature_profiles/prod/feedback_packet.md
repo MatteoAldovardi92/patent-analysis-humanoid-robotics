@@ -1,6 +1,6 @@
 # Feedback Packet — `STEP3-RUN03-PROD`
 
-- **Date (UTC):** `2026-12-15 07:32 UTC`
+- **Date (UTC):** `2026-12-15 08:41 UTC`
 - **Environment:** `PROD`
 - **Script:** `step3_present_valuation/scripts/run_03_mature_22_indicators_and_polito_profiles.py`
 
@@ -72,6 +72,21 @@
 | SHENZHEN XINGZHE ROBOT TECHNOLOGY | 4 | 46.59 | 51.92 | 43.62 | 47.378 | 0.25 | 0.0 |
 | KUNSHAN TAMI ROBOT | 4 | 49.485 | 32.77 | 43.62 | 41.96 | 0.0 | 0.0 |
 | SHANGHAI KAIWO ROBOT TECHNOLOGY | 4 | 37.04 | 29.445 | 43.62 | 36.7 | 0.0 | 0.0 |
+
+### Representative EP Claim 1 XML Extraction Examples (Sample)
+
+| docdb_family_id | parse_source | n_claims | claim_1_words | claim_1_snippet |
+| :--- | :--- | :--- | :--- | :--- |
+| 48747904 | epab_claims_raw | 6 | 44 | A humanoid torso mechanism, characterised in that it simulates the actual movement of t... |
+| 51059387 | epab_claims_raw | 12 | 48 | A method of executing a standby mode in a robot, comprising the steps of: measuring one... |
+| 66331503 | epab_claims_raw | 13 | 53 | A method comprising: receiving a model of a patient; identifying a kinematic measure fo... |
+| 70724799 | epab_claims_raw | 10 | 61 | A humanoid robot comprising: a heat discharge garment that covers the humanoid robot; a... |
+| 43901257 | epab_claims_raw | 15 | 62 | A control method of a robot having an upper body and a lower body, comprising: starting... |
+| 51022793 | epab_claims_raw | 16 | 63 | A computer-implemented method of determining a collision between an object and a robot,... |
+| 45469618 | epab_claims_raw | 16 | 67 | A data-driven biped control apparatus, comprising: a balancing maintenance module to ge... |
+| 50023658 | epab_claims_raw | 6 | 71 | A lower limb of an exoskeleton or bipedal robot, comprising a thigh segment (1; 101; 20... |
+| 51703350 | epab_claims_raw | 9 | 82 | Multidimensional input device (1) comprising an anthropomorphic arm (2) with a handpiec... |
+| 51830411 | epab_claims_raw | 11 | 82 | An equipment item comprising a key (60) and a humanoid-type robot (10') comprising seve... |
 
 ## 4. Decision Checklist Before Next Run
 
