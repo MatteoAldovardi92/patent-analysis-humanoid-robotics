@@ -26,7 +26,7 @@ Empirical patent landscaping, competitive network intelligence, and strategic IP
 | :--- | :--- |
 | [`config/`](config/) | Verified configuration files: [`sector.yaml`](config/sector.yaml), [`cpc_taxonomy_verified.yaml`](config/cpc_taxonomy_verified.yaml), [`pipeline_config.yaml`](config/pipeline_config.yaml), and [`groups_map.yaml`](config/groups_map.yaml). |
 | [`src/`](src/) | Modular Python libraries (`src/common/`, `src/step0/`–`src/step5/`) implementing PATSTAT/EPAB queries, NLP/BERTopic, citation/spatial metrics, Clarivate 4D valuation, ML future scoring, and $e^3\text{value}$ modeling. |
-| [`step0_sector_delimitation/`](step0_sector_delimitation/) | **Step 0 (`Runs 00–04`):** Programmatic CPC verification, Query v1.2/v2.0 extraction, 100-family manual precision audit, `sbert-adapt-ub` semantic residual check, and cohort freeze (`4,036` DOCDB families). |
+| [`step0_sector_delimitation/`](step0_sector_delimitation/) | **Step 0 (`Runs 00–04`):** Programmatic CPC verification, Query v1.2/v2.0 extraction, dual-annotator manual precision & Cohen's $\kappa$ audit (`n = 100` gold + `n = 30` delta, [`inter_rater_reliability.json`](step0_sector_delimitation/outputs/run_02_gold_labels/inter_rater_reliability.json)), `sbert-adapt-ub` semantic residual check, and cohort freeze (`4,036` DOCDB families). |
 | [`step1_macro_landscape/`](step1_macro_landscape/) | **Step 1 (`Runs 01–05`):** Temporal growth vs. PATSTAT baseline, fractional CPC4/WIPO-35 & Maturity Matrix, IP5 vs. R&D geography, `EPABClient` + `BERTopic` (`34` topics), and visual atlas. |
 | [`step2_competitive_landscape/`](step2_competitive_landscape/) | **Step 2 (`Runs 01–04`):** Corporate harmonization (`468` firms), 6 concentration metrics ($CR_4$, $HH$, Gini, Lotka), `EP` citation network & `TLS214` NPL (`49.8%` share), and JTH (1993) NUTS-3 spatial spillovers. |
 | [`step3_present_valuation/`](step3_present_valuation/) | **Step 3 (`Runs 01–03`):** Empirical EP grant-lag window (`2010–2018`), Clarivate 4D Present Value Score (Ratio-to-Mean & RRF, LOO ablation), and PoliTo–Leonardo 22-indicator profiles + Claim 1 XML breadth (`211` median words). |
@@ -59,6 +59,9 @@ pip install -r requirements.txt
 # Verify syntax across all .py/.yaml/.json/.ipynb files and run unit tests
 make check-syntax
 make test
+
+# Reproduce dual-annotator inter-rater reliability (Cohen's kappa across n=100 gold + n=30 delta)
+make step0-cohen
 
 # Optional: re-split multi-panel PNGs into standalone slide/report panels
 make split-figures
