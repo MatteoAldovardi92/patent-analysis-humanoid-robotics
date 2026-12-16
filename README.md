@@ -33,11 +33,9 @@ Empirical patent landscaping, competitive network intelligence, and strategic IP
 | [`step4_future_scoring/`](step4_future_scoring/) | **Step 4 (`Runs 01–04`):** Zero-leakage $t_0$ ex-ante feature store, econometric (OLS/Logit) vs. predictive ML (`PR-AUC = 0.3555`, `1.721x` lift) Future Scores, and 2D Magic Quadrant. |
 | [`step5_strategic_synthesis/`](step5_strategic_synthesis/) | **Step 5 (`Runs 01–03`):** Theory-to-metric & PEST synthesis, Electrolux H1/H2 shortlist & $e^3\text{value}$ reciprocity model, and consistency audit (`collected_empirical_metrics.json`). |
 | [`figures_split/`](figures_split/) | Standalone `300 DPI` publication-ready PNG panels split from multi-panel Step 1–5 figures via [`scripts/split_figures.py`](scripts/split_figures.py) (indexed in [`figures_split/MANIFEST.md`](figures_split/MANIFEST.md)). |
-| [`deliverables/`](deliverables/) | Cross-repository QA verification log ([`QA_CHANGE_LOG_AND_RISKS.md`](deliverables/QA_CHANGE_LOG_AND_RISKS.md)). |
 | [`scripts/`](scripts/) | Verification and utility tooling (`check_syntax.py`, `cpc_tools.py`, `split_figures.py`, `verify_knowledge_lake.py`). |
 | [`tests/`](tests/) | Automated unit tests (`test_smoke.py`, `test_step0_alignment.py`, `test_steps_1_to_5.py`). |
 | [`Makefile`](Makefile) | Unified CLI entrypoint for local checks, tests, and every Step 0–5 EPO TIP run. |
-| [`GENAI_USAGE.md`](GENAI_USAGE.md) | Dedicated Generative AI usage and academic integrity disclosure. |
 
 ### Branch & Milestone Lineage
 All historical development branches are preserved alongside `main` to document the iterative methodology:
@@ -112,9 +110,8 @@ Run `make help` to inspect all available targets and optional flags.
 
 ---
 
-## 4. Compliance, Disclosures & License
+## 4. Compliance & License
 
-- **Generative AI Disclosure:** See [`GENAI_USAGE.md`](GENAI_USAGE.md) for a transparent breakdown of AI-assisted workflows vs. human research, labeling, execution, and verification.
 - **EPO PATSTAT / EPAB Data Compliance:** No bulk PATSTAT/EPAB extracts, raw database dumps, or personal API credentials are committed to version control. Only aggregate metrics, manifests, figures, and a small manual validation audit table are tracked.
 - **Academic Fair Use Disclaimer:** Independent academic study developed for *Innovation Management* at Politecnico di Torino; not commissioned, sponsored, or endorsed by Electrolux AB.
 - **License:** Released under the [MIT License](LICENSE).
