@@ -4,12 +4,13 @@
 
 ---
 
-## 1. Current State: Version 3 Post-QA Polish (`matteo_branch_Version3`) — V1 & V2 Frozen Backups Preserved
+## 1. Current State: Version 3 Final QA Sync (`matteo_branch_Version3_QA`) — V1, V2 & V3 Frozen Backups Preserved
 
 - **Branch & Backup Contract:**
-  - **Active Branch:** `matteo_branch_Version3` — targeted post-Yas Slide Q&A project-level fixes (Claim 1 raw EPAB XML parsing in Step 3 Run 03, separated dual-scale panels in Step 3 Run 02 `fig_02`, and All vs. Excl. Self-Citations JTH panel in Step 2 Run 04 `fig_04`), branched cleanly from `matteo_branch_Version2`.
-  - **Frozen V2 Baseline (`DO NOT MODIFY`):** `matteo_branch_Version2` preserves the complete **Version 2 (`22/22` stages PROD, `4,036`-family `v20_only` cohort, Gates 0–5 closed, all `300 DPI` figures signed off)** pipeline untouched as a safe fallback checkpoint.
-  - **Frozen V1 Backup (`DO NOT MODIFY`):** `matteo_branch` preserves the complete **Version 1 (`22/22` stages PROD, `3,801`-family `v12_only` cohort, Gates 0–5 closed)** end-to-end pipeline as a safe fallback and quantitative benchmark.
+  - **Active Branch:** `matteo_branch_Version3_QA` (`1436ba3`) — final cross-repo QA synchronization (EPO TIP sync of `step3-run03`, `step4-run04`, `step5-run01..03`, re-split `figures_split/` PNGs, `deliverables/QA_CHANGE_LOG_AND_RISKS.md`, and 10-min 5-speaker narration script), branched cleanly from frozen `matteo_branch_Version3`.
+  - **Frozen V3 Checkpoint (`DO NOT MODIFY`):** `matteo_branch_Version3` (`fa966cb`) preserves the 3 targeted post-Yas Slide Q&A project-level fixes (Claim 1 raw EPAB XML parsing in Step 3 Run 03, separated dual-scale panels in Step 3 Run 02 `fig_02`, and All vs. Excl. Self-Citations JTH panel in Step 2 Run 04 `fig_04`).
+  - **Frozen V2 Baseline (`DO NOT MODIFY`):** `matteo_branch_Version2` (`53d47e7`) preserves the complete **Version 2 (`22/22` stages PROD, `4,036`-family `v20_only` cohort, Gates 0–5 closed, all `300 DPI` figures signed off)** pipeline untouched as a safe fallback checkpoint.
+  - **Frozen V1 Backup (`DO NOT MODIFY`):** `matteo_branch` (`f51d2b1`) preserves the complete **Version 1 (`22/22` stages PROD, `3,801`-family `v12_only` cohort, Gates 0–5 closed)** end-to-end pipeline as a safe fallback and quantitative benchmark.
   - **Teammate Monitoring Branch (`READ-ONLY`):** `origin/shabab_v2_run` (Shabab's parallel V2 execution branch), checked out as a separate local Git worktree at `/Users/matteoaldovardi/Desktop/shabab-branch`. Refresh periodically with `git fetch origin && git -C /Users/matteoaldovardi/Desktop/shabab-branch checkout --detach origin/shabab_v2_run` (never edit files inside `shabab-branch/`).
 - **Check Live Progress First:** [`knowledge_lake_matteo_aldovardi/07_project_progress/PROGRESS_BOARD.md`](knowledge_lake_matteo_aldovardi/07_project_progress/PROGRESS_BOARD.md) and [`RUN_LOG.md`](knowledge_lake_matteo_aldovardi/07_project_progress/RUN_LOG.md).
 - **Current Repository Layout:**

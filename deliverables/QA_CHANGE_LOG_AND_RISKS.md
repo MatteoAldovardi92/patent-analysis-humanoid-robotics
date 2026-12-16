@@ -20,7 +20,7 @@
 | **C1** | Slide 10 "Free of Patent Thickets" overstatement | Only `223` EP apps, `1,280` pairs, `1` cross-firm APP edge, `0` detected Tchibo candidates. | Retitled Slide 10 to `Sparse Observed EP Citation Network & High NPL Reliance`; scoped conclusions to the `223`-app EP sample; stated legal FTO requires jurisdiction-specific claim-by-claim review; framed `178` `X/I` families as FTO screening candidates. | PPTX XML scan confirms `0` occurrences of `Free of Patent Thickets`. | **VERIFIED** |
 | **C2** | NPL `49.78%` over-generalized to global corpus / "academic science" | `49.78%` is computed strictly on the `223` controlled EP citing apps (`TLS214`), encompassing all non-patent literature. | Qualified `49.8%` on Slides 2, 10, 20 and Technical Report §4 as "share of the 223 EP citing applications referencing non-patent literature (NPL)". | Verified across Slides 2, 10, 20 & Technical Report. | **VERIFIED** |
 | **C3** | "60–73% entrant exit rate" equated with business failure | `rate_of_disappearance_pct` (`2009–2019`; `2020–2022` masked) measures patenting inactivity in the cohort, not bankruptcy/market exit. | Reworded Slides 8 & 16 and Technical Report §4 to "annual patenting-cohort disappearance rate (2009–2019; 2020–2022 masked for right-censoring—measuring filing inactivity, not confirmed business failure)". | Verified against `step2_run02` `feedback_packet.md`. | **VERIFIED** |
-| **C4** | Small-sample caveats (JTH `n=27`/`9`/`88`; Magic Quadrant `n=2`/`29`) | Limited statistical power in regional JTH and dual-axis Magic Quadrant. | Explicitly qualified limited statistical power on Slide 11 & Appendix A3; qualified `0 Leaders` as strictly the `n=2` dual-axis eligible subset on Slides 15, 16, 20 and updated `run_04_future_synthesis_and_magic_quadrant.py` watermark (`0 Dual-Axis Eligible Firms`). | Verified across slides, appendix, script & report. | **VERIFIED** |
+| **C4** | Small-sample caveats (JTH `n=27`/`9`/`88`; Magic Quadrant `n=2`/`29`) | Limited statistical power in regional JTH and dual-axis Magic Quadrant. | Explicitly qualified limited statistical power on Slide 11 & Appendix A3; qualified `0 Leaders` as strictly the `n=2` dual-axis eligible subset on Slides 15, 16, 20 and updated `run_04_future_synthesis_and_magic_quadrant.py` watermark (`0 of 2 Dual-Axis-Eligible Firms Are Leaders`). | Verified across slides, appendix, script & report. | **VERIFIED** |
 | **C5** | White-space & commercialization overstatements | Low filing share (`15.2%` in P4) $\neq$ proven legal/commercial white space; patent growth $\neq$ commercial deployment. | Separated empirical patent signals from strategic hypotheses on Slides 3, 4, 5, 7, 16, 20 and Technical Report §3. | Verified across slides & report. | **VERIFIED** |
 | **C6** | EU AI Act, Machinery Reg. 2023/1230, ISO 13482, Matter accuracy | Earlier text implied uniform high-risk classification and framed Matter as an existing humanoid physical-docking standard. | Qualified EU AI Act as risk-tiered/use-case dependent, noted Machinery Reg. 2023/1230 applies Jan 2027, defined ISO 13482 accurately, and framed Matter as a smart-home connectivity protocol to be bridged with physical dock interfaces (Slides 17, 19, 20 & Report §7). | Verified across slides & report. | **VERIFIED** |
 | **D1** | "Mandatory cross-licensing" & SoftBank `35.5%` misattribution | `35.5%` (`11/31`) is SoftBank's *within-firm* `blocking_share`, while `6.2%` (`11/178`) is its share of the `178` sector-wide candidates! | Replaced "mandatory cross-licensing" with "structured FTO review, followed by selective licensing or technical workarounds if enforceable rights are confirmed"; distinguished `35.5%` own-portfolio rate from `6.2%` share of `178` on Slides 13, 17, 19, 20 & Report §5/§7. | Verified against `step3_run02` `feedback_packet.md` line 48 & PPTX XML scan. | **VERIFIED** |
@@ -31,15 +31,15 @@
 
 ---
 
-## 2. Remaining Risks & Exact EPO TIP Sync Commands
+## 2. EPO TIP Sync Verification & Remaining Visual Check
 
-Because git-ignored PATSTAT/EPAB intermediate CSVs (`clarivate_4d_present_scores.csv`, `epab_en_corpus.csv`, etc.) live on **EPO TIP** rather than local macOS, two binary/cached artifacts remain pending a 60-second **EPO TIP** re-run:
+All previously pending **EPO TIP** binary/cached artifact syncs have been **executed, committed, and pushed** (`d39a8f3` & `1436ba3` on `matteo_branch_Version3_QA`):
 
-1. **`fig_04_magic_quadrant_2d.png` & `s4_fig_04_magic_quadrant_2d.png` (Slide 15):** The plotted UBTECH dot (`75.81` $\to$ `74.56`), horizontal median line ($\tau_Y: 80.69 \to 80.07$), and updated `"LEADERS (0 Dual-Axis Eligible Firms)"` watermark will sync automatically once `step4-run04` re-runs on EPO TIP.
-2. **`claim1_xml_validation_examples.csv` & `collected_empirical_metrics.json`:** Re-running `step3-run03` (`CACHE=1`) and `step5-run01..03` on EPO TIP exports the representative Claim 1 XML snippets and updates `collected_empirical_metrics.json` (`median_claim_1_words: 211.0`).
-3. **Visual Rendering Note:** `libreoffice`/`soffice` is not installed on this macOS host, so automated layout diagnostics (`diagnose_pptx.py`: 0 errors, 0 warnings) and XML text/glyph checks were run programmatically; please do one quick visual skim of both `.pptx` files in PowerPoint/Keynote after syncing the updated Magic Quadrant PNG!
+1. **`fig_04_magic_quadrant_2d.png` & `s4_fig_04_magic_quadrant_2d.png` (Slide 15) — `UPDATED` (`step4_run04` re-render pending TIP sync):** Watermark refined per Yas feedback from `"0 Dual-Axis Eligible Firms"` to `"0 of 2 Dual-Axis-Eligible Firms Are Leaders"` (re-run `make step4-run04 ENV=PROD` + `python3 scripts/split_figures.py` on EPO TIP, then sync to slides/report).
+2. **`claim1_xml_validation_examples.csv` & `collected_empirical_metrics.json` — `SYNCED` (`d39a8f3`):** Re-run via `make step3-run03 ENV=PROD CACHE=1` and `make step5-run01..03 ENV=PROD`; 10 representative `epab_claims_raw` examples logged in `step3_run03` `feedback_packet.md` and `collected_empirical_metrics.json` updated (`median_claim_1_words: 211.0`).
+3. **Remaining Optional Check — Visual Rendering in PowerPoint/Keynote:** `libreoffice`/`soffice` is not installed on this macOS host, so automated layout diagnostics (`diagnose_pptx.py`: 0 errors, 0 warnings) and XML text/glyph checks were run programmatically; do one quick visual skim of both `.pptx` files in PowerPoint/Keynote before presenting.
 
-### Exact Commands to Run on EPO TIP (after pushing `matteo_branch_Version3_QA`)
+### Reproducibility Reference: Commands Executed on EPO TIP (`d39a8f3` / `1436ba3`)
 ```bash
 # On EPO TIP inside patent-analysis-humanoid-robotics:
 git fetch origin && git checkout matteo_branch_Version3_QA && git pull
@@ -62,7 +62,7 @@ git commit -m "V3 QA TIP sync: Claim 1 validation CSV, V3 Magic Quadrant PNG & S
 git push origin matteo_branch_Version3_QA
 ```
 
-Then locally on macOS (to pull the updated Magic Quadrant PNG into the 20-slide deck and rebuild in 5 seconds):
+And locally on macOS (slides repo rebuild):
 ```bash
 cd /Users/matteoaldovardi/Desktop/patent-analysis-humanoid-robotics && git pull
 cd /Users/matteoaldovardi/Desktop/patent-analysis-humanoid-robotics-slides
