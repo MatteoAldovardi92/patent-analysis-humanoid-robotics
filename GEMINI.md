@@ -12,7 +12,7 @@
 
 ## Knowledge Bank / Knowledge Lake (Local Grounding)
 - **Primary Knowledge Bank Directory:** `knowledge_lake_matteo_aldovardi/`
-  - **Absolute Path:** `/Users/matteoaldovardi/Desktop/patent-analysis-humanoid-robotics/knowledge_lake_matteo_aldovardi`
+  - **Relative Path:** `./knowledge_lake_matteo_aldovardi` (local, git-ignored)
   - **Status:** Local, git-ignored workspace structured along the official **5-Phase Course Architecture (`Step 0` $\to$ `Step 4`)** from the Politecnico di Torino *Innovation Management & Patent Intelligence* course (Prof. Cantamessa, Prof. Ascione & Prof. Raiteri).
   - **Mandatory Agent Rule:** Before answering questions, generating SQL/EPAB queries, formulating patent search strategies, or designing NLP/econometric/valuation pipelines, Antigravity/Gemini MUST consult and ground responses in the structured resources within this directory:
     1. **Entry Points & Agent Rules:**
@@ -49,6 +49,6 @@
 
 ## Repository Structure & Verification Tooling (`Makefile` & `scripts/`)
 - **Pipeline Layout:** `config/` (`sector_config.yaml`, `focal_patents.yaml`), `src/step0/`, `step0_sector_delimitation/` (`run_00`..`run_04`) through `step5_strategic_synthesis/`, and `tests/`.
-- **Teammate Monitoring Worktree (`READ-ONLY`):** Shabab's parallel V2 branch (`origin/shabab_v2_run`) is checked out separately at `/Users/matteoaldovardi/Desktop/shabab-branch` for read-only progress monitoring and debugging (`git fetch origin && git -C /Users/matteoaldovardi/Desktop/shabab-branch checkout --detach origin/shabab_v2_run`).
+- **Teammate Monitoring Worktree (`READ-ONLY`):** `origin/shabab_v2_run` can be checked out separately at `../shabab-branch` for read-only progress monitoring (`git fetch origin && git -C ../shabab-branch checkout --detach origin/shabab_v2_run`).
 - **Automation & Checks:** Prefer `make check-all`, `make check-syntax`, `make check-lake`, `make test`, `make cpc-lookup`, `make cpc-search`, `make audit-cpc`, and `make step0-run00`..`step0-run04-freeze` (backed by `scripts/check_syntax.py`, `scripts/verify_knowledge_lake.py`, `scripts/cpc_tools.py`, and `step0_sector_delimitation/scripts/`) instead of long inline `python3 - <<'EOF'` shell heredocs.
 - **No Local TIP/PATSTAT Runs (`MANDATORY`):** Never attempt to execute scripts requiring `epo.tipdata` (PATSTAT/EPAB) or git-ignored TIP-only cached CSVs locally on macOS. Validate edits locally with `scripts/check_syntax.py` and `tests/`, then hand the user the exact `make` command(s) to run on **EPO TIP**.

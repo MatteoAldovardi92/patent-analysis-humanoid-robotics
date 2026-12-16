@@ -64,8 +64,8 @@ git push origin matteo_branch_Version3_QA
 
 And locally on macOS (slides repo rebuild):
 ```bash
-cd /Users/matteoaldovardi/Desktop/patent-analysis-humanoid-robotics && git pull
-cd /Users/matteoaldovardi/Desktop/patent-analysis-humanoid-robotics-slides
+cd ../patent-analysis-humanoid-robotics && git pull
+cd ../patent-analysis-humanoid-robotics-slides
 python3 scripts/sync_assets.py --config deck.yaml
 python3 scripts/build_deck.py --config deck.yaml
 python3 scripts/build_deck.py --config deck_appendix.yaml

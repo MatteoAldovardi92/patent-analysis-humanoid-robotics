@@ -7,68 +7,114 @@
 
 Empirical patent landscaping, competitive network intelligence, and strategic IP portfolio valuation in **Humanoid Robotics, Bipedal Locomotion & Dexterous Manipulation**, developed for **Electrolux AB** (*Innovation Management & Patent Intelligence*, M.Sc. in Data Science & Engineering, Politecnico di Torino, A.Y. 2026/27).
 
-> **Project Status:** Steps 0–2 are complete. Steps 3–5 are implemented and pending empirical execution on the EPO Technology Intelligence Platform (TIP) and local Python.
+> **Project Status:** **Complete (V3 PROD — 22/22 pipeline stages executed & QA-verified)**. Final frozen cohort: **`4,036` DOCDB patent families** (`468` harmonized corporate assignees; diagnosed as **Fluid Phase / Pre-Dominant Design**, $HH = 0.0249$, $CR_4 = 26.8\%$, Relative Recency $R = 0.722$).
 
 ---
 
-## 1. Strategic Mandate & Business Framing (Electrolux AB)
+## 1. Strategic Mandate (Electrolux AB)
 
-| Horizon | Target Environment | Mechatronic & IP Focus | Strategic Mode for Electrolux |
+| Horizon | Target Environment | Core Mechatronic & IP Focus | Recommended Mode |
 | :--- | :--- | :--- | :--- |
-| **Horizon 1 (Near-Term, 1–3 yrs)** | **Smart Factory & Industrial Logistics** | Bipedal/wheeled-legged material handling, structured assembly, high-duty-cycle actuators (`B62D 57/02`, `B62D 57/032`, `B25J 9/`) | **Process adopter / pilot partner** on Electrolux manufacturing lines; avoid reinventing core locomotion IP. |
-| **Horizon 2 (Medium/Long-Term, 3–8 yrs)** | **Unstructured Domestic & Assistive Environments** | Compliant manipulation (`B25J 15/00`, `B25J 17/02`), tactile sensing (`B25J 13/08`), human-safe control (`B25J 9/16`), domestic service (`B25J 9/0003`, `B25J 11/008`) | **M&A, CVC minority stakes, JVs, or targeted IP licensing** in enabling subsystems + leveraging Electrolux's **complementary assets** (service network, safety compliance, appliance ergonomics). |
-
-### Core Five Mechatronic Pillars
-1. **Pillar 1 — Bipedal Locomotion & Dynamic Balance:** `B62D 57/032`, `B62D 57/028`, `B62D 57/02`.
-2. **Pillar 2 — Human-Form Morphology, Domestic Service & Program Control:** `B25J 9/0003`, `B25J 9/0087`, `B25J 9/16*`, `G05B 2219/40*` (auditing exoskeleton boundary `B25J 9/0006` & `A61H 3/00`).
-3. **Pillar 3 — Articulated Joints & Dexterous Actuation:** `B25J 17/02` (`17/0208`), `B25J 9/1025`, `B25J 15/0009`, `B25J 15/08`–`15/12`.
-4. **Pillar 4 — Multimodal Sensory Perception & Human-Safe Interaction:** `B25J 13/08` (`13/081`–`13/085`), `B25J 19/021`, `B25J 19/06`.
-5. **Pillar 5 — Service Tasks & Autonomous Indoor Navigation:** `B25J 11/0005`, `B25J 11/008` (`11/0085`), `B25J 5/00`, `G05D 1/246`.
+| **Horizon 1 (1–3 yrs)** | **Smart Factory & Industrial Logistics** | Bipedal/wheeled-legged material handling, high-duty-cycle actuators (`B62D 57/02–032`, `B25J 9/`) | **Process adopter / pilot partner** on Electrolux manufacturing lines; avoid reinventing core locomotion IP. |
+| **Horizon 2 (3–8 yrs)** | **Unstructured Domestic & Assistive Homes** | Compliant manipulation (`B25J 15/00`, `17/02`), tactile sensing (`B25J 13/08`), human-safe control (`B25J 9/16`), domestic service (`B25J 9/0003`, `11/008`) | **CVC real-option minority stakes, targeted licensing, and early appliance API/dock standardization** leveraging Electrolux's complementary assets. |
 
 ---
 
-## 2. Project Pipeline (EPO TIP `PATSTAT` & `EPAB`)
+## 2. Repository Structure
 
-| Step | Core Analytical Scope | Key Methods & Data Sources |
-| :--- | :--- | :--- |
-| **Step 0: Sector Delimitation** | Programmatic CPC verification (`CPCTitleListYYYYMM.zip`) + two-pronged retrieval (`Query A` tiered CPC/keywords with `.outerjoin` family propagation vs. `Query B` `BM25Okapi` & `graziasveva93/sbert-adapt-ub` `384`-dim similarity + Semantic Residual) + `100`-DOCDB-family manual P/R/$F_1$ audit. | `PatstatClient` (`TEST` $\to$ `PROD`), `TLS201`, `TLS202`, `TLS203`, `TLS224`. |
-| **Step 1: Macro Landscape & NLP** | Dual-unit (`docdb_family_id` & `appln_id`) growth vs. PATSTAT baseline (`ipr_type = 'PI'`, `LAST_COMPLETE_YEAR = YEAR_MAX - 3`), WIPO Innovation Maturity Matrix ($R$ vs. $\log_{10} \sum w_i$), fractional CPC & WIPO-35/5 mixes, IP5 vs. R&D geography, `EPABClient` full text, and `BERTopic` (`UMAP(..., random_state=42)` + `c-TF-IDF` without `min_df`). | `TLS201`, `TLS224`, `TLS230`, `TLS901`, `TLS206`, `TLS207`, `EPABClient`. |
-| **Step 2: Competitive Landscape & Spillovers** | Corporate applicant harmonization (`psn_name`, `cleanco`, regex `GROUPS`), 6 concentration metrics ($CR_4$, $HH$, $1/HH$, $CV$, Gini, Lotka $L$), *de alio* vs. *de novo* entry/exit, `EP`-only `APP` vs. `SEA` citation graph (`TLS215` $X/Y/A/I$), `TLS214` NPL science lag, and JTH (1993) NUTS-3 spatial spillovers (`EPSG:3035`, `.representative_point()`, 5 distance bands). | `TLS206`, `TLS207`, `TLS211`, `TLS212`, `TLS214`, `TLS215`, Eurostat `NUTS 2021`. |
-| **Step 3: Present Valuation** | Empirical grant-lag window, Clarivate 4D Present Value Score with Ratio-to-Mean, Reciprocal Rank Fusion and Leave-One-Out sensitivity, plus mature patent quality profiles. | `TLS201`, `TLS215`, `TLS228`, `TLS231`, `EPAB.claims`. |
-| **Step 4: Future Scoring & Magic Quadrant** | Build ex-ante features, compare econometric and predictive Future Scores, then combine Future Score (vision) with Step 3's Present Score (execution) in Run 04. | PATSTAT, Step 1 text artifacts and Step 3 Present Scores. |
-| **Step 5: Strategic Synthesis** | Use Step 4's Magic Quadrant and upstream evidence for the Electrolux H1/H2 shortlist, PEST assessment, $e^3\text{value}$ analysis and report and deck scaffolds. | Steps 0–4 empirical outputs and course theory frameworks. |
-
----
-
-## 3. Deliverables & Repository Structure
-
-* **Team Size:** 3–4 students (*Innovation Management*, Politecnico di Torino).
-* **Final Deliverables:** Executive Report (PDF, 15–20 pages), Presentation Slides (15 minutes), and reproducible Python/SQL notebooks & scripts.
-
-| Path | Role |
+| Path | Description |
 | :--- | :--- |
-| `step0_sector_delimitation/` | **Step 0** (`5` sequential runs): CPC verification, PATSTAT scoping, Query A, Query B (`sbert-adapt-ub`) & semantic residual, 100-family audit & freeze (`scripts/`, `outputs/`, `reports/`). |
-| `step1_macro_landscape/` | **Step 1** (`5` sequential runs): Temporal baseline, technology mix / Maturity Matrix, IP5 vs. R&D geography, `EPABClient` + `BERTopic`, visual atlas. |
-| `step2_competitive_landscape/` | **Step 2** (`4` sequential runs): Entity harmonization (`GROUPS`), concentration & entry/exit, `EP` citation graph & `TLS214` NPL, JTH (1993) NUTS-3 spillovers. |
-| [`step3_present_valuation/`](step3_present_valuation/) | **Step 3** (`3` runs): Grant-lag calibration, Clarivate 4D and mature patent profiles. |
-| [`step4_future_scoring/`](step4_future_scoring/) | **Step 4** (`4` runs): Ex-ante feature store, econometric and predictive scores, and Magic Quadrant. |
-| [`step5_strategic_synthesis/`](step5_strategic_synthesis/) | **Step 5** (`3` runs): Theory-to-metric synthesis and PEST, Electrolux shortlist and $e^3\text{value}$, executive report and deck scaffolds. |
-| `config/` | Shared verified configs (`sector_config.yaml`, `focal_patents.yaml`, `cpc_taxonomy_verified.yaml`). |
-| `src/` | Shared Python library modules (`src/step0/`, etc.) aligned with EPO TIP (`PatstatClient`, `EPABClient`). |
-| `tests/` | Automated unit tests (`unittest` / `pytest`). |
-| `requirements.txt` | Core Python dependencies for local testing and TIP NLP/spatial analysis. |
+| [`config/`](config/) | Verified configuration files: [`sector.yaml`](config/sector.yaml), [`cpc_taxonomy_verified.yaml`](config/cpc_taxonomy_verified.yaml), [`pipeline_config.yaml`](config/pipeline_config.yaml), and [`groups_map.yaml`](config/groups_map.yaml). |
+| [`src/`](src/) | Modular Python libraries (`src/common/`, `src/step0/`–`src/step5/`) implementing PATSTAT/EPAB queries, NLP/BERTopic, citation/spatial metrics, Clarivate 4D valuation, ML future scoring, and $e^3\text{value}$ modeling. |
+| [`step0_sector_delimitation/`](step0_sector_delimitation/) | **Step 0 (`Runs 00–04`):** Programmatic CPC verification, Query v1.2/v2.0 extraction, 100-family manual precision audit, `sbert-adapt-ub` semantic residual check, and cohort freeze (`4,036` DOCDB families). |
+| [`step1_macro_landscape/`](step1_macro_landscape/) | **Step 1 (`Runs 01–05`):** Temporal growth vs. PATSTAT baseline, fractional CPC4/WIPO-35 & Maturity Matrix, IP5 vs. R&D geography, `EPABClient` + `BERTopic` (`34` topics), and visual atlas. |
+| [`step2_competitive_landscape/`](step2_competitive_landscape/) | **Step 2 (`Runs 01–04`):** Corporate harmonization (`468` firms), 6 concentration metrics ($CR_4$, $HH$, Gini, Lotka), `EP` citation network & `TLS214` NPL (`49.8%` share), and JTH (1993) NUTS-3 spatial spillovers. |
+| [`step3_present_valuation/`](step3_present_valuation/) | **Step 3 (`Runs 01–03`):** Empirical EP grant-lag window (`2010–2018`), Clarivate 4D Present Value Score (Ratio-to-Mean & RRF, LOO ablation), and PoliTo–Leonardo 22-indicator profiles + Claim 1 XML breadth (`211` median words). |
+| [`step4_future_scoring/`](step4_future_scoring/) | **Step 4 (`Runs 01–04`):** Zero-leakage $t_0$ ex-ante feature store, econometric (OLS/Logit) vs. predictive ML (`PR-AUC = 0.3555`, `1.721x` lift) Future Scores, and 2D Magic Quadrant. |
+| [`step5_strategic_synthesis/`](step5_strategic_synthesis/) | **Step 5 (`Runs 01–03`):** Theory-to-metric & PEST synthesis, Electrolux H1/H2 shortlist & $e^3\text{value}$ reciprocity model, and consistency audit (`collected_empirical_metrics.json`). |
+| [`figures_split/`](figures_split/) | Standalone `300 DPI` publication-ready PNG panels split from multi-panel Step 1–5 figures via [`scripts/split_figures.py`](scripts/split_figures.py) (indexed in [`figures_split/MANIFEST.md`](figures_split/MANIFEST.md)). |
+| [`deliverables/`](deliverables/) | Cross-repository QA verification log ([`QA_CHANGE_LOG_AND_RISKS.md`](deliverables/QA_CHANGE_LOG_AND_RISKS.md)). |
+| [`scripts/`](scripts/) | Verification and utility tooling (`check_syntax.py`, `cpc_tools.py`, `split_figures.py`, `verify_knowledge_lake.py`). |
+| [`tests/`](tests/) | Automated unit tests (`test_smoke.py`, `test_step0_alignment.py`, `test_steps_1_to_5.py`). |
+| [`Makefile`](Makefile) | Unified CLI entrypoint for local checks, tests, and every Step 0–5 EPO TIP run. |
+| [`GENAI_USAGE.md`](GENAI_USAGE.md) | Dedicated Generative AI usage and academic integrity disclosure. |
+
+### Branch & Milestone Lineage
+All historical development branches are preserved alongside `main` to document the iterative methodology:
+- `matteo_branch` — **V1 baseline** (`3,801`-family `v12_only` cohort, `22/22` stages).
+- `matteo_branch_Version2` — **V2 expanded cohort** (`4,036`-family `v20_only` cohort, `300 DPI` split figures).
+- `matteo_branch_Version3` — **V3 post-Q&A methodological fixes** (raw EPAB Claim 1 XML parsing, separated dual-scale Present Score panels, JTH All vs. Excl. Self-Citations).
+- `matteo_branch_Version3_QA` / `main` — **Final QA-synchronized submission** (full cross-repo metric sync across Steps 3–5 and `figures_split/`).
 
 ---
 
-## 4. Quickstart & Compliance
+## 3. Reproducibility Guide
 
+The project separates **local verification** (which runs anywhere with Python 3.10+) from **empirical data extraction & modeling** (which runs on the **EPO Technology Intelligence Platform (TIP)** with live `PATSTAT` and `EPAB` access).
+
+### A. Local Setup & Verification (No EPO TIP Required)
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python3 -m unittest discover -s tests
+
+# Verify syntax across all .py/.yaml/.json/.ipynb files and run unit tests
+make check-syntax
+make test
+
+# Optional: re-split multi-panel PNGs into standalone slide/report panels
+make split-figures
 ```
 
-* **EPO PATSTAT Data Compliance:** Never commit bulk PATSTAT/EPAB extracts or personal API credentials to version control.
-* **Academic Fair Use Disclaimer:** Independent academic study for *Innovation Management* at Politecnico di Torino; not commissioned or endorsed by Electrolux AB.
-* **License:** Released under the [MIT License](LICENSE).
+### B. Full Empirical Reproduction on EPO TIP (`PATSTAT` + `EPAB`)
+> **Prerequisite:** An authenticated EPO TIP workspace with `epo.tipdata` (`PatstatClient`, `EPABClient`) and the official CPC title archive (`CPCTitleListYYYYMM.zip`, default `CPC_ZIP=/tmp/CPCTitleList202608.zip`). Bulk PATSTAT/EPAB CSV and Parquet caches stay inside TIP and are excluded from Git via [`.gitignore`](.gitignore).
+
+Run the pipeline sequentially (`ENV=TEST` for fast smoke-testing; `ENV=PROD` for full reproduction; append `CACHE=1` on supported steps to re-run plots/metrics offline from cached TIP CSVs):
+
+```bash
+# Step 0 — Sector Delimitation & Cohort Freeze (4,036 DOCDB families)
+make step0-run00
+make step0-run01 ENV=PROD
+make step0-run03 ENV=PROD
+make step0-run04-freeze ENV=PROD
+
+# Step 1 — Macro Landscape, Geography & EPAB BERTopic
+make step1-run01 ENV=PROD
+make step1-run02 ENV=PROD
+make step1-run03 ENV=PROD
+make step1-run04 ENV=PROD INCLUDE_PATSTAT=1
+make step1-run05 ENV=PROD
+
+# Step 2 — Competitive Landscape, EP Citations, NPL & JTH Spatial Spillovers
+make step2-run01 ENV=PROD
+make step2-run02 ENV=PROD
+make step2-run03 ENV=PROD
+make step2-run04 ENV=PROD
+
+# Step 3 — Present Portfolio Valuation (Clarivate 4D + PoliTo-Leonardo Profiles)
+make step3-run01 ENV=PROD
+make step3-run02 ENV=PROD
+make step3-run03 ENV=PROD
+
+# Step 4 — Ex-Ante Future Scoring & 2D Magic Quadrant
+make step4-run01 ENV=PROD
+make step4-run02 ENV=PROD
+make step4-run03 ENV=PROD
+make step4-run04 ENV=PROD
+
+# Step 5 — Strategic Synthesis, Electrolux H1/H2 Shortlist & e3value Model
+make step5-run01 ENV=PROD
+make step5-run02 ENV=PROD
+make step5-run03 ENV=PROD
+```
+
+Run `make help` to inspect all available targets and optional flags.
+
+---
+
+## 4. Compliance, Disclosures & License
+
+- **Generative AI Disclosure:** See [`GENAI_USAGE.md`](GENAI_USAGE.md) for a transparent breakdown of AI-assisted workflows vs. human research, labeling, execution, and verification.
+- **EPO PATSTAT / EPAB Data Compliance:** No bulk PATSTAT/EPAB extracts, raw database dumps, or personal API credentials are committed to version control. Only aggregate metrics, manifests, figures, and a small manual validation audit table are tracked.
+- **Academic Fair Use Disclaimer:** Independent academic study developed for *Innovation Management* at Politecnico di Torino; not commissioned, sponsored, or endorsed by Electrolux AB.
+- **License:** Released under the [MIT License](LICENSE).
