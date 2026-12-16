@@ -112,6 +112,7 @@ Run `make help` to inspect all available targets and optional flags.
 
 ## 4. Compliance & License
 
+- **Generative AI Usage Statement:** See [`GENAI_usage_statement.md`](GENAI_usage_statement.md) for a transparent summary of AI-assisted implementation/writing and the team's human-in-the-loop verification workflow.
 - **EPO PATSTAT / EPAB Data Compliance:** No bulk PATSTAT/EPAB extracts, raw database dumps, or personal API credentials are committed to version control. Only aggregate metrics, manifests, figures, and a small manual validation audit table are tracked.
 - **Academic Fair Use Disclaimer:** Independent academic study developed for *Innovation Management* at Politecnico di Torino; not commissioned, sponsored, or endorsed by Electrolux AB.
 - **License:** Released under the [MIT License](LICENSE).
