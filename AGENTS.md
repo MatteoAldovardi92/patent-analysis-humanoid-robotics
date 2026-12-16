@@ -33,9 +33,9 @@ Prefer these clean `make` targets over inline shell heredocs or ad-hoc regex one
 - `make check-all` — Run syntax + Markdown box-drawing checks (`scripts/check_syntax.py`) + Knowledge Lake link & `INDEX.yaml` checks (`scripts/verify_knowledge_lake.py`).
 - `make test` — Run unit tests across Steps 0–5 (`pytest` if installed, else `unittest discover -s tests`).
 - `make cpc-lookup CODES="B62D57/032 B25J9/0003 G05D1/246"` / `make cpc-search Q="..."` / `make audit-cpc YAML=config/cpc_taxonomy_verified.yaml STRICT=1`.
-- **Step 0 (`DONE` — `3,801` families frozen):** `make step0-run00`, `make step0-run01 ENV=TEST|PROD`, `make step0-label`, `make step0-eval-labels`, `make step0-run03-offline`, `make step0-run03 ENV=PROD`, `make step0-run04-freeze ENV=PROD`.
+- **Step 0 (`DONE` — `4,036` families frozen):** `make step0-run00`, `make step0-run01 ENV=TEST|PROD`, `make step0-label`, `make step0-eval-labels`, `make step0-run03-offline`, `make step0-run03 ENV=PROD`, `make step0-run04-freeze ENV=PROD`.
 - **Step 1 (`DONE` — `Runs 01–05 PROD`, Gate 1 Closed):** `make step1-run01 ENV=TEST|PROD` $\to$ `make step1-run02 ENV=TEST|PROD` $\to$ `make step1-run03 ENV=TEST|PROD` $\to$ `make step1-run04 ENV=PROD INCLUDE_PATSTAT=1` $\to$ `make step1-run05 ENV=PROD`.
 - **Step 2 (`DONE` — `Competitive Landscape, Citations & Spillovers`):** `make step2-run01-gold` / `make step2-run01 ENV=PROD` $\to$ `make step2-run02 ENV=PROD` $\to$ `make step2-run03 ENV=PROD` $\to$ `make step2-run04 ENV=PROD`.
-- **Step 3 (`DONE` — `2010–2018`, `min_families=8`, `7` firms, Gate 3 Closed):** `make step3-run01 ENV=PROD` → `make step3-run02 ENV=PROD` → `make step3-run03 ENV=PROD`.
-- **Step 4 (`DONE` — Multimodal RF `PR-AUC=0.3786`, `1.823x` lift, 2D Magic Quadrant, Gate 4 Closed):** `make step4-run01 ENV=PROD` → `make step4-run02 ENV=PROD` → `make step4-run03 ENV=PROD` → `make step4-run04 ENV=PROD`.
+- **Step 3 (`DONE` — `2010–2018`, `min_families=8`, `8` firms, Gate 3 Closed):** `make step3-run01 ENV=PROD` → `make step3-run02 ENV=PROD` → `make step3-run03 ENV=PROD`.
+- **Step 4 (`DONE` — Multimodal RF `PR-AUC=0.3555`, `1.721x` lift, 2D Magic Quadrant, Gate 4 Closed):** `make step4-run01 ENV=PROD` → `make step4-run02 ENV=PROD` → `make step4-run03 ENV=PROD` → `make step4-run04 ENV=PROD`.
 - **Step 5 (`DONE` — `22/22` stages audited, Electrolux H1/H2 shortlist & $e^3\text{value}$, Gate 5 Closed):** `make step5-run01 ENV=PROD` → `make step5-run02 ENV=PROD` → `make step5-run03 ENV=PROD`.

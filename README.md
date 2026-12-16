@@ -110,7 +110,21 @@ Run `make help` to inspect all available targets and optional flags.
 
 ---
 
-## 4. Compliance & License
+## 4. Team
+
+*M.Sc. in Data Science & Engineering — Politecnico di Torino (A.Y. 2026/27)*
+
+| Name | Student ID |
+| :--- | :--- |
+| `<First Last>` | `<sXXXXXX>` |
+| `<First Last>` | `<sXXXXXX>` |
+| `<First Last>` | `<sXXXXXX>` |
+| `<First Last>` | `<sXXXXXX>` |
+| `<First Last>` | `<sXXXXXX>` |
+
+---
+
+## 5. Compliance & License
 
 - **Generative AI Usage Statement:** See [`GENAI_usage_statement.md`](GENAI_usage_statement.md) for a transparent summary of AI-assisted implementation/writing and the team's human-in-the-loop verification workflow.
 - **EPO PATSTAT / EPAB Data Compliance:** No bulk PATSTAT/EPAB extracts, raw database dumps, or personal API credentials are committed to version control. Only aggregate metrics, manifests, figures, and a small manual validation audit table are tracked.
