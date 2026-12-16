@@ -3,6 +3,13 @@ outputs/*.csv
 outputs/*.parquet
 !outputs/sample_data.csv
 step*/outputs/**/*.csv
+# Tracked small human-labeled Step 0 audit & inter-rater reliability CSVs (not bulk PATSTAT extracts)
+!step0_sector_delimitation/outputs/run_01_query_v12/prod/delta_v20_labeled.csv
+!step0_sector_delimitation/outputs/run_01_query_v12/prod/delta_v20_labeled_matteo.csv
+!step0_sector_delimitation/outputs/run_02_gold_labels/validation_sample_matteo_v2_texts.csv
+!step0_sector_delimitation/outputs/run_02_gold_labels/validation_sample_shabab.csv
+!step0_sector_delimitation/outputs/run_02_gold_labels/validation_sample_text_diff.csv
+!step0_sector_delimitation/outputs/run_03_semantic_residual/prod/semantic_residual_v2_labeled.csv
 step*/outputs/**/*.parquet
 step*/outputs/**/*.npy
 data/raw/
