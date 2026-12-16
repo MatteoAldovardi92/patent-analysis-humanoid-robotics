@@ -1,0 +1,36 @@
+{
+  "upstream_metrics": {
+    "master_families": 4036,
+    "sector_cagr_pct": 6.9,
+    "pct_share_pct": 14.52,
+    "sector_R": 0.7222,
+    "hot_cpc4": "B25J, G05D, G06F, Y02P",
+    "emerging_cpc4": "G06T, G06V, G09B",
+    "ip5_share_pct": 78.11,
+    "bertopic_topics": 34,
+    "corporate_firms": 468,
+    "firm_CR4_pct": 26.813,
+    "firm_HH": 0.02491,
+    "recent_entrant_share_pct": 48.09,
+    "tchibo_count": 0,
+    "ep_npl_share_pct": 49.78,
+    "within_100km_obs_pct": 66.67,
+    "within_100km_chance_pct": 56.32,
+    "median_distance_km": 11.1,
+    "startup_watchlist_count": 42,
+    "mean_vs_rrf_spearman_r": 0.9524,
+    "blocking_families": 178,
+    "median_claim_1_words": 211.0,
+    "boutique_startups_watchlist": 182,
+    "best_ml_test_pr_auc": 0.3555,
+    "best_ml_pr_auc_lift": 1.721,
+    "future_paradigm_concordance_r": 0.4808,
+    "scored_on_both_axes": 2,
+    "vision_execution_spearman_r": null
+  },
+  "phase_diagnosis": {
+    "diagnosed_phase": "Fluid Phase (Pre-Dominant Design)",
+    "empirical_rationale": "Fragmented R&D concentration (HH=0.0249, 1/HH=40.1), high recent entrant activity (48.1%), and elevated Relative Recency (R=0.722).",
+    "electrolux_implication": "Avoid Winner's Curse full-stack bipedal M&A at hype-peak valuations (Lectures 21, 25, 31); deploy CVC real-option minority stakes + early appliance API/dock standardization (Service Reversal, L24)."
+  }
+}

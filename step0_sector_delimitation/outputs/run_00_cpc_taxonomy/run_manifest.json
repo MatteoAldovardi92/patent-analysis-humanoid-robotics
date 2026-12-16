@@ -1,0 +1,20 @@
+{
+  "artifacts": [
+    "config/cpc_taxonomy_verified.yaml",
+    "step0_sector_delimitation/outputs/run_00_cpc_taxonomy/cpc_verification_report.csv"
+  ],
+  "env": "LOCAL",
+  "metrics": {
+    "dictionary_symbols": 254314,
+    "missing_symbols": 0,
+    "verified_candidate_symbols": 2,
+    "verified_main_groups": 2
+  },
+  "parameters": {
+    "cpc_zip": "/tmp/CPCTitleList202608.zip",
+    "sector_config": "/home/jovyan/lost+found/patent-analysis-humanoid-robotics/config/sector.yaml"
+  },
+  "run_id": "STEP0-RUN00",
+  "script": "step0_sector_delimitation/scripts/run_00_build_cpc_taxonomy.py",
+  "timestamp_utc": "2026-11-23T14:22:43.435396+00:00"
+}

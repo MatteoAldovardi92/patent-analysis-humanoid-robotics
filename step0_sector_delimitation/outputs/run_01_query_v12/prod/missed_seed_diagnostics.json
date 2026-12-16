@@ -1,0 +1,53 @@
+[
+  {
+    "docdb_family_id": 19065435,
+    "titles": [
+      "LEGGED MOBILE ROBOT AND METHOD OF CONTROLLING OPERATION OF THE ROBOT",
+      "Legged mobile robot and method of controlling operation of robot",
+      "Legged walking robot and motion control method therefor",
+      "\u811a\u5f0f\u79fb\u52d5\u30ed\u30dc\u30c3\u30c8\u53ca\u3073\u305d\u306e\u52d5\u4f5c\u5236\u5fa1\u65b9\u6cd5"
+    ],
+    "abstract_preview": "A legged mobile robot having legs formed of one or more rotating joints (allowed to have two or more degrees of freedom per joint), wherein the minimum passive degree of freedom (backlash of speed reducer) required for eliminating a dynamic closing error is provided to each leg and the movable range of each leg is properly controlled to speedily perform the operation for switching between a closed",
+    "cpc": [
+      "B25J13/00",
+      "B25J9/1641",
+      "B62D57/032"
+    ],
+    "ipc": [
+      "B25J13/00",
+      "B25J5/00",
+      "B25J9/16",
+      "B62D57/032"
+    ],
+    "cpc_match": true,
+    "ipc_match": true,
+    "matched_keywords": [],
+    "seed": "US7278501B2",
+    "label": "core"
+  },
+  {
+    "docdb_family_id": 43010835,
+    "titles": [
+      "ROBOT CONTROL DEVICE, ROBOT CONTROL METHOD, AND ROBOT WITH LEGS",
+      "ROBOT CONTROL DEVICE, ROBOT CONTROL METHOD, AND LEG TYPE ROBOT",
+      "Robot controller, robot control method, and legged robot",
+      "Robot control device, robot control method, and robot with legs"
+    ],
+    "abstract_preview": "A robot controller in accordance with the present invention is a robot controller that makes a robot (101) including a plurality of legs walk by driving joints of the robot, the robot controller being configured to determine a permissible range for a trunk vertical position of the robot based on measured environmental parameters, the measured environmental parameters being information of an enviro",
+    "cpc": [
+      "B62D57/032"
+    ],
+    "ipc": [
+      "B25J13/00",
+      "B25J19/02",
+      "B25J5/00",
+      "B62D57/032",
+      "G05B19/18"
+    ],
+    "cpc_match": true,
+    "ipc_match": true,
+    "matched_keywords": [],
+    "seed": "US8473102B2",
+    "label": "borderline"
+  }
+]

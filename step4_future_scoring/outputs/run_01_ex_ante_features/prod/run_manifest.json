@@ -1,0 +1,31 @@
+{
+  "artifacts": [
+    "step4_future_scoring/outputs/run_01_ex_ante_features/prod/ex_ante_patent_features_t0.csv",
+    "step4_future_scoring/outputs/run_01_ex_ante_features/prod/historical_ex_post_targets.csv",
+    "step4_future_scoring/outputs/run_01_ex_ante_features/prod/company_owners_harmonized.csv",
+    "step4_future_scoring/outputs/run_01_ex_ante_features/prod/hot_subfield_acceleration_table.csv",
+    "step4_future_scoring/outputs/run_01_ex_ante_features/prod/fig_01_ex_ante_novelty_and_subfield_surge.png"
+  ],
+  "env": "PROD",
+  "metrics": {
+    "families_extracted": 4036,
+    "novel_recomb_families": 114,
+    "recent_future_window_families": 2292,
+    "semantic_novelty_populated": 3985
+  },
+  "parameters": {
+    "future_window": [
+      2020,
+      2025
+    ],
+    "prior_window": [
+      2015,
+      2019
+    ],
+    "recomb_burn_in_year": 2005,
+    "zero_leakage_verified": true
+  },
+  "run_id": "STEP4-RUN01-PROD",
+  "script": "step4_future_scoring/scripts/run_01_ex_ante_feature_store.py",
+  "timestamp_utc": "2026-12-14T10:02:43.631980+00:00"
+}

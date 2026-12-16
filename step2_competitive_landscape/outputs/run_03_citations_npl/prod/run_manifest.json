@@ -1,0 +1,30 @@
+{
+  "artifacts": [
+    "step2_competitive_landscape/outputs/run_03_citations_npl/prod/citn_origin_and_category_summary.csv",
+    "step2_competitive_landscape/outputs/run_03_citations_npl/prod/inter_firm_app_citation_balance.csv",
+    "step2_competitive_landscape/outputs/run_03_citations_npl/prod/inter_firm_app_flows.csv",
+    "step2_competitive_landscape/outputs/run_03_citations_npl/prod/tchibo_anomaly_upstream_specialists.csv",
+    "step2_competitive_landscape/outputs/run_03_citations_npl/prod/forward_citation_lag_by_year.csv",
+    "step2_competitive_landscape/outputs/run_03_citations_npl/prod/npl_science_lag_by_year.csv",
+    "step2_competitive_landscape/outputs/run_03_citations_npl/prod/fig_03_inter_firm_citation_balance.png"
+  ],
+  "env": "PROD",
+  "metrics": {
+    "deduplicated_backward_pairs": 1280,
+    "ep_sector_applications": 223,
+    "ep_share_citing_npl_pct": 49.78,
+    "inter_firm_app_edges": 1,
+    "tchibo_anomaly_candidates": 0
+  },
+  "parameters": {
+    "citing_office_control": "EP",
+    "flow_origins": [
+      "APP"
+    ],
+    "tchibo_max_out_to_in_ratio": 0.25,
+    "tchibo_min_cited_by_others": 3
+  },
+  "run_id": "STEP2-RUN03-PROD",
+  "script": "step2_competitive_landscape/scripts/run_03_ep_citations_and_npl_science.py",
+  "timestamp_utc": "2026-12-13T14:08:15.363248+00:00"
+}

@@ -1,0 +1,19 @@
+{
+  "artifacts": [
+    "step2_competitive_landscape/outputs/run_01_harmonization/offline/patstat_500_gold_benchmark.csv"
+  ],
+  "env": "OFFLINE",
+  "metrics": {
+    "gold_cleanco_f1": 0.0051,
+    "name_cleaning_method": "cleanco",
+    "verified_groups_rules_count": 20
+  },
+  "parameters": {
+    "groups_rules": 20,
+    "last_complete_year": 2022,
+    "method": "cleanco"
+  },
+  "run_id": "STEP2-RUN01-OFFLINE",
+  "script": "step2_competitive_landscape/scripts/run_01_applicant_harmonization.py",
+  "timestamp_utc": "2026-12-13T14:03:15.810966+00:00"
+}

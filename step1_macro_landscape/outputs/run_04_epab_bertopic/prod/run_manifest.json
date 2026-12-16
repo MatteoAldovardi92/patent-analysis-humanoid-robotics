@@ -1,0 +1,31 @@
+{
+  "artifacts": [
+    "step1_macro_landscape/outputs/run_04_epab_bertopic/prod/epab_en_corpus.csv",
+    "step1_macro_landscape/outputs/run_04_epab_bertopic/prod/bertopic_document_topics.csv",
+    "step1_macro_landscape/outputs/run_04_epab_bertopic/prod/bertopic_topic_summary.csv",
+    "step1_macro_landscape/outputs/run_04_epab_bertopic/prod/bertopic_annual_topic_shares.csv",
+    "step1_macro_landscape/outputs/run_04_epab_bertopic/prod/bertopic_topic_maturity.csv",
+    "step1_macro_landscape/outputs/run_04_epab_bertopic/prod/fig_06_bertopic_share_evolution.png"
+  ],
+  "env": "PROD",
+  "metrics": {
+    "embedding_dim": 384,
+    "ep_documents_with_claims_cached": 201,
+    "max_seq_length": 512,
+    "median_tokens": 234.0,
+    "min_cluster_size_used": 15,
+    "n_documents_encoded": 4025,
+    "n_substantive_topics": 34,
+    "outlier_topic_minus1_share": 0.3406,
+    "truncation_share": 0.003
+  },
+  "parameters": {
+    "include_patstat_abstracts": false,
+    "min_cluster_size": 15,
+    "model_name": "graziasveva93/sbert-adapt-ub",
+    "random_state": 42
+  },
+  "run_id": "STEP1-RUN04-PROD",
+  "script": "step1_macro_landscape/scripts/run_04_epab_fulltext_and_bertopic.py",
+  "timestamp_utc": "2026-12-13T11:08:53.776444+00:00"
+}

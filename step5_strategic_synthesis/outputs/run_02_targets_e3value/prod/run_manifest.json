@@ -1,0 +1,19 @@
+{
+  "artifacts": [
+    "step5_strategic_synthesis/outputs/run_02_targets_e3value/prod/electrolux_h1_h2_target_shortlist.csv",
+    "step5_strategic_synthesis/outputs/run_02_targets_e3value/prod/electrolux_make_buy_ally_matrix.csv",
+    "step5_strategic_synthesis/outputs/run_02_targets_e3value/prod/e3value_actor_profitability.csv",
+    "step5_strategic_synthesis/outputs/run_02_targets_e3value/prod/fig_01_e3value_surplus_comparison.png"
+  ],
+  "env": "PROD",
+  "metrics": {
+    "recommended_e3value_all_actors_positive": true,
+    "shortlisted_targets": 8
+  },
+  "parameters": {
+    "shortlist_top_k": 8
+  },
+  "run_id": "STEP5-RUN02-PROD",
+  "script": "step5_strategic_synthesis/scripts/run_02_electrolux_shortlist_and_e3value.py",
+  "timestamp_utc": "2026-12-15T08:42:38.183060+00:00"
+}

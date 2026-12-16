@@ -1,0 +1,31 @@
+{
+  "artifacts": [
+    "step2_competitive_landscape/outputs/run_02_concentration_entry/prod/sector_six_concentration_measures.csv",
+    "step2_competitive_landscape/outputs/run_02_concentration_entry/prod/rolling_concentration_windows.csv",
+    "step2_competitive_landscape/outputs/run_02_concentration_entry/prod/country_concentration_and_2d.csv",
+    "step2_competitive_landscape/outputs/run_02_concentration_entry/prod/kendall_tau_concordance.csv",
+    "step2_competitive_landscape/outputs/run_02_concentration_entry/prod/top_incumbents_and_entrants.csv",
+    "step2_competitive_landscape/outputs/run_02_concentration_entry/prod/yearly_entry_and_exit_series.csv",
+    "step2_competitive_landscape/outputs/run_02_concentration_entry/prod/two_period_subfield_growth.csv",
+    "step2_competitive_landscape/outputs/run_02_concentration_entry/prod/fig_01_lorenz_and_rolling_hh.png",
+    "step2_competitive_landscape/outputs/run_02_concentration_entry/prod/fig_02_entry_exit_and_subfields.png"
+  ],
+  "env": "PROD",
+  "metrics": {
+    "corporate_firms_complete": 468,
+    "firm_1_over_HH": 40.152,
+    "firm_CR4_pct": 26.813,
+    "firm_Gini": 0.5644,
+    "firm_HH": 0.02491,
+    "firm_Lotka_L": -1.0622
+  },
+  "parameters": {
+    "disappearance_mask_years": 3,
+    "groups_rules": 20,
+    "rolling_window": 3,
+    "split_year_incumbent": 2016
+  },
+  "run_id": "STEP2-RUN02-PROD",
+  "script": "step2_competitive_landscape/scripts/run_02_concentration_and_entry_exit.py",
+  "timestamp_utc": "2026-12-13T14:26:35.117592+00:00"
+}

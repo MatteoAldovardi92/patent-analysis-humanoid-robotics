@@ -1,0 +1,46 @@
+metadata:
+  source_zip: CPCTitleList202608.zip
+  query_version: v1.2
+  total_dictionary_symbols: 254314
+  verified_main_groups: 2
+  verified_candidate_symbols: 2
+  status: verified_against_live_cpc_zip
+groups:
+  B25J:
+    official_title: MANIPULATORS; CHAMBERS PROVIDED WITH MANIPULATION DEVICES ({manipulators specially adapted for
+      use in surgery A61B34/70; manipulators used in cleaning hollow articles B08B9/04}; manipulators associated
+      with rolling mills B21B39/20; manipulators associated with forging machines B21J13/10; {manipulators associated
+      with picking-up and placing mechanisms B23P19/007}; means for holding wheels or parts thereof B60B30/00; {vehicles
+      with ground-engaging propulsion means, e.g. walking members B62D57/02, B62D57/032; devices for picking-up
+      and depositing articles or materials between conveyors B65G47/90, B65G47/91; manipulators with gripping or
+      holding means for transferring packages B65H67/065}; cranes B66C; {manipulators used in the protection or
+      supervision of pipe-line installations F17D5/00; walking equipment adapted for nuclear steam-generators F22B37/006};
+      manipulators specially adapted for, or associated with, nuclear reactors G21C; {apparatus used for handling
+      wafers during manufacture or treatment of semiconductor H10P72/50})
+    level: ''
+    lineage: MANIPULATORS; CHAMBERS PROVIDED WITH MANIPULATION DEVICES ({manipulators specially adapted for use
+      in surgery A61B34/70; manipulators used in cleaning hollow articles B08B9/04}; manipulators associated with
+      rolling mills B21B39/20; manipulators associated with forging machines B21J13/10; {manipulators associated
+      with picking-up and placing mechanisms B23P19/007}; means for holding wheels or parts thereof B60B30/00; {vehicles
+      with ground-engaging propulsion means, e.g. walking members B62D57/02, B62D57/032; devices for picking-up
+      and depositing articles or materials between conveyors B65G47/90, B65G47/91; manipulators with gripping or
+      holding means for transferring packages B65H67/065}; cranes B66C; {manipulators used in the protection or
+      supervision of pipe-line installations F17D5/00; walking equipment adapted for nuclear steam-generators F22B37/006};
+      manipulators specially adapted for, or associated with, nuclear reactors G21C; {apparatus used for handling
+      wafers during manufacture or treatment of semiconductor H10P72/50})
+    subgroups_level_2: []
+  B62D57/00:
+    official_title: Vehicles characterised by having other propulsion or other ground- engaging means than wheels
+      or endless track, alone or in addition to wheels or endless track (sledges B62B; motor sledges B62M)
+    level: 0
+    lineage: Vehicles characterised by having other propulsion or other ground- engaging means than wheels or endless
+      track, alone or in addition to wheels or endless track (sledges B62B; motor sledges B62M)
+    subgroups_level_2:
+    - symbol: B62D57/032
+      level: 2
+      description: with alternately or sequentially lifted supporting base and legs; with alternately or sequentially
+        lifted feet or skid (B62D57/024 takes precedence)
+      lineage: Vehicles characterised by having other propulsion or other ground- engaging means than wheels or
+        endless track, alone or in addition to wheels or endless track (sledges B62B; motor sledges B62M) > with
+        ground-engaging propulsion means, e.g. walking members > with alternately or sequentially lifted supporting
+        base and legs; with alternately or sequentially lifted feet or skid (B62D57/024 takes precedence)

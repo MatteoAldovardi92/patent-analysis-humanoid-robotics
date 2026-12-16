@@ -1,0 +1,18 @@
+{
+  "artifacts": [
+    "step5_strategic_synthesis/outputs/run_01_theory_pest/prod/collected_empirical_metrics.json",
+    "step5_strategic_synthesis/outputs/run_01_theory_pest/prod/theory_to_metric_synthesis.csv",
+    "step5_strategic_synthesis/outputs/run_01_theory_pest/prod/pest_regulatory_matrix.csv"
+  ],
+  "env": "PROD",
+  "metrics": {
+    "diagnosed_lifecycle_phase": "Fluid Phase (Pre-Dominant Design)",
+    "upstream_metrics_populated": "26/27"
+  },
+  "parameters": {
+    "allow_partial": false
+  },
+  "run_id": "STEP5-RUN01-PROD",
+  "script": "step5_strategic_synthesis/scripts/run_01_theory_metric_and_pest_synthesis.py",
+  "timestamp_utc": "2026-12-15T08:42:36.646344+00:00"
+}

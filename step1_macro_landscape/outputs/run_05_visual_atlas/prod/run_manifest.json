@@ -1,0 +1,28 @@
+{
+  "artifacts": [
+    "step1_macro_landscape/outputs/run_05_visual_atlas/prod/world_markets_vs_origin_table.csv",
+    "step1_macro_landscape/outputs/run_05_visual_atlas/prod/cpc4_annual_shares_100pct.csv",
+    "step1_macro_landscape/outputs/run_05_visual_atlas/prod/ip5_annual_shares_100pct.csv",
+    "step1_macro_landscape/outputs/run_05_visual_atlas/prod/fig_07_world_choropleth_markets_vs_origin.png",
+    "step1_macro_landscape/outputs/run_05_visual_atlas/prod/fig_08_temporal_stacked_cpc4_and_geo.png",
+    "step1_macro_landscape/outputs/run_05_visual_atlas/prod/umap_2d_coordinates.csv",
+    "step1_macro_landscape/outputs/run_05_visual_atlas/prod/fig_09_umap_semantic_density_heatmap.png"
+  ],
+  "env": "PROD",
+  "metrics": {
+    "countries_in_world_table": 49,
+    "ep_supranational_share_pct": 5.64,
+    "umap_documents_mapped": 4025,
+    "umap_projection_method": "UMAP, cosine",
+    "used_world_choropleth_polygons": true,
+    "wo_supranational_share_pct": 8.28
+  },
+  "parameters": {
+    "last_complete_year": 2022,
+    "world_geojson": "/home/jovyan/lost+found/patent-analysis-humanoid-robotics/data/world_geo/ne_110m_admin_0_countries.geojson",
+    "year_min": 2000
+  },
+  "run_id": "STEP1-RUN05-PROD",
+  "script": "step1_macro_landscape/scripts/run_05_maps_and_visual_atlas.py",
+  "timestamp_utc": "2026-12-13T11:26:53.478933+00:00"
+}

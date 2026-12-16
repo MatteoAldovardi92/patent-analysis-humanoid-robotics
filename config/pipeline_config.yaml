@@ -1,0 +1,174 @@
+# config/pipeline_config.yaml
+# Shared tunable configuration for Steps 1 -> 5 of the Humanoid Robotics Patent Landscaping
+# & Valuation pipeline (Electrolux AB Strategic Mandate).
+# Note: Quote two-letter strings like "NO" (Norway) or "no" to prevent YAML 1.1 boolean parsing.
+
+project:
+  name: "Humanoid Robotics Patent Landscaping & Valuation"
+  client: "Electrolux AB"
+  master_cohort_relpath: "step0_sector_delimitation/outputs/frozen/{env_lower}/step0_master_families.csv"
+  cpc_zip_default: "/tmp/CPCTitleList202608.zip"
+
+# ---------------------------------------------------------------------------
+# Step 1: Macro-Technological Landscape, Sector Dynamics & EPAB Dynamic NLP
+# ---------------------------------------------------------------------------
+step1:
+  year_min: 2000
+  year_max: 2025
+  truncated_years: 3                 # EPC Art. 93 18-month confidentiality + PATSTAT ingestion lag
+  last_complete_year: 2022           # Locked after Step 1 Run 01 inspection (year_max - truncated_years)
+  lagged_grant_window: [2010, 2017]  # Mature window for right-truncation-free Step 1 grant rate checks
+  top_n_categories: 8                # Top-N categories before pooling into "Other" (T02 convention)
+  ip5_offices: ["CN", "EP", "JP", "KR", "US"]
+
+  # Mapping from verified CPC prefixes to the 5 Humanoid Robotics Mechatronic Pillars & Electrolux Horizons
+  electrolux_pillars:
+    P1_bipedal_locomotion:
+      label: "Pillar 1: Bipedal Locomotion & Dynamic Balance"
+      horizon: "H1"
+      prefixes: ["B62D57/032", "B62D57/028", "B62D57/02"]
+    P2_human_form_control:
+      label: "Pillar 2: Human-Form Morphology, Domestic Service & Control"
+      horizon: "H1_H2"
+      prefixes: ["B25J9/0003", "B25J9/0006", "B25J9/0087", "B25J9/16", "G05B2219/40"]
+    P3_joints_dexterous_hands:
+      label: "Pillar 3: Articulated Joints & Dexterous Actuation"
+      horizon: "H2"
+      prefixes: ["B25J17/00", "B25J17/02", "B25J9/10", "B25J15/00", "B25J15/08", "B25J15/10", "B25J15/12"]
+    P4_tactile_safe_sensing:
+      label: "Pillar 4: Multimodal Sensory Perception & Human-Safe Interaction"
+      horizon: "H2"
+      prefixes: ["B25J13/08", "B25J13/00", "B25J19/02", "B25J19/06"]
+    P5_service_navigation:
+      label: "Pillar 5: Service Tasks & Autonomous Indoor Navigation"
+      horizon: "H2"
+      prefixes: ["B25J11/00", "B25J5/00", "G05D1/02", "G05D1/24"]
+
+  bertopic:
+    model_name: "graziasveva93/sbert-adapt-ub"
+    batch_size: 64
+    epab_batch_size: 5000
+    umap_n_neighbors: 15
+    umap_n_components: 5
+    umap_min_dist: 0.0
+    umap_metric: "cosine"
+    random_state: 42
+    min_cluster_size: 15
+    ngram_range: [1, 2]
+    # Generic sector nouns stripped ONLY in post-clustering c-TF-IDF (never before SBERT embedding!)
+    sector_stop_words:
+      - "robot"
+      - "robots"
+      - "robotic"
+      - "robotics"
+      - "humanoid"
+      - "biped"
+      - "bipedal"
+      - "manipulator"
+      - "manipulators"
+      - "anthropomorphic"
+
+# ---------------------------------------------------------------------------
+# Step 2: Competitive Landscape, Citation Networks & Spatial Spillovers
+# ---------------------------------------------------------------------------
+step2:
+  name_cleaning_method: "cleanco"    # "dictionary" or "cleanco" (plus config/groups_map.yaml regex)
+  patstat_500_gold_relpath: "knowledge_lake_matteo_aldovardi/01_course_tutorials/tutorial_1/PATSTAT_500_label_datav4.csv"
+  top_raw_export_limit: 200
+  top_n_firms: 20
+  split_year_incumbent: 2016         # Incumbent (< split_year) vs. Entrant (>= split_year)
+  concentration_rolling_window: 3
+  disappearance_mask_years: 3        # Mask disappearance rate for year > last_complete_year - 3 (T11)
+  citing_offices: ["EP"]             # Mandatory EPO citing control to avoid US Duty of Candor bias (T30)
+  flow_origins: ["APP"]              # Applicant-given citations for knowledge-flow graphs (T30)
+  tchibo_min_cited_by_others: 3      # Structural screen: in_degree_others >= min & out_ratio <= max
+  tchibo_max_out_to_in_ratio: 0.25
+  spatial:
+    nuts_year: 2021
+    crs_epsg: 3035
+    local_geo_dir: "data/nuts2021"
+    eurostat_url_template: "https://raw.githubusercontent.com/eurostat/Nuts2json/master/pub/v2/2021/3035/10M/{layer}.json"
+    distance_bands_km: [-1, 1, 100, 300, 600, 10000]
+    distance_band_labels: ["same NUTS 3", "< 100 km", "100-300 km", "300-600 km", "> 600 km"]
+
+# ---------------------------------------------------------------------------
+# Step 3: Present Portfolio Valuation & Mature 22-Indicator Profiles (T40, L22-23)
+# ---------------------------------------------------------------------------
+step3:
+  # Calibrated empirically in Step 3 Run 01 from the EP grant-rate & 5-yr citation completeness curve:
+  # 2010-2018 achieves 100% 5-yr citation coverage (vs. 87.9% in 2019).
+  # Lowered min_families from 10 -> 8 after tightening to 2010-2018 so Honda (9 families) enters
+  # the scored corporate panel (6 -> 7 firms, 10.5% window coverage) while preserving noise gating.
+  present_window: [2010, 2018]
+  last_citation_year: 2025
+  min_families: 8                    # Lowered 10 -> 8 on 2010-2018 window to include Honda (9 families)
+  max_scored_firms: 25
+  citation_window_years: 5           # Clarivate/OECD 5-year forward citation window (3yr & 7yr tested)
+  blocking_top_share: 0.10           # Top 10% of cohort on Category X|I citations (TLS215)
+  cohort_keys: ["cpc4", "priority_year"]
+  quadrilateral_offices: ["CN", "EP", "JP", "US"]
+  clarivate_weights:
+    influence: 0.40
+    globalization: 0.25
+    success: 0.20
+    volume: 0.15
+  primary_aggregation_method: "rrf"  # Both "mean" (Ratio-to-Mean) and "rrf" (Reciprocal Rank Fusion) computed
+
+# ---------------------------------------------------------------------------
+# Step 4: Ex-Ante Future Scoring (Econometric + Predictive ML) & Magic Quadrant (L29)
+# ---------------------------------------------------------------------------
+step4:
+  future_window: [2020, 2025]
+  future_prior_window: [2015, 2019]
+  econometric_mature_window: [2005, 2019]
+  min_recent_families: 8             # Raised 5 -> 8 (aligns w/ Step 3, reduces small-sample variance; Agibot stays in, 5-7 move to Watchlist)
+  recomb_burn_in_year: 2005          # Historical burn-in cutoff for Novelty in Recombination (NR)
+  future_weights:
+    novelty_recomb: 0.25
+    originality_top10: 0.20
+    science_closeness: 0.15
+    hot_subfield_growth: 0.25
+    claim1_breadth_and_legal: 0.15
+
+  # Family B: Supervised Predictive ML & Nascent-Sector Transfer (Lecture 29 Part V-VI)
+  predictive_ml:
+    train_window: [2000, 2016]
+    test_window: [2017, 2019]
+    predict_window: [2020, 2025]
+    target_citation_horizon_years: 3
+    target_top_quantile: 0.80        # Top 20% breakthrough hit (Han et al. 2022; 0.90 also audited)
+    cpc_neighbor_prefixes: ["B25J", "B62D57"]  # Lesson 29 Humanoid Robotics Q&A Remedy #2
+    max_transfer_families: 6000
+    embedding_pca_components: 16     # Scaled text subspace concatenated with standardized tabular X_t0
+    precision_at_k: [10, 25, 50]
+    random_state: 42
+    primary_firm_aggregation: "top_decile_share"  # Compared vs. "mean", "sum", "max_top3"
+
+  # Cross-family Future Score synthesis & Gartner 2D Magic Quadrant (X: Vision, Y: Execution)
+  consensus_future_blend:
+    econometric_rule_based: 0.50
+    predictive_ml: 0.50
+  quadrant_threshold_mode: "median"
+
+# ---------------------------------------------------------------------------
+# Step 5: Strategic Frameworks, PEST Analysis & Electrolux Board Mandate
+# ---------------------------------------------------------------------------
+step5:
+  shortlist_top_k: 8
+  e3value_scenarios:
+    h1_smart_factory_raas:
+      horizon: "H1 (1-3 yrs)"
+      annual_units_deployed: 50
+      raas_annual_fee_eur_per_unit: 48000.0
+      electrolux_labor_ergonomics_savings_eur_per_unit: 72000.0
+      integrator_service_cost_eur_per_unit: 18000.0
+      component_oem_royalty_eur_per_unit: 12000.0
+      supplier_manufacturing_cost_eur_per_unit: 6500.0
+    h2_domestic_modular_ecosystem:
+      horizon: "H2 (3-8 yrs)"
+      annual_households_served: 10000
+      household_subscription_and_premium_eur: 420.0
+      electrolux_appliance_hw_and_service_cost_eur: 210.0
+      electrolux_data_flywheel_retention_value_eur: 95.0
+      modular_subsystem_license_fee_eur: 85.0
+      specialist_rd_amortization_cost_eur: 35.0

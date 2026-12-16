@@ -1,155 +1,74 @@
-# Patent Landscaping & Valuation: Humanoid Robotics for Electrolux
+# Patent Landscaping & Valuation: Humanoid Robotics for Electrolux AB
 
 [![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Academic Project](https://img.shields.io/badge/Course-Innovation%20Management-informational.svg)](https://www.polito.it/)
-[![Data Source](https://img.shields.io/badge/Data-EPO%20PATSTAT-red.svg)](https://www.epo.org/searching-for-patents/business/patstat.html)
+[![Course: Innovation Management](https://img.shields.io/badge/Course-Innovation%20Management-informational.svg)](https://www.polito.it/)
+[![Data Source: EPO TIP / PATSTAT](https://img.shields.io/badge/Data-EPO%20PATSTAT%20%26%20EPAB-red.svg)](https://www.epo.org/searching-for-patents/business/patstat.html)
 
-An end-to-end econometric and machine learning pipeline for technological intelligence, patent landscaping, and strategic portfolio valuation in the **Humanoid Robotics & Bipedal Systems** domain, developed for **Electrolux AB**.
+Empirical patent landscaping, competitive network intelligence, and strategic IP portfolio valuation in **Humanoid Robotics, Bipedal Locomotion & Dexterous Manipulation**, developed for **Electrolux AB** (*Innovation Management & Patent Intelligence*, M.Sc. in Data Science & Engineering, Politecnico di Torino, A.Y. 2026/27).
 
----
-
-## 1. Executive Summary & Academic Context
-
-* **Institution:** Politecnico di Torino (M.Sc. Data Science and Engineering)
-* **Course:** Innovation Management
-* **Supervisors:** Prof. Marco Cantamessa & Dott. Giacomo Masali (Teaching Assistant / Tutor)
-* **Assigned Sector:** Humanoid Robotics & Bipedal Systems
-* **Client Organization:** Electrolux AB
-* **Primary Data Source:** European Patent Office (EPO) PATSTAT via the Technology Intelligence Platform (TIP)
-
-### Strategic Client Mandate (Electrolux)
-Electrolux is a global leader in home appliances and consumer experience products. Venturing into humanoid and adaptive robotics represents a multi-horizon strategic initiative:
-1. **Horizon 1 (Industrial Automation):** Deploying modular manipulation, compliant actuators, and flexible assembly robotics across global appliance manufacturing plants to enhance ergonomic safety and operational throughput.
-2. **Horizon 2 (Smart Domestic Ecosystem):** Pioneering domestic bipedal navigation, assistive home robotics, and human-robot interaction (HRI) in home living spaces.
-3. **M&A & Partner Scouting:** Distinguishing between entrenched incumbents (**Leaders**), fast-moving agile startups (**Visionaries**), specialized component suppliers (**Niche Players**), and fast followers (**Challengers**) to inform capital allocation and secure Freedom to Operate (FTO).
+> **Project Status:** Steps 0–2 are complete. Steps 3–5 are implemented and pending empirical execution on the EPO Technology Intelligence Platform (TIP) and local Python.
 
 ---
 
-## 2. Mathematical & Econometric Valuation Framework
+## 1. Strategic Mandate & Business Framing (Electrolux AB)
 
-### 2.1. Foundational Data Protocols
-* **Unit of Analysis:** The **DOCDB Patent Family** (`docdb_family_id`). Aggregates multiple national filings of the same invention into a single unit, eliminating jurisdiction-filing inflation.
-* **Time Anchor:** `earliest_filing_year` (priority date), reflecting the true moment of invention.
-* **18-Month Publication Lag:** The most recent 3 years are programmatically flagged (`is_truncated = True`) to prevent confusing administrative publication delays with technological decline.
+| Horizon | Target Environment | Mechatronic & IP Focus | Strategic Mode for Electrolux |
+| :--- | :--- | :--- | :--- |
+| **Horizon 1 (Near-Term, 1–3 yrs)** | **Smart Factory & Industrial Logistics** | Bipedal/wheeled-legged material handling, structured assembly, high-duty-cycle actuators (`B62D 57/02`, `B62D 57/032`, `B25J 9/`) | **Process adopter / pilot partner** on Electrolux manufacturing lines; avoid reinventing core locomotion IP. |
+| **Horizon 2 (Medium/Long-Term, 3–8 yrs)** | **Unstructured Domestic & Assistive Environments** | Compliant manipulation (`B25J 15/00`, `B25J 17/02`), tactile sensing (`B25J 13/08`), human-safe control (`B25J 9/16`), domestic service (`B25J 9/0003`, `B25J 11/008`) | **M&A, CVC minority stakes, JVs, or targeted IP licensing** in enabling subsystems + leveraging Electrolux's **complementary assets** (service network, safety compliance, appliance ergonomics). |
 
-### 2.2. Classical Econometric Indicators
-* **Market Concentration (Herfindahl-Hirschman Index):**
-  $$HHI = \sum_{i=1}^K s_i^2$$
-  Where $s_i$ is the share of firm $i$ in total DOCDB families.
-* **Technological Generality (Trajtenberg, Henderson, & Jaffe, 1997):**
-  $$Generality_i = 1 - \sum_{j=1}^J s_{ij}^2$$
-  Where $s_{ij}$ is the share of forward citations received belonging to CPC class $j$.
-
-### 2.3. The 2D Strategic Magic Quadrant
-* **Present Score ($X$-Axis):** Combines normalized forward citations (Hall, Jaffe, & Trajtenberg, 2001), portfolio volume, grant-to-filing success ratio, and geographical family scope.
-  $$PresentScore(f) = w_1 \cdot \widetilde{Volume}(f) + w_2 \cdot \widetilde{Influence}(f) + w_3 \cdot SuccessRate(f) + w_4 \cdot \widetilde{Scope}(f)$$
-* **Future Score ($Y$-Axis):** Integrates text semantic novelty (via DeepMind's EmbeddingGemma 2 / lexical distance to prior art), citation graph centrality (PageRank, Betweenness), and technological generality.
-* **Strategic Quadrants:**
-  * **Visionaries (Top-Left):** Prime M&A targets holding high-novelty, breakthrough IP.
-  * **Leaders (Top-Right):** Dominant incumbents with extensive portfolios and high technological centrality.
-  * **Niche Players (Bottom-Left):** Specialized component vendors (actuators, harmonic reducers, grippers).
-  * **Challengers (Bottom-Right):** High-volume fast followers.
+### Core Five Mechatronic Pillars
+1. **Pillar 1 — Bipedal Locomotion & Dynamic Balance:** `B62D 57/032`, `B62D 57/028`, `B62D 57/02`.
+2. **Pillar 2 — Human-Form Morphology, Domestic Service & Program Control:** `B25J 9/0003`, `B25J 9/0087`, `B25J 9/16*`, `G05B 2219/40*` (auditing exoskeleton boundary `B25J 9/0006` & `A61H 3/00`).
+3. **Pillar 3 — Articulated Joints & Dexterous Actuation:** `B25J 17/02` (`17/0208`), `B25J 9/1025`, `B25J 15/0009`, `B25J 15/08`–`15/12`.
+4. **Pillar 4 — Multimodal Sensory Perception & Human-Safe Interaction:** `B25J 13/08` (`13/081`–`13/085`), `B25J 19/021`, `B25J 19/06`.
+5. **Pillar 5 — Service Tasks & Autonomous Indoor Navigation:** `B25J 11/0005`, `B25J 11/008` (`11/0085`), `B25J 5/00`, `G05D 1/246`.
 
 ---
 
-## 3. Repository Architecture
+## 2. Project Pipeline (EPO TIP `PATSTAT` & `EPAB`)
 
-```text
-patent-analysis-humanoid-robotics/
-├── README.md                          # Project documentation and setup instructions
-├── LICENSE                            # MIT License
-├── requirements.txt                  # Python dependencies
-├── .gitignore                         # Bulk data & credentials exclusion
-├── config/
-│   └── sector.yaml                    # Sector definitions, CPC codes, time windows
-├── src/
-│   ├── __init__.py
-│   ├── clean.py                       # Family deduplication & publication lag handling
-│   ├── extract.py                     # EPO TIP PATSTAT connection & query runner
-│   ├── landscape.py                   # Macro dynamics, S-curve, HHI concentration
-│   ├── present_score.py               # Normalized citation influence & execution score
-│   ├── future_score.py                # Graph centrality & novelty metrics
-│   ├── magic_quadrant.py              # 2D Magic Quadrant generation & plotting
-│   ├── 01_extract.py                  # Step 1 script wrapper
-│   ├── 02_clean.py                    # Step 2 script wrapper
-│   ├── 03_landscape.py                # Step 3 script wrapper
-│   ├── 04_present_score.py            # Step 4 script wrapper
-│   ├── 05_future_score.py             # Step 5 script wrapper
-│   ├── 06_magic_quadrant.py           # Step 6 script wrapper
-│   ├── utils/
-│   │   ├── __init__.py
-│   │   └── sql_loader.py              # Jinja2 template renderer for dynamic SQL
-│   └── sql/                           # Parameterized Jinja2 SQL query templates
-│       ├── extract_families.sql.j2
-│       ├── extract_cpc.sql.j2
-│       ├── extract_citations.sql.j2
-│       └── extract_applicants.sql.j2
-├── tests/
-│   ├── __init__.py
-│   ├── test_cleaning.py               # Unit tests for deduplication & lag flagging
-│   ├── test_indicators.py             # Unit tests for HHI, Generality, Normalized Citations
-│   └── data/
-│       └── toy_families.csv           # Synthetic 10-row dataset for offline testing
-├── docs/
-│   └── MASTERPLAN.md                  # Comprehensive course masterplan and roadmap
-└── outputs/
-    ├── figures/                       # S-curves, bar charts, Magic Quadrant (.png)
-    ├── tables/                        # Clean indicator tables and rankings (.csv)
-    └── sample_data.csv                # Minimal sample dataset (<100 rows)
-```
+| Step | Core Analytical Scope | Key Methods & Data Sources |
+| :--- | :--- | :--- |
+| **Step 0: Sector Delimitation** | Programmatic CPC verification (`CPCTitleListYYYYMM.zip`) + two-pronged retrieval (`Query A` tiered CPC/keywords with `.outerjoin` family propagation vs. `Query B` `BM25Okapi` & `graziasveva93/sbert-adapt-ub` `384`-dim similarity + Semantic Residual) + `100`-DOCDB-family manual P/R/$F_1$ audit. | `PatstatClient` (`TEST` $\to$ `PROD`), `TLS201`, `TLS202`, `TLS203`, `TLS224`. |
+| **Step 1: Macro Landscape & NLP** | Dual-unit (`docdb_family_id` & `appln_id`) growth vs. PATSTAT baseline (`ipr_type = 'PI'`, `LAST_COMPLETE_YEAR = YEAR_MAX - 3`), WIPO Innovation Maturity Matrix ($R$ vs. $\log_{10} \sum w_i$), fractional CPC & WIPO-35/5 mixes, IP5 vs. R&D geography, `EPABClient` full text, and `BERTopic` (`UMAP(..., random_state=42)` + `c-TF-IDF` without `min_df`). | `TLS201`, `TLS224`, `TLS230`, `TLS901`, `TLS206`, `TLS207`, `EPABClient`. |
+| **Step 2: Competitive Landscape & Spillovers** | Corporate applicant harmonization (`psn_name`, `cleanco`, regex `GROUPS`), 6 concentration metrics ($CR_4$, $HH$, $1/HH$, $CV$, Gini, Lotka $L$), *de alio* vs. *de novo* entry/exit, `EP`-only `APP` vs. `SEA` citation graph (`TLS215` $X/Y/A/I$), `TLS214` NPL science lag, and JTH (1993) NUTS-3 spatial spillovers (`EPSG:3035`, `.representative_point()`, 5 distance bands). | `TLS206`, `TLS207`, `TLS211`, `TLS212`, `TLS214`, `TLS215`, Eurostat `NUTS 2021`. |
+| **Step 3: Present Valuation** | Empirical grant-lag window, Clarivate 4D Present Value Score with Ratio-to-Mean, Reciprocal Rank Fusion and Leave-One-Out sensitivity, plus mature patent quality profiles. | `TLS201`, `TLS215`, `TLS228`, `TLS231`, `EPAB.claims`. |
+| **Step 4: Future Scoring & Magic Quadrant** | Build ex-ante features, compare econometric and predictive Future Scores, then combine Future Score (vision) with Step 3's Present Score (execution) in Run 04. | PATSTAT, Step 1 text artifacts and Step 3 Present Scores. |
+| **Step 5: Strategic Synthesis** | Use Step 4's Magic Quadrant and upstream evidence for the Electrolux H1/H2 shortlist, PEST assessment, $e^3\text{value}$ analysis and report and deck scaffolds. | Steps 0–4 empirical outputs and course theory frameworks. |
 
 ---
 
-## 4. Quickstart & Installation
+## 3. Deliverables & Repository Structure
 
-### 4.1. Setup Environment
+* **Team Size:** 3–4 students (*Innovation Management*, Politecnico di Torino).
+* **Final Deliverables:** Executive Report (PDF, 15–20 pages), Presentation Slides (15 minutes), and reproducible Python/SQL notebooks & scripts.
+
+| Path | Role |
+| :--- | :--- |
+| `step0_sector_delimitation/` | **Step 0** (`5` sequential runs): CPC verification, PATSTAT scoping, Query A, Query B (`sbert-adapt-ub`) & semantic residual, 100-family audit & freeze (`scripts/`, `outputs/`, `reports/`). |
+| `step1_macro_landscape/` | **Step 1** (`5` sequential runs): Temporal baseline, technology mix / Maturity Matrix, IP5 vs. R&D geography, `EPABClient` + `BERTopic`, visual atlas. |
+| `step2_competitive_landscape/` | **Step 2** (`4` sequential runs): Entity harmonization (`GROUPS`), concentration & entry/exit, `EP` citation graph & `TLS214` NPL, JTH (1993) NUTS-3 spillovers. |
+| [`step3_present_valuation/`](step3_present_valuation/) | **Step 3** (`3` runs): Grant-lag calibration, Clarivate 4D and mature patent profiles. |
+| [`step4_future_scoring/`](step4_future_scoring/) | **Step 4** (`4` runs): Ex-ante feature store, econometric and predictive scores, and Magic Quadrant. |
+| [`step5_strategic_synthesis/`](step5_strategic_synthesis/) | **Step 5** (`3` runs): Theory-to-metric synthesis and PEST, Electrolux shortlist and $e^3\text{value}$, executive report and deck scaffolds. |
+| `config/` | Shared verified configs (`sector_config.yaml`, `focal_patents.yaml`, `cpc_taxonomy_verified.yaml`). |
+| `src/` | Shared Python library modules (`src/step0/`, etc.) aligned with EPO TIP (`PatstatClient`, `EPABClient`). |
+| `tests/` | Automated unit tests (`unittest` / `pytest`). |
+| `requirements.txt` | Core Python dependencies for local testing and TIP NLP/spatial analysis. |
+
+---
+
+## 4. Quickstart & Compliance
+
 ```bash
-git clone https://github.com/MatteoAldovardi92/patent-analysis-humanoid-robotics.git
-cd patent-analysis-humanoid-robotics
-
-# Create and activate virtual environment
-python3 -m venv venv
-source venv/bin/activate
-
-# Install dependencies
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-### 4.2. Run the Full Analysis Pipeline
-You can execute the pipeline end-to-end (which automatically utilizes mock/sample data if running outside the EPO TIP cloud platform):
-
-```bash
-# 1. Clean and deduplicate patent families
-python3 src/02_clean.py
-
-# 2. Compute macro landscape dynamics & HHI
-python3 src/03_landscape.py
-
-# 3. Calculate Present Scores
-python3 src/04_present_score.py
-
-# 4. Calculate Future Scores
-python3 src/05_future_score.py
-
-# 5. Generate 2D Strategic Magic Quadrant
-python3 src/06_magic_quadrant.py
-```
-
-All generated charts will be saved to `outputs/figures/` and metrics tables to `outputs/tables/`.
-
-### 4.3. Run Unit Tests
-To run the automated test suite on synthetic toy datasets with verified analytical solutions:
-```bash
 python3 -m unittest discover -s tests
-# or with pytest
-pytest tests/
 ```
 
----
-
-## 5. Compliance, Copyright & Data Terms
-
-* **EPO PATSTAT Database Terms:** The raw European Patent Office PATSTAT database is subject to EPO terms of use. In accordance with database rules and course guidelines (*"Do not commit bulk PATSTAT extracts; commit the queries, a small sample, and a data dictionary"*), this repository **does not contain bulk extracts of raw PATSTAT data**. All extraction queries are transparently documented as parameterized Jinja2 templates in `src/sql/`.
-* **Academic Fair Use Disclaimer:** This project is an independent academic study conducted for the *Innovation Management* course at Politecnico di Torino. It is not commissioned, sponsored, or endorsed by Electrolux AB. Patent data analyzed is strictly derived from public patent disclosures published by international patent authorities.
-* **Code License:** The code and pipeline architecture in this repository are released under the [MIT License](LICENSE).
+* **EPO PATSTAT Data Compliance:** Never commit bulk PATSTAT/EPAB extracts or personal API credentials to version control.
+* **Academic Fair Use Disclaimer:** Independent academic study for *Innovation Management* at Politecnico di Torino; not commissioned or endorsed by Electrolux AB.
+* **License:** Released under the [MIT License](LICENSE).

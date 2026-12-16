@@ -2,11 +2,19 @@
 outputs/*.csv
 outputs/*.parquet
 !outputs/sample_data.csv
+step*/outputs/**/*.csv
+step*/outputs/**/*.parquet
+step*/outputs/**/*.npy
 data/raw/
 secret.txt
+secrets/
+token.md
 *.key
 .env
 *.token
+tokens/
+openalexAPI.json
+*API*.json
 
 # Python bytecode & virtual environments
 __pycache__/
@@ -25,8 +33,7 @@ env/
 .idea/
 .DS_Store
 
-# Local Knowledge Lake & CLI Assistant workspaces (ignored to keep emerging knowledge local)
+# Local Knowledge Lake (ignored to keep local course materials private)
 knowledge_lake/
 knowledge_lake*/
 lake/
-

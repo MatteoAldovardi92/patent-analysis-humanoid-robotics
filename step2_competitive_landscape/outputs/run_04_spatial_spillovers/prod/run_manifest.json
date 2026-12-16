@@ -1,0 +1,35 @@
+{
+  "artifacts": [
+    "step2_competitive_landscape/outputs/run_04_spatial_spillovers/prod/top_european_nuts2_hubs.csv",
+    "step2_competitive_landscape/outputs/run_04_spatial_spillovers/prod/applicant_hq_vs_inventor_region.csv",
+    "step2_competitive_landscape/outputs/run_04_spatial_spillovers/prod/jth_localisation_table.csv",
+    "step2_competitive_landscape/outputs/run_04_spatial_spillovers/prod/epsg3035_distance_decay_bands.csv",
+    "step2_competitive_landscape/outputs/run_04_spatial_spillovers/prod/main_hub_partner_flows.csv",
+    "step2_competitive_landscape/outputs/run_04_spatial_spillovers/prod/fig_04_jth_localisation_and_decay.png"
+  ],
+  "env": "PROD",
+  "metrics": {
+    "cited_apps_borrowed_nuts": 46,
+    "median_distance_km": 11.1,
+    "n_located_nuts3_applicant_cites": 27,
+    "regpat_nuts_level4_rows_retained": 0,
+    "sample_apps_borrowed_nuts": 0,
+    "within_100km_chance_pct": 56.32,
+    "within_100km_obs_pct": 66.67
+  },
+  "parameters": {
+    "crs_epsg": 3035,
+    "distance_bands_km": [
+      -1.0,
+      1.0,
+      100.0,
+      300.0,
+      600.0,
+      10000.0
+    ],
+    "nuts_year": 2021
+  },
+  "run_id": "STEP2-RUN04-PROD",
+  "script": "step2_competitive_landscape/scripts/run_04_jth_spatial_spillovers.py",
+  "timestamp_utc": "2026-12-15T07:32:04.353824+00:00"
+}

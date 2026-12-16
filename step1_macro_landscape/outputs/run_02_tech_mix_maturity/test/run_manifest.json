@@ -1,0 +1,29 @@
+{
+  "artifacts": [
+    "step1_macro_landscape/outputs/run_02_tech_mix_maturity/test/cpc4_fractional_shares_and_srta.csv",
+    "step1_macro_landscape/outputs/run_02_tech_mix_maturity/test/wipo_5_sectors_shares.csv",
+    "step1_macro_landscape/outputs/run_02_tech_mix_maturity/test/wipo_35_fields_shares_and_srta.csv",
+    "step1_macro_landscape/outputs/run_02_tech_mix_maturity/test/cpc4_innovation_maturity_matrix.csv",
+    "step1_macro_landscape/outputs/run_02_tech_mix_maturity/test/electrolux_5_pillars_coverage.csv",
+    "step1_macro_landscape/outputs/run_02_tech_mix_maturity/test/fig_03_cpc4_and_wipo_sectors.png",
+    "step1_macro_landscape/outputs/run_02_tech_mix_maturity/test/fig_04_innovation_maturity_matrix.png"
+  ],
+  "env": "TEST",
+  "metrics": {
+    "distinct_cpc4_subclasses": 12,
+    "emerging_cpc4_subclasses": "none",
+    "hot_cpc4_subclasses": "B25J",
+    "sector_relative_recency_R": 0.5968,
+    "top_cpc4": "B25J",
+    "top_cpc4_share_pct": 51.136
+  },
+  "parameters": {
+    "cpc_zip": "/tmp/CPCTitleList202608.zip",
+    "last_complete_year": 2022,
+    "min_maturity_weight": 1.0,
+    "year_min": 2000
+  },
+  "run_id": "STEP1-RUN02-TEST",
+  "script": "step1_macro_landscape/scripts/run_02_technology_mix_and_maturity.py",
+  "timestamp_utc": "2026-11-29T15:22:23.986633+00:00"
+}
