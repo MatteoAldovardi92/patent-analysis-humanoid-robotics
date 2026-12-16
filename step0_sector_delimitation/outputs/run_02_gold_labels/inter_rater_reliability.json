@@ -1,0 +1,249 @@
+{
+  "annotators": [
+    "Matteo Aldovardi",
+    "Shabab Abdullah"
+  ],
+  "sources": {
+    "gold_100_matteo": "step0_sector_delimitation/outputs/run_02_gold_labels/validation_sample_matteo_v2_texts.csv",
+    "gold_100_shabab": "step0_sector_delimitation/outputs/run_02_gold_labels/validation_sample_shabab.csv",
+    "delta_30_matteo": "step0_sector_delimitation/outputs/run_01_query_v12/prod/delta_v20_labeled_matteo.csv",
+    "delta_30_shabab_post_rubric": "step0_sector_delimitation/outputs/run_01_query_v12/prod/delta_v20_labeled.csv",
+    "delta_30_shabab_independent_commit": "8a27ba9"
+  },
+  "gold_100": {
+    "n": 100,
+    "matteo_counts": {
+      "no": 9,
+      "borderline": 63,
+      "core": 28
+    },
+    "shabab_counts": {
+      "no": 4,
+      "borderline": 65,
+      "core": 31
+    },
+    "three_class": {
+      "exact_agreement": 0.89,
+      "n_agree": 89,
+      "cohen_kappa_unweighted": 0.78,
+      "cohen_kappa_linear_weighted": 0.7774,
+      "cohen_kappa_quadratic_weighted": 0.7732,
+      "confusion_matrix_rows_matteo_cols_shabab_order_no_borderline_core": [
+        [
+          4,
+          4,
+          1
+        ],
+        [
+          0,
+          59,
+          4
+        ],
+        [
+          0,
+          2,
+          26
+        ]
+      ]
+    },
+    "binary_relevant_core_or_borderline_vs_no": {
+      "agreement": 0.95,
+      "n_agree": 95,
+      "cohen_kappa": 0.5928
+    },
+    "binary_core_vs_other": {
+      "agreement": 0.93,
+      "n_agree": 93,
+      "cohen_kappa": 0.8319
+    }
+  },
+  "delta_30_independent": {
+    "n": 30,
+    "matteo_counts": {
+      "no": 8,
+      "borderline": 11,
+      "core": 11
+    },
+    "shabab_counts": {
+      "no": 5,
+      "borderline": 11,
+      "core": 14
+    },
+    "three_class": {
+      "exact_agreement": 0.7333,
+      "n_agree": 22,
+      "cohen_kappa_unweighted": 0.5897,
+      "cohen_kappa_linear_weighted": 0.6809,
+      "cohen_kappa_quadratic_weighted": 0.779,
+      "confusion_matrix_rows_matteo_cols_shabab_order_no_borderline_core": [
+        [
+          5,
+          3,
+          0
+        ],
+        [
+          0,
+          7,
+          4
+        ],
+        [
+          0,
+          1,
+          10
+        ]
+      ]
+    },
+    "binary_relevant_core_or_borderline_vs_no": {
+      "agreement": 0.9,
+      "n_agree": 27,
+      "cohen_kappa": 0.7097
+    },
+    "binary_core_vs_other": {
+      "agreement": 0.8333,
+      "n_agree": 25,
+      "cohen_kappa": 0.6606
+    }
+  },
+  "delta_30_post_rubric": {
+    "n": 30,
+    "matteo_counts": {
+      "no": 8,
+      "borderline": 11,
+      "core": 11
+    },
+    "shabab_counts": {
+      "no": 7,
+      "borderline": 13,
+      "core": 10
+    },
+    "three_class": {
+      "exact_agreement": 0.9333,
+      "n_agree": 28,
+      "cohen_kappa_unweighted": 0.8985,
+      "cohen_kappa_linear_weighted": 0.9198,
+      "cohen_kappa_quadratic_weighted": 0.9435,
+      "confusion_matrix_rows_matteo_cols_shabab_order_no_borderline_core": [
+        [
+          7,
+          1,
+          0
+        ],
+        [
+          0,
+          11,
+          0
+        ],
+        [
+          0,
+          1,
+          10
+        ]
+      ]
+    },
+    "binary_relevant_core_or_borderline_vs_no": {
+      "agreement": 0.9667,
+      "n_agree": 29,
+      "cohen_kappa": 0.9112
+    },
+    "binary_core_vs_other": {
+      "agreement": 0.9667,
+      "n_agree": 29,
+      "cohen_kappa": 0.9268
+    }
+  },
+  "combined_130_with_independent_delta": {
+    "n": 130,
+    "matteo_counts": {
+      "no": 17,
+      "borderline": 74,
+      "core": 39
+    },
+    "shabab_counts": {
+      "no": 9,
+      "borderline": 76,
+      "core": 45
+    },
+    "three_class": {
+      "exact_agreement": 0.8538,
+      "n_agree": 111,
+      "cohen_kappa_unweighted": 0.7363,
+      "cohen_kappa_linear_weighted": 0.752,
+      "cohen_kappa_quadratic_weighted": 0.7751,
+      "confusion_matrix_rows_matteo_cols_shabab_order_no_borderline_core": [
+        [
+          9,
+          7,
+          1
+        ],
+        [
+          0,
+          66,
+          8
+        ],
+        [
+          0,
+          3,
+          36
+        ]
+      ]
+    },
+    "binary_relevant_core_or_borderline_vs_no": {
+      "agreement": 0.9385,
+      "n_agree": 122,
+      "cohen_kappa": 0.6617
+    },
+    "binary_core_vs_other": {
+      "agreement": 0.9077,
+      "n_agree": 118,
+      "cohen_kappa": 0.7895
+    }
+  },
+  "combined_130_with_post_rubric_delta": {
+    "n": 130,
+    "matteo_counts": {
+      "no": 17,
+      "borderline": 74,
+      "core": 39
+    },
+    "shabab_counts": {
+      "no": 11,
+      "borderline": 78,
+      "core": 41
+    },
+    "three_class": {
+      "exact_agreement": 0.9,
+      "n_agree": 117,
+      "cohen_kappa_unweighted": 0.8191,
+      "cohen_kappa_linear_weighted": 0.8261,
+      "cohen_kappa_quadratic_weighted": 0.8365,
+      "confusion_matrix_rows_matteo_cols_shabab_order_no_borderline_core": [
+        [
+          11,
+          5,
+          1
+        ],
+        [
+          0,
+          70,
+          4
+        ],
+        [
+          0,
+          3,
+          36
+        ]
+      ]
+    },
+    "binary_relevant_core_or_borderline_vs_no": {
+      "agreement": 0.9538,
+      "n_agree": 124,
+      "cohen_kappa": 0.7612
+    },
+    "binary_core_vs_other": {
+      "agreement": 0.9385,
+      "n_agree": 122,
+      "cohen_kappa": 0.8556
+    }
+  },
+  "notes": "Binary relevant (core+borderline vs no) kappa on gold_100 is 0.5928 despite 95.0% raw agreement due to the high-prevalence paradox (91% Matteo vs 96% Shabab relevant rate -> high chance agreement). Three-class unweighted kappa is 0.7800 on gold_100 and 0.7363 / 0.8191 across all 130 families."
+}
