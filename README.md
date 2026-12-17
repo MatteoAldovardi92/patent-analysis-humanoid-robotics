@@ -68,16 +68,18 @@ make split-figures
 ```
 
 ### B. Full Empirical Reproduction on EPO TIP (`PATSTAT` + `EPAB`)
-> **Prerequisite:** An authenticated EPO TIP workspace with `epo.tipdata` (`PatstatClient`, `EPABClient`) and the official CPC title archive (`CPCTitleListYYYYMM.zip`, default `CPC_ZIP=/tmp/CPCTitleList202608.zip`). Bulk PATSTAT/EPAB CSV and Parquet caches stay inside TIP and are excluded from Git via [`.gitignore`](.gitignore).
+> **Prerequisite:** An authenticated EPO TIP workspace with `epo.tipdata` (`PatstatClient`, `EPABClient`). Bulk PATSTAT/EPAB CSV and Parquet caches stay inside TIP and are excluded from Git via [`.gitignore`](.gitignore). The official CPC title archive (`CPCTitleList202608.zip`, default `CPC_ZIP=/tmp/CPCTitleList202608.zip`) is downloaded automatically by passing `DOWNLOAD=1` to `step0-run00` below (or via `python3 step0_sector_delimitation/scripts/run_00_build_cpc_taxonomy.py --download`).
 
 Run the pipeline sequentially (`ENV=TEST` for fast smoke-testing; `ENV=PROD` for full reproduction; append `CACHE=1` on supported steps to re-run plots/metrics offline from cached TIP CSVs):
 
 ```bash
 # Step 0 — Sector Delimitation & Cohort Freeze (4,036 DOCDB families)
-make step0-run00
+# Pass DOWNLOAD=1 on first run to fetch CPCTitleList202608.zip -> /tmp/CPCTitleList202608.zip
+make step0-run00 DOWNLOAD=1
 make step0-run01 ENV=PROD
 make step0-run03 ENV=PROD
-make step0-run04-freeze ENV=PROD
+make step0-run04-freeze ENV=PROD STRATEGY=v20_only \
+  DELTA_LABELED=step0_sector_delimitation/outputs/run_01_query_v12/prod/delta_v20_labeled_matteo.csv
 
 # Step 1 — Macro Landscape, Geography & EPAB BERTopic
 make step1-run01 ENV=PROD
