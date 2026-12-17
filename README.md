@@ -113,17 +113,17 @@ Run `make help` to inspect all available targets and optional flags.
 
 ---
 
-## 4. Team
+## 4. Team (Group 20)
 
 *M.Sc. in Data Science & Engineering — Politecnico di Torino (A.Y. 2026/27)*
 
 | Name | Student ID |
 | :--- | :--- |
-| `<First Last>` | `<sXXXXXX>` |
-| `<First Last>` | `<sXXXXXX>` |
-| `<First Last>` | `<sXXXXXX>` |
-| `<First Last>` | `<sXXXXXX>` |
-| `<First Last>` | `<sXXXXXX>` |
+| Shabab Abdullah | `s351826` |
+| Matteo Aldovardi | `s360426` |
+| Derin Yilmaz | `s364250` |
+| Daniele Ferrara | `s353385` |
+| Kosar Amini | `s314979` |
 
 ---
 
